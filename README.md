@@ -48,6 +48,12 @@ KERNEL=="hidraw*", ATTRS{idVendor}=="0a12", MODE="0666"
 > Belum diuji di hardware asli. Byte protokol diuji terhadap tangkapan asli dari Contour (`test/`), dan
 > setiap pengiriman dibaca ulang. Coba dulu dengan profil sederhana dan volume rendah.
 
+## Deploy ke Vercel
+
+Repo ini sudah berisi `vercel.json` (build `node build.mjs`, folder output `dist/`, header `Permissions-Policy: hid=(self)`).
+Di Vercel: **Add New → Project → Import** repo `kurvaeq-web` → **Deploy**. Setiap push ke `main` otomatis
+dideploy ulang. Vercel menyajikan lewat HTTPS, jadi WebHID langsung jalan di Chrome/Edge desktop.
+
 ## Pengembangan
 
 ```bash
