@@ -1,43 +1,53 @@
 # KurvaEQ (web)
 
-this is just an experiment combining between ContourEQ and Graphworks EQ
+This is just an experiment combining ContourEQ and Graphworks EQ.
 
 ContourEQ      : https://github.com/Chronosauros/contour
 Graphworks EQ  : https://graph.headphones.com/eq
 
-## Pakai langsung
+**Live:** https://kurvaeq.vercel.app
 
-Unduh `dist/index.html`, lalu buka di **Chrome atau Edge desktop** (Windows, macOS, Linux, ChromeOS).
-Colok DAC → tab **DAC** → **HUBUNGKAN DAC**. Browser HP (Chrome Android, Safari) tidak punya WebHID.
+KurvaEQ edits parametric EQ profiles and writes them **into USB DAC/amp dongles** over WebHID. The EQ
+lives in the dongle, so it keeps working after you unplug it and applies on any phone or computer you
+plug it into. The app does not process audio and needs no internet connection.
 
-Di Linux, beri izin hidraw untuk DAC, misalnya `/etc/udev/rules.d/70-kurvaeq.rules`:
+> The interface is in Indonesian. Key labels: **HUBUNGKAN DAC** = connect DAC, **BACA DAC** = read DAC,
+> **TAHAN UNTUK KIRIM** = hold to send, **Pustaka** = library, **Grafik** = graph.
+
+## Quick start
+
+Open https://kurvaeq.vercel.app, or download `dist/index.html` and open it in **desktop Chrome or Edge**
+(Windows, macOS, Linux, ChromeOS). Plug in the DAC → **DAC** tab → **HUBUNGKAN DAC**. Mobile browsers
+(Chrome for Android, Safari) do not support WebHID.
+
+On Linux, give your user access to the DAC's hidraw device, e.g. `/etc/udev/rules.d/70-kurvaeq.rules`:
 ```
 KERNEL=="hidraw*", ATTRS{idVendor}=="3302", MODE="0666"
 KERNEL=="hidraw*", ATTRS{idVendor}=="2972", MODE="0666"
 KERNEL=="hidraw*", ATTRS{idVendor}=="0a12", MODE="0666"
 ```
 
-## Fitur
+## Features
 
-- Pustaka profil (ikon, keterangan, duplikat, arsip, hapus yang bisa diurungkan, cadangan JSON)
-- Editor grafik: seret titik, scroll/pinch untuk Q, klik-ganda tambah/hapus band, slider FREQ/GAIN/Q, undo/redo
-- Preamp manual atau AUTO (anti-clipping, dibulatkan ke bawah)
-- **TAHAN UNTUK KIRIM** (0,7 detik): tulis → baca ulang → bandingkan setiap register → simpan ke memori DAC
-- **BACA DAC** jadi profil; slot USER FiiO/SnowSky (pilih slot, ganti nama)
-- Impor/ekspor teks Equalizer APO / AutoEQ / squig.link dan JSON
-- **Grafik & AutoEQ**: muat pengukuran respons frekuensi + target, susun band otomatis sesuai batas DAC
-- Mode demo (DAC simulasi) dan log HID
+- Profile library (icons, notes, duplicate, archive, undoable delete, JSON backup)
+- Graph editor: drag nodes, scroll/pinch for Q, double-click to add/remove a band, FREQ/GAIN/Q sliders, undo/redo
+- Manual or AUTO preamp (anti-clipping, always rounded down)
+- **Hold to send** (0.7 s): write → read back → compare every register → save to the DAC's memory
+- **Read DAC** into a new profile; FiiO/SnowSky USER slots (pick the target slot, rename it)
+- Import/export Equalizer APO / AutoEQ / squig.link text and JSON
+- **Graph & AutoEQ**: load a frequency-response measurement and a target, and fit bands within the DAC's limits
+- Demo mode (simulated DAC) and an HID log
 
-## DAC yang didukung
+## Supported DACs
 
-| DAC | USB ID | Band |
+| DAC | USB ID | Bands |
 |---|---|---|
 | CrinEar Protocol Micro | 3302:C20F | 8 |
 | CrinEar Protocol Max | 3302:43CC | 10 |
 | TRN Black Pearl | 3302:43E8 | 10 |
 | TANCHJIM SPACE II | 3302:4381 | 10 |
-| EPZ TP65 (eksperimental) | 3302:4325 | 10 |
-| Moondrop Echo-A (eksperimental) | 3302:12C5 | 8 |
+| EPZ TP65 (experimental) | 3302:4325 | 10 |
+| Moondrop Echo-A (experimental) | 3302:12C5 | 8 |
 | FiiO KA15 | 2972:0104 / 0103 | 10 |
 | FiiO K13 R2R | 2972:0120 | 10 |
 | SnowSky Melody | 2972:0126 | 10 |
@@ -46,29 +56,35 @@ KERNEL=="hidraw*", ATTRS{idVendor}=="0a12", MODE="0666"
 | SnowSky RETRO NANO | 0A12:4007 | 10 |
 | FiiO JadeAudio JA11 | 2972:0102 | 5 |
 
-> Belum diuji di hardware asli. Byte protokol diuji terhadap tangkapan asli dari Contour (`test/`), dan
-> setiap pengiriman dibaca ulang. Coba dulu dengan profil sederhana dan volume rendah.
+> Not yet tested on real hardware. The protocol bytes are tested against Contour's real device captures
+> (`test/`), and every send is read back and verified. Start with a simple profile at low volume.
 
-## Pengembangan
+## Development
 
 ```bash
 npm install
-npm test            # tes protokol, simulasi DAC, impor, AutoEQ
-node build.mjs      # -> dist/index.html (satu file mandiri)
+npm test            # protocol, simulated-DAC, import and AutoEQ tests
+node build.mjs      # -> dist/index.html (one self-contained file)
 ```
 
-| File | Isi |
+| File | Contents |
 |---|---|
-| `src/devices.js` | Katalog DAC dan batasnya |
-| `src/walkplay.js` | Protokol WalkPlay (CrinEar, TRN, TANCHJIM, EPZ, Echo-A) |
-| `src/fiio.js` | Protokol FiiO / JadeAudio / SnowSky |
-| `src/transport.js` | WebHID, jembatan Android, pencocokan balasan |
-| `src/dsp.js`, `src/graph.js` | Kurva biquad dan grafik interaktif |
-| `src/autoeq.js`, `src/codecs.js` | AutoEQ, impor/ekspor teks |
-| `src/sim.js` | DAC simulasi (mode demo dan tes) |
-| `src/app.js`, `src/index.html`, `src/style.css` | Antarmuka |
+| `src/devices.js` | DAC catalog and limits |
+| `src/walkplay.js` | WalkPlay protocol (CrinEar, TRN, TANCHJIM, EPZ, Echo-A) |
+| `src/fiio.js` | FiiO / JadeAudio / SnowSky protocol |
+| `src/transport.js` | WebHID, Android bridge, reply matching |
+| `src/dsp.js`, `src/graph.js` | Biquad curves and the interactive graph |
+| `src/autoeq.js`, `src/codecs.js` | AutoEQ, text import/export |
+| `src/sim.js` | Simulated DAC (demo mode and tests) |
+| `src/app.js`, `src/index.html`, `src/style.css` | User interface |
 
-## Lisensi
+## Deployment
 
-Apache-2.0. Berisi kode yang di-port dari Contour (Apache-2.0) dan devicePEQ (0BSD) — lihat `NOTICE`.
-Tidak resmi; tidak berafiliasi dengan merek mana pun yang disebut.
+The site is deployed on Vercel from the `main` branch; every push redeploys it. Build settings
+(also in `vercel.json`): install `npm ci`, build `npm test && node build.mjs`, output directory `dist`.
+The `Permissions-Policy: hid=(self)` header allows WebHID on the page.
+
+## License
+
+Apache-2.0. Contains code ported from Contour (Apache-2.0) and devicePEQ (0BSD); see `NOTICE`.
+Unofficial; not affiliated with any of the brands mentioned.
