@@ -1,8 +1,9 @@
 # KurvaEQ (web)
 
-Editor dan pengirim **EQ parametrik ke dalam DAC/amp USB**, berjalan di browser lewat WebHID — terinspirasi
-dari [ContourEQ](https://github.com/Chronosauros/contour). EQ ditulis ke dalam dongle, jadi tetap aktif
-setelah dicabut dan berlaku di perangkat apa pun tempat DAC dicolok. Tidak memproses audio, tidak butuh internet.
+this is just an experiment combining between ContourEQ and Graphworks EQ
+
+ContourEQ      : https://github.com/Chronosauros/contour
+Graphworks EQ  : https://graph.headphones.com/eq
 
 ## Pakai langsung
 
