@@ -1,0 +1,2906 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1a19">
+<title>KurvaEQ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ef7a3a'/%3E%3Cpath d='M10 38c8 0 10-14 18-14s8 18 16 18 8-10 10-10' stroke='%23fff' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>[hidden] { display: none !important; }
+:root {
+  --bg: #1b1a19; --panel: #2a2826; --panel2: #34312e; --line: #3d3a36; --text: #f2eee9; --muted: #9a948d;
+  --accent: #ef7a3a; --accent-soft: rgba(239,122,58,.16); --ok: #4cc38a; --warn: #e8b84a; --bad: #e5604f;
+  --grid: #4a4641; --curve: #f6f2ec; --node: #dcd7d0; --node-text: #26231f; --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r: 18px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+input, select, textarea { font: inherit; color: var(--text); }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+#app { display: grid; grid-template-columns: 210px 1fr; min-height: 100%; }
+.rail { position: sticky; top: 0; height: 100vh; padding: 22px 14px; display: flex; flex-direction: column; gap: 22px; border-right: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .04em; font-size: 19px; }
+.logo { width: 30px; height: 30px; border-radius: 9px; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10 38c8 0 10-14 18-14s8 18 16 18 8-10 10-10' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/80% no-repeat; }
+.tabs { display: flex; flex-direction: column; gap: 6px; }
+.tabs button { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 14px; font-weight: 700; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; font-size: 14px; }
+.tabs button.on { background: var(--accent); color: #fff; }
+.tabs button:not(.on):hover { background: var(--panel); }
+.conn { margin-top: auto; display: flex; align-items: center; gap: 8px; background: var(--panel); border-radius: 14px; padding: 12px 14px; font-size: 11px; letter-spacing: .08em; color: var(--muted); font-weight: 600; text-align: left; }
+.conn i { width: 8px; height: 8px; border-radius: 50%; background: #666; flex: none; }
+.conn.on i { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.conn.busy i { background: var(--warn); }
+
+main { padding: 22px clamp(14px, 3vw, 40px) 120px; max-width: 980px; width: 100%; }
+.view { display: none; flex-direction: column; gap: 12px; }
+.view.on { display: flex; }
+.top { display: flex; align-items: center; gap: 8px; min-height: 52px; }
+.top h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: .02em; flex: 1; outline: none; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 8px; padding: 2px 4px; }
+.top h1[contenteditable]:focus { background: var(--panel); }
+.icon-btn { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: var(--muted); flex: none; }
+.icon-btn:hover { background: var(--panel); color: var(--text); }
+.icon-btn:disabled { opacity: .3; }
+#profIcon { color: var(--accent); font-size: 22px; }
+.pill { padding: 11px 18px; border-radius: 14px; background: var(--panel2); font-weight: 700; letter-spacing: .06em; font-size: 13px; text-transform: uppercase; }
+.pill:hover { filter: brightness(1.12); }
+.pill.accent { background: var(--accent); color: #fff; }
+.pill.ghost { background: transparent; border: 1px solid var(--line); }
+.pill:disabled { opacity: .4; cursor: default; }
+
+.graph-wrap { position: relative; background: var(--panel); border-radius: var(--r); height: clamp(220px, 34vh, 340px); overflow: hidden; }
+.graph-wrap.tall { height: clamp(260px, 42vh, 420px); }
+.graph-wrap canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+.graph-hint { position: absolute; right: 12px; top: 8px; font-size: 11px; color: var(--muted); pointer-events: none; }
+
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chips button { width: 52px; height: 52px; border-radius: 14px; background: var(--panel2); font-size: 18px; font-weight: 700; position: relative; }
+.chips button.on { background: var(--accent); color: #fff; }
+.chips button.off { opacity: .45; text-decoration: line-through; }
+
+.seg { display: flex; background: var(--panel); border-radius: var(--r); padding: 4px; gap: 4px; flex-wrap: wrap; }
+.seg button { flex: 1; padding: 14px 8px; border-radius: 14px; font-weight: 700; letter-spacing: .06em; font-size: 13px; color: var(--text); white-space: nowrap; }
+.seg button.on { background: var(--accent); color: #fff; }
+.seg button:disabled { opacity: .3; }
+.seg.small button { padding: 9px 6px; font-size: 12px; }
+
+.row { display: flex; align-items: stretch; background: var(--panel); border-radius: var(--r); padding: 6px; gap: 6px; }
+.lbl { width: 120px; flex: none; padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; }
+.lbl small { font-size: 10px; letter-spacing: .1em; color: var(--muted); font-weight: 600; }
+.lbl b { font-size: 20px; font-weight: 700; cursor: text; }
+.lbl b em { font-style: normal; font-size: 10px; color: var(--muted); margin-left: 3px; }
+.lbl input.edit { width: 90px; background: var(--panel2); border: 1px solid var(--accent); border-radius: 8px; padding: 2px 6px; font-size: 18px; font-weight: 700; }
+.track { flex: 1; position: relative; background: var(--panel2); border-radius: 14px; min-height: 56px; touch-action: none; cursor: ew-resize; overflow: hidden; }
+.track .bar { position: absolute; inset: 6px auto 6px 6px; background: #ddd8d1; border-radius: 11px; min-width: 20px; }
+.track.center .bar { background: #ddd8d1; }
+.row.preamp .seg { flex: 1; background: var(--panel2); }
+.slider-row { padding: 12px 16px; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+#bandEditor { display: flex; flex-direction: column; gap: 8px; }
+.status .big.on::first-letter { color: var(--ok); }
+.band-actions { display: flex; gap: 8px; }
+.band-actions .pill { flex: 1; }
+
+.slots { display: flex; gap: 8px; }
+.slots button { flex: 1; background: var(--panel); border-radius: 14px; padding: 9px 6px; border: 2px solid transparent; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.slots button small { font-size: 9px; color: var(--muted); letter-spacing: .1em; }
+.slots button b { font-size: 14px; letter-spacing: .05em; }
+.slots button.on { border-color: var(--accent); }
+.slots button.active b::after { content: " ●"; color: var(--ok); font-size: 9px; vertical-align: middle; }
+
+.issues:empty { display: none; }
+.issues { background: rgba(229,96,79,.12); border: 1px solid rgba(229,96,79,.4); color: #f4b3a9; border-radius: 14px; padding: 10px 14px; font-size: 13px; line-height: 1.5; }
+.issues.warn { background: rgba(232,184,74,.1); border-color: rgba(232,184,74,.35); color: #ecd39a; }
+
+.send { position: relative; overflow: hidden; height: 64px; border-radius: var(--r); background: var(--panel2); font-weight: 800; font-size: 17px; letter-spacing: .1em; user-select: none; touch-action: none; }
+.send .fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); }
+.send.holding .fill { width: 100%; transition: width .7s linear; }
+.send .txt { position: relative; }
+.send.ondac { background: transparent; border: 2px solid var(--panel2); color: var(--ok); }
+.send.busy { pointer-events: none; }
+.send.busy .fill { transition: width .2s; }
+
+.lib { display: flex; flex-direction: column; gap: 10px; }
+.card-p { display: grid; grid-template-columns: 46px 1fr 110px auto; align-items: center; gap: 10px; background: var(--panel); border-radius: var(--r); padding: 14px 12px 14px 16px; position: relative; cursor: pointer; }
+.card-p.cur::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 4px; background: var(--accent); }
+.card-p .ic { font-size: 24px; color: var(--muted); text-align: center; }
+.card-p.cur .ic { color: var(--accent); }
+.card-p .nm b { display: block; font-size: 17px; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; }
+.card-p .nm small { color: var(--muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+.card-p canvas { width: 110px; height: 30px; color: #cfc9c1; }
+.card-p .tag { position: absolute; right: 56px; bottom: 6px; color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .1em; }
+.card-p .acts { display: grid; grid-template-columns: repeat(2, 30px); gap: 2px; }
+.card-p .acts button { width: 30px; height: 26px; color: var(--muted); border-radius: 8px; font-size: 14px; }
+.card-p .acts button:hover { background: var(--panel2); color: var(--text); }
+.add-card { height: 64px; border-radius: var(--r); background: var(--panel2); font-size: 30px; color: var(--muted); }
+details.archived summary, details.card summary { cursor: pointer; color: var(--muted); padding: 6px 2px; }
+details.card summary { color: var(--text); }
+
+.help { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 0; }
+.help.small { font-size: 12px; }
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.lg::before { content: ""; display: inline-block; width: 18px; height: 3px; margin-right: 6px; vertical-align: middle; border-radius: 2px; }
+.lg.meas::before { background: #8e8781; } .lg.tgt::before { background: repeating-linear-gradient(90deg, #6fb6ff 0 5px, transparent 5px 8px); } .lg.res::before { background: var(--accent); }
+.cards2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.card { background: var(--panel); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.card h3 { margin: 0; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btns.end { justify-content: flex-end; }
+.muted { color: var(--muted); font-size: 13px; line-height: 1.5; }
+label.mini { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+label.mini b { color: var(--text); }
+label.check { font-size: 13px; display: flex; gap: 8px; align-items: center; }
+select { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 11px; width: 100%; }
+.status .big { font-size: 20px; font-weight: 800; }
+.status .kv { display: grid; grid-template-columns: 120px 1fr; gap: 4px 12px; font-size: 13px; }
+.status .kv span:nth-child(odd) { color: var(--muted); }
+pre#log { max-height: 280px; overflow: auto; font-size: 11px; background: #121110; padding: 10px; border-radius: 10px; color: #bdb6ad; white-space: pre-wrap; word-break: break-all; }
+table.dev { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.dev td, table.dev th { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+table.dev th { color: var(--muted); font-weight: 600; }
+.slotline { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.slotline b { flex: 1; }
+
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: grid; place-items: center; z-index: 20; padding: 16px; }
+.sheet { background: var(--panel); border-radius: 22px; padding: 20px; width: min(560px, 100%); display: flex; flex-direction: column; gap: 14px; max-height: 90vh; overflow: auto; }
+.sheet h3 { margin: 0; }
+.sheet textarea { width: 100%; min-height: 200px; background: #121110; border: 1px solid var(--line); border-radius: 12px; padding: 10px; font-family: ui-monospace, monospace; font-size: 12px; }
+.sheet input[type=text] { width: 100%; background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 11px; }
+.icons { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.icons button { font-size: 22px; padding: 8px; border-radius: 10px; background: var(--panel2); }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #f2eee9; color: #1b1a19; padding: 12px 18px; border-radius: 14px; font-weight: 600; font-size: 14px; z-index: 30; display: flex; gap: 14px; align-items: center; max-width: 92vw; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+.toast button { color: var(--accent); font-weight: 800; }
+
+@media (max-width: 760px) {
+  #app { grid-template-columns: 1fr; }
+  .rail { position: fixed; bottom: 0; top: auto; left: 0; right: 0; height: auto; flex-direction: row; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border: 0; background: var(--bg); z-index: 10; gap: 8px; }
+  .brand { display: none; }
+  .tabs { flex-direction: row; flex: 1; background: var(--panel); border-radius: 18px; padding: 4px; gap: 4px; }
+  .tabs button { flex: 1; justify-content: center; padding: 12px 4px; font-size: 11px; gap: 6px; }
+  .tabs button span { display: none; }
+  .tabs button.on span { display: inline; }
+  .conn { margin: 0; padding: 0 12px; }
+  .conn span { display: none; }
+  main { padding: calc(10px + env(safe-area-inset-top)) 12px 110px; }
+  .top h1 { font-size: 22px; }
+  .lbl { width: 96px; }
+  .lbl b { font-size: 17px; }
+  .card-p { grid-template-columns: 34px 1fr 70px auto; padding-left: 12px; }
+  .card-p canvas { width: 70px; }
+  .card-p canvas { width: 80px; }
+  .graph-hint { display: none; }
+  .seg button { font-size: 11px; padding: 12px 4px; }
+}
+@media (max-width: 760px) {
+  .slotline { flex-wrap: wrap; gap: 6px; }
+  .slotline .pill { padding: 8px 10px; font-size: 11px; }
+  .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside class="rail">
+    <div class="brand"><span class="logo"></span>KurvaEQ</div>
+    <nav class="tabs" id="tabs">
+      <button data-view="eq" class="on"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg><span>EQ</span></button>
+      <button data-view="library"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="13" height="13" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8"/></svg><span>Pustaka</span></button>
+      <button data-view="tune"><svg viewBox="0 0 24 24"><path d="M3 17c3 0 4-8 7-8s3 6 6 6 3-4 5-4"/><path d="M3 21h18" opacity=".5"/></svg><span>Grafik</span></button>
+      <button data-view="dac"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="13" rx="2"/><path d="M12 16v5M9 21h6"/></svg><span>DAC</span></button>
+    </nav>
+    <button class="conn" id="connChip"><i></i><span>TIDAK ADA DAC</span></button>
+  </aside>
+
+  <main>
+    <!-- EQ -->
+    <section class="view on" id="view-eq">
+      <header class="top">
+        <button class="icon-btn" id="profIcon" title="Ganti ikon"></button>
+        <h1 id="profName" contenteditable="true" spellcheck="false"></h1>
+        <button class="icon-btn" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 7H4V2"/><path d="M4 7a9 9 0 1 1-1 7"/></svg></button>
+        <button class="icon-btn" id="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 7h5V2"/><path d="M20 7a9 9 0 1 0 1 7"/></svg></button>
+        <button class="pill accent" id="clearEq">CLEAR EQ</button>
+      </header>
+      <div class="graph-wrap"><canvas id="graph"></canvas><div class="graph-hint">Seret titik • scroll/pinch = Q • klik-ganda = tambah/hapus</div></div>
+      <div class="chips" id="bandChips"></div>
+      <div id="bandEditor"></div>
+      <div class="row preamp">
+        <div class="lbl"><small>PREAMP</small><b id="preVal">0.0<em>dB</em></b></div>
+        <div class="seg" id="preMode"><button data-m="manual">MANUAL</button><button data-m="auto">AUTO</button></div>
+      </div>
+      <div class="row slider-row" id="preSliderRow"><input type="range" id="preSlider" min="-30" max="0" step="0.5"></div>
+      <div class="slots" id="slotPicker"></div>
+      <div class="issues" id="issues"></div>
+      <button class="send" id="sendBtn"><span class="fill"></span><span class="txt">TAHAN UNTUK KIRIM</span></button>
+    </section>
+
+    <!-- LIBRARY -->
+    <section class="view" id="view-library">
+      <header class="top"><h1 class="title">PUSTAKA</h1>
+        <button class="pill" id="importBtn">IMPOR</button>
+        <button class="pill" id="libMenuBtn">⋯</button>
+      </header>
+      <div class="lib" id="libList"></div>
+      <button class="add-card" id="newProfile">+</button>
+      <details class="archived"><summary>Arsip</summary><div class="lib" id="archList"></div></details>
+    </section>
+
+    <!-- TUNE (graph tools) -->
+    <section class="view" id="view-tune">
+      <header class="top"><h1 class="title">GRAFIK &amp; AUTOEQ</h1></header>
+      <p class="help">Muat pengukuran respons frekuensi IEM/headphone (CSV/TXT “frekuensi, dB” dari squig.link, REW, AutoEQ), pilih target, lalu biarkan AutoEQ menyusun band sesuai batas DAC.</p>
+      <div class="graph-wrap tall"><canvas id="tuneGraph"></canvas></div>
+      <div class="legend"><span class="lg meas">Pengukuran</span><span class="lg tgt">Target</span><span class="lg res">Pengukuran + EQ</span></div>
+      <div class="cards2">
+        <div class="card">
+          <h3>Pengukuran</h3>
+          <div class="btns"><button class="pill" id="loadMeas">Muat file…</button><button class="pill" id="pasteMeas">Tempel teks</button><button class="pill ghost" id="clearMeas">Hapus</button></div>
+          <div class="muted" id="measInfo">Belum ada.</div>
+        </div>
+        <div class="card">
+          <h3>Target</h3>
+          <div class="seg small" id="tgtKind"><button data-k="flat">DATAR</button><button data-k="custom">KUSTOM</button><button data-k="file">FILE</button></div>
+          <label class="mini"><span>Bass shelf <b id="bassVal">0</b> dB</span><input type="range" id="tgtBass" min="0" max="12" step="0.5" value="6"></label>
+          <label class="mini"><span>Kemiringan <b id="tiltVal">0</b> dB/okt</span><input type="range" id="tgtTilt" min="-1.5" max="0.5" step="0.1" value="-0.6"></label>
+          <div class="btns"><button class="pill" id="loadTgt">Muat target…</button></div>
+          <div class="muted" id="tgtInfo"></div>
+        </div>
+        <div class="card">
+          <h3>AutoEQ</h3>
+          <label class="mini"><span>Jumlah band <b id="aeBandsVal"></b></span><input type="range" id="aeBands" min="1" max="10" step="1"></label>
+          <label class="mini"><span>Boost maks <b id="aeBoostVal"></b> dB</span><input type="range" id="aeBoost" min="0" max="12" step="0.5" value="6"></label>
+          <label class="check"><input type="checkbox" id="aeShelves" checked> Pakai shelf (105 Hz / 10 kHz)</label>
+          <div class="btns"><button class="pill accent" id="runAe">Jalankan AutoEQ</button></div>
+          <div class="muted" id="aeInfo">Batas mengikuti DAC target di tab DAC.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DAC -->
+    <section class="view" id="view-dac">
+      <header class="top"><h1 class="title">DAC</h1></header>
+      <div class="card status" id="dacStatus"></div>
+      <div class="btns wrap">
+        <button class="pill accent" id="connectBtn">HUBUNGKAN DAC</button>
+        <button class="pill" id="readBtn">BACA DAC</button>
+        <button class="pill" id="disconnectBtn">PUTUSKAN</button>
+      </div>
+      <div class="card">
+        <h3>DAC target (batas editor)</h3>
+        <select id="targetDev"></select>
+        <div class="muted" id="targetInfo"></div>
+        <div class="btns"><button class="pill ghost" id="demoBtn">Coba mode demo (DAC simulasi)</button></div>
+      </div>
+      <div class="card" id="slotCard" hidden>
+        <h3>Slot USER di DAC</h3>
+        <div id="slotList"></div>
+      </div>
+      <details class="card"><summary><h3 style="display:inline">Perangkat yang didukung</h3></summary><div id="devTable"></div></details>
+      <details class="card"><summary><h3 style="display:inline">Log HID</h3></summary><pre id="log"></pre><button class="pill ghost" id="copyLog">Salin log</button></details>
+      <p class="help small">Aplikasi tidak resmi; tidak berafiliasi dengan CrinEar, FiiO, SnowSky, TRN, TANCHJIM, EPZ atau Moondrop. Protokol berdasarkan proyek open-source Contour (Apache-2.0) dan devicePEQ (0BSD). Semua tulisan ke DAC hanya terjadi saat Anda menahan tombol KIRIM, lalu dibaca ulang untuk verifikasi.</p>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden><div class="sheet"><h3 id="modalTitle"></h3><div id="modalBody"></div><div class="btns end" id="modalBtns"></div></div></div>
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="fileIn" hidden>
+<script>(() => {
+  // src/devices.js
+  var SQRT2 = Math.SQRT2;
+  var WP_FLAT_10 = [31, 62, 125, 250, 500, 1e3, 2e3, 4e3, 8e3, 16e3].map((f) => ({ freq: f, q: 182 / 256 }));
+  var WP_FLAT_8 = [31, 62, 125, 250, 500, 1e3, 2e3, 4e3].map((f) => ({ freq: f, q: 0.75 }));
+  var FIIO_LABELS = { 0: "Jazz", 1: "Pop", 2: "Rock", 3: "Dance", 4: "R&B", 5: "Classic", 6: "Hip-hop" };
+  function walkplay(o) {
+    return {
+      family: "walkplay",
+      vid: 13058,
+      reportId: 75,
+      freq: [20, 2e4],
+      qReg: [0.1, 10],
+      shelfQScale: 1,
+      peakQScale: 1,
+      coefRate: 96e3,
+      wrapQ30: false,
+      writeSequence: "devicepeq",
+      preamp: { min: -30, max: 0, whole: true, offset: 0, writable: true },
+      slots: { user: [0], labels: { 0: "Custom" }, picker: false, names: "none" },
+      flat: o.bands === 8 ? WP_FLAT_8 : WP_FLAT_10,
+      ...o
+    };
+  }
+  function fiio(o) {
+    return {
+      family: "fiio",
+      vid: 10610,
+      reportId: 7,
+      freq: [20, 2e4],
+      qReg: [0.1, 10],
+      bands: 10,
+      shelfQScale: 1,
+      peakQScale: 1,
+      shelfForm: "q",
+      fixedBandCount: true,
+      consumeEchoes: false,
+      checksum: false,
+      snowsky: false,
+      needsAudioStream: false,
+      writeGapMs: 0,
+      afterSaveMs: 800,
+      disconnectOnSave: false,
+      bypassPreampAnswersAsCount: false,
+      ...o
+    };
+  }
+  var DEVICES = [
+    walkplay({
+      id: "crinear-protocol-micro",
+      name: "CrinEar Protocol Micro",
+      pid: 49679,
+      bands: 8,
+      gain: [-10, 10],
+      types: { PK: 2, LS: 1, HS: 1, LP: 4, HP: 5 },
+      emulation: "micro-hs-as-ls",
+      shelfForm: "slope",
+      coefRate: 93750,
+      note: "HIGH SHELF dikirim sebagai LOW SHELF terbalik + preamp (cara Contour)."
+    }),
+    walkplay({
+      id: "crinear-protocol-max",
+      name: "CrinEar Protocol Max",
+      pid: 17356,
+      bands: 10,
+      gain: [-12, 12],
+      types: { PK: 2, LS: 1, HS: 3, LP: 4, HP: 5 },
+      shelfQScale: SQRT2,
+      shelfForm: "q",
+      wrapQ30: true
+    }),
+    walkplay({
+      id: "trn-black-pearl",
+      name: "TRN Black Pearl",
+      pid: 17384,
+      productNames: ["TE-C"],
+      bands: 10,
+      gain: [-10, 10],
+      types: { PK: 2, LS: 1, HS: 3 },
+      shelfQScale: SQRT2,
+      shelfForm: "q",
+      writeSequence: "trn",
+      bandLen: 33,
+      note: "Hanya terdeteksi saat headphone tercolok."
+    }),
+    walkplay({
+      id: "tanchjim-space-ii",
+      name: "TANCHJIM SPACE II",
+      pid: 17281,
+      bands: 10,
+      gain: [-12, 12],
+      types: { PK: 2, LS: 1, HS: 3, LP: 4, HP: 5 },
+      shelfForm: "q"
+    }),
+    walkplay({
+      id: "epz-tp65",
+      name: "EPZ TP65",
+      pid: 17189,
+      bands: 10,
+      gain: [-10, 10],
+      types: { PK: 2, LS: 1, HS: 3 },
+      shelfForm: "q",
+      writeSequence: "tp65",
+      preamp: { min: 0, max: 0, whole: true, offset: 0, writable: false },
+      note: "Preamp tidak ditulis (hanya band + apply RAM yang terbukti di unit ini).",
+      experimental: true
+    }),
+    walkplay({
+      id: "moondrop-echo-a",
+      name: "Moondrop Echo-A",
+      pid: 4805,
+      bands: 8,
+      gain: [-10, 10],
+      types: { PK: 2, LS: 1, HS: 1, LP: 4, HP: 5 },
+      emulation: "micro-hs-as-ls",
+      shelfForm: "slope",
+      coefRate: 93750,
+      experimental: true
+    }),
+    fiio({
+      id: "fiio-ka15",
+      name: "FiiO KA15",
+      pid: 260,
+      altPids: [259],
+      productNames: ["FIIO KA15"],
+      gain: [-12, 12],
+      types: { PK: 0, LS: 1, HS: 2, BP: 3, LP: 4, HP: 5, AP: 6 },
+      shelfQScale: SQRT2,
+      preamp: { min: -24, max: 0, whole: true, offset: 12, writable: true },
+      slots: { user: [7, 8, 9], labels: { ...FIIO_LABELS, 7: "USER1", 8: "USER2", 9: "USER3", 10: "Close EQ" }, bypass: 10, picker: true, names: "index", nameLength: 7 },
+      consumeEchoes: true,
+      checksum: true,
+      needsAudioStream: true,
+      afterSaveMs: 2e3,
+      note: "Di Android, KA15 hanya menjawab saat ada stream audio (aplikasi memutar audio hening otomatis)."
+    }),
+    fiio({
+      id: "fiio-k13-r2r",
+      name: "FiiO K13 R2R",
+      pid: 288,
+      gain: [-24, 12],
+      types: { PK: 0, LS: 1, HS: 2, BP: 3, LP: 4, HP: 5, AP: 6 },
+      peakQScale: SQRT2,
+      preamp: { min: -24, max: 12, whole: false, offset: 0, writable: true },
+      slots: { user: [160, 161, 162, 163, 164, 165, 166, 167, 168, 169], labels: { ...FIIO_LABELS, 8: "Retro", 9: "sDamp-1", 10: "sDamp-2", 160: "USER1", 161: "USER2", 162: "USER3", 163: "USER4", 164: "USER5", 165: "USER6", 166: "USER7", 167: "USER8", 168: "USER9", 169: "USER10", 240: "BYPASS" }, bypass: 240, picker: true, names: "none" },
+      writeGapMs: 300
+    }),
+    fiio({
+      id: "snowsky-melody",
+      name: "SnowSky Melody",
+      pid: 294,
+      gain: [-12, 12],
+      types: { PK: 0, LS: 1, HS: 2, BP: 3, LP: 4, HP: 5, AP: 6 },
+      shelfQScale: SQRT2,
+      preamp: { min: -24, max: 0, whole: true, offset: 12, writable: true },
+      slots: { user: [160, 161, 162], labels: { ...FIIO_LABELS, 160: "USER1", 161: "USER2", 162: "USER3", 240: "Close EQ" }, bypass: 240, picker: true, names: "slot", nameLength: 8 },
+      consumeEchoes: true,
+      snowsky: true
+    }),
+    fiio({
+      id: "snowsky-tiny-a",
+      name: "SnowSky Tiny A",
+      pid: 327,
+      gain: [-12, 12],
+      types: { PK: 0, LS: 1, HS: 2, BP: 3, LP: 4, HP: 5, AP: 6 },
+      shelfQScale: SQRT2,
+      preamp: { min: -12, max: 12, whole: true, offset: 0, writable: true },
+      slots: { user: [160, 161, 162], labels: { ...FIIO_LABELS, 160: "USER1", 161: "USER2", 162: "USER3", 240: "Close EQ" }, bypass: 240, picker: true, names: "slot", nameLength: 8 },
+      consumeEchoes: true,
+      snowsky: true
+    }),
+    fiio({
+      id: "fiio-jiezi",
+      name: "FiiO JadeAudio JIEZI",
+      pid: 337,
+      gain: [-12, 12],
+      types: { PK: 0, LS: 1, HS: 2, BP: 3, LP: 4, HP: 5, AP: 6 },
+      shelfQScale: SQRT2,
+      preamp: { min: -12, max: 12, whole: true, offset: 0, writable: true },
+      slots: { user: [160, 161, 162], labels: { ...FIIO_LABELS, 160: "USER1", 161: "USER2", 162: "USER3", 240: "Close EQ" }, bypass: 240, picker: true, names: "slot", nameLength: 8 },
+      consumeEchoes: true,
+      snowsky: true
+    }),
+    fiio({
+      id: "snowsky-retro-nano",
+      name: "SnowSky RETRO NANO",
+      vid: 2578,
+      pid: 16391,
+      gain: [-12, 12],
+      qReg: [0.25, 8],
+      types: { PK: 0, LS: 1, HS: 2, LP: 4, HP: 5 },
+      preamp: { min: -12, max: 12, whole: true, offset: 0, writable: true },
+      slots: { user: [160, 161, 162], labels: { ...FIIO_LABELS, 8: "Retro", 9: "sDamp-1", 10: "sDamp-2", 11: "Close EQ", 160: "USER1", 161: "USER2", 162: "USER3" }, bypass: 11, picker: true, names: "none" },
+      writeGapMs: 150,
+      bypassPreampAnswersAsCount: true
+    }),
+    fiio({
+      id: "fiio-ja11",
+      name: "FiiO JadeAudio JA11",
+      pid: 258,
+      reportId: 2,
+      bands: 5,
+      gain: [-12, 12],
+      types: { PK: 0, LS: 1, HS: 2, LP: 4, HP: 5 },
+      preamp: { min: -24, max: 0, whole: false, offset: 12, writable: true },
+      slots: { user: [3], labels: { 0: "Vocal", 1: "Classic", 2: "Bass", 3: "USER1", 4: "Close EQ" }, bypass: 4, picker: false, names: "none" },
+      writeGapMs: 200,
+      disconnectOnSave: true,
+      note: "JA11 lepas dari USB setelah SAVE; colok ulang lalu BACA DAC untuk verifikasi."
+    })
+  ];
+  var TYPE_NAMES = { PK: "PEAK", LS: "LOW SHELF", HS: "HIGH SHELF", LP: "LOW PASS", HP: "HIGH PASS", BP: "BAND PASS", AP: "ALL PASS" };
+  var isShelf = (t) => t === "LS" || t === "HS";
+  var isPass = (t) => t === "LP" || t === "HP" || t === "BP" || t === "AP";
+  function qRange(dev, type) {
+    const scale = isShelf(type) ? dev.shelfQScale : type === "PK" ? dev.peakQScale : 1;
+    return [Math.ceil(dev.qReg[0] / scale * 1e3) / 1e3, Math.floor(dev.qReg[1] / scale * 1e3) / 1e3];
+  }
+  function qScale(dev, type) {
+    return isShelf(type) ? dev.shelfQScale : type === "PK" ? dev.peakQScale : 1;
+  }
+  function findDevice(vid, pid, productName) {
+    const hits = DEVICES.filter((d) => d.vid === vid && (d.pid === pid || (d.altPids || []).includes(pid)));
+    if (hits.length <= 1) {
+      const d = hits[0];
+      if (d && d.altPids && d.altPids.includes(pid) && d.productNames && productName && !d.productNames.includes(productName)) return null;
+      return d || null;
+    }
+    return hits.find((d) => (d.productNames || []).includes(productName)) || hits[0];
+  }
+  function hidFilters() {
+    const f = [];
+    for (const d of DEVICES) {
+      f.push({ vendorId: d.vid, productId: d.pid });
+      for (const p of d.altPids || []) f.push({ vendorId: d.vid, productId: p });
+    }
+    return f;
+  }
+  function profileIssues(dev, profile) {
+    const out = [];
+    const bands = profile.bands.filter((b) => b.enabled !== false);
+    if (bands.length > dev.bands) out.push(`${dev.name} punya ${dev.bands} band; profil ini memakai ${bands.length} band aktif.`);
+    bands.forEach((b, i) => {
+      const n = `Band ${i + 1}`;
+      if (!(b.type in dev.types)) out.push(`${n}: ${TYPE_NAMES[b.type]} tidak didukung ${dev.name}.`);
+      if (b.freq < dev.freq[0] || b.freq > dev.freq[1]) out.push(`${n}: frekuensi di luar ${dev.freq[0]}\u2013${dev.freq[1]} Hz.`);
+      if (!isPass(b.type) && (b.gain < dev.gain[0] || b.gain > dev.gain[1])) out.push(`${n}: gain di luar ${dev.gain[0]}\u2026${dev.gain[1]} dB.`);
+      const [qa, qb] = qRange(dev, b.type);
+      if (b.q < qa - 1e-9 || b.q > qb + 1e-9) out.push(`${n}: Q di luar ${qa}\u2013${qb}.`);
+    });
+    return out;
+  }
+
+  // src/dsp.js
+  var DISPLAY_FS = 96e3;
+  function biquad(type, freq, gain, q, fs = DISPLAY_FS, shelfForm = "q") {
+    const A = Math.pow(10, gain / 40);
+    const w0 = 2 * Math.PI * freq / fs;
+    const s = Math.sin(w0), c = Math.cos(w0);
+    const alpha = s / (2 * q);
+    let b0, b1, b2, a0, a1, a2;
+    switch (type) {
+      case "LS":
+      case "HS": {
+        let k;
+        if (shelfForm === "slope") {
+          const r = (A + 1 / A) * (1 / q - 1) + 2;
+          k = 2 * Math.sqrt(A) * (s / 2) * Math.sqrt(Math.max(r, 0));
+        } else k = 2 * Math.sqrt(A) * alpha;
+        if (type === "LS") {
+          b0 = A * (A + 1 - (A - 1) * c + k);
+          b1 = 2 * A * (A - 1 - (A + 1) * c);
+          b2 = A * (A + 1 - (A - 1) * c - k);
+          a0 = A + 1 + (A - 1) * c + k;
+          a1 = -2 * (A - 1 + (A + 1) * c);
+          a2 = A + 1 + (A - 1) * c - k;
+        } else {
+          b0 = A * (A + 1 + (A - 1) * c + k);
+          b1 = -2 * A * (A - 1 + (A + 1) * c);
+          b2 = A * (A + 1 + (A - 1) * c - k);
+          a0 = A + 1 - (A - 1) * c + k;
+          a1 = 2 * (A - 1 - (A + 1) * c);
+          a2 = A + 1 - (A - 1) * c - k;
+        }
+        break;
+      }
+      case "LP":
+        b0 = (1 - c) / 2;
+        b1 = 1 - c;
+        b2 = (1 - c) / 2;
+        a0 = 1 + alpha;
+        a1 = -2 * c;
+        a2 = 1 - alpha;
+        break;
+      case "HP":
+        b0 = (1 + c) / 2;
+        b1 = -(1 + c);
+        b2 = (1 + c) / 2;
+        a0 = 1 + alpha;
+        a1 = -2 * c;
+        a2 = 1 - alpha;
+        break;
+      case "BP":
+        b0 = alpha;
+        b1 = 0;
+        b2 = -alpha;
+        a0 = 1 + alpha;
+        a1 = -2 * c;
+        a2 = 1 - alpha;
+        break;
+      case "AP":
+        b0 = 1 - alpha;
+        b1 = -2 * c;
+        b2 = 1 + alpha;
+        a0 = 1 + alpha;
+        a1 = -2 * c;
+        a2 = 1 - alpha;
+        break;
+      default:
+        b0 = 1 + alpha * A;
+        b1 = -2 * c;
+        b2 = 1 - alpha * A;
+        a0 = 1 + alpha / A;
+        a1 = -2 * c;
+        a2 = 1 - alpha / A;
+    }
+    return [b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0];
+  }
+  function magDb(co, f, fs = DISPLAY_FS) {
+    const w = 2 * Math.PI * f / fs;
+    const c1 = Math.cos(w), s1 = Math.sin(w), c2 = Math.cos(2 * w), s2 = Math.sin(2 * w);
+    const nr = co[0] + co[1] * c1 + co[2] * c2, ni = -(co[1] * s1 + co[2] * s2);
+    const dr = 1 + co[3] * c1 + co[4] * c2, di = -(co[3] * s1 + co[4] * s2);
+    const num = nr * nr + ni * ni, den = dr * dr + di * di;
+    return 10 * Math.log10(Math.max(num, 1e-30) / Math.max(den, 1e-30));
+  }
+  function logGrid(n = 384, f0 = 20, f1 = 2e4) {
+    const out = new Float64Array(n);
+    const r = Math.log(f1 / f0);
+    for (let i = 0; i < n; i++) out[i] = f0 * Math.exp(r * i / (n - 1));
+    return out;
+  }
+  function bandCurve(band, grid, shelfForm = "q") {
+    const g = band.type === "LP" || band.type === "HP" || band.type === "BP" || band.type === "AP" ? 0 : band.gain;
+    const co = biquad(band.type, band.freq, g, band.q, DISPLAY_FS, shelfForm);
+    return Array.from(grid, (f) => magDb(co, f));
+  }
+  function eqCurve(bands, grid, shelfForm = "q") {
+    const out = new Float64Array(grid.length);
+    for (const b of bands) {
+      if (b.enabled === false) continue;
+      const c = bandCurve(b, grid, shelfForm);
+      for (let i = 0; i < out.length; i++) out[i] += c[i];
+    }
+    return out;
+  }
+  function autoPreamp(bands, shelfForm = "q") {
+    const grid = logGrid(1024);
+    const c = eqCurve(bands, grid, shelfForm);
+    let max = 0;
+    for (const v of c) if (v > max) max = v;
+    return max <= 0 ? 0 : -Math.ceil(max * 10 - 1e-9) / 10;
+  }
+  function effectivePreamp(profile, shelfForm = "q") {
+    return profile.preampMode === "manual" ? profile.preamp : autoPreamp(profile.bands, shelfForm);
+  }
+  function sampleCurve(points, f) {
+    if (!points || !points.length) return NaN;
+    if (f <= points[0][0]) return points[0][1];
+    const last = points[points.length - 1];
+    if (f >= last[0]) return last[1];
+    let lo = 0, hi = points.length - 1;
+    while (hi - lo > 1) {
+      const m = lo + hi >> 1;
+      if (points[m][0] <= f) lo = m;
+      else hi = m;
+    }
+    const [fa, va] = points[lo], [fb, vb] = points[hi];
+    const t = Math.log(f / fa) / Math.log(fb / fa);
+    return va + (vb - va) * t;
+  }
+  function normalise(points) {
+    let s = 0, n = 0;
+    for (let f = 300; f <= 3e3; f *= 1.05) {
+      s += sampleCurve(points, f);
+      n++;
+    }
+    const off = s / n;
+    return points.map(([f, v]) => [f, v - off]);
+  }
+
+  // src/graph.js
+  var F0 = 20;
+  var F1 = 2e4;
+  var Graph = class {
+    constructor(canvas, handlers = {}) {
+      this.c = canvas;
+      this.ctx = canvas.getContext("2d");
+      this.h = handlers;
+      this.data = { bands: [], selected: -1 };
+      this.range = [-12, 12];
+      this.grid = logGrid(320);
+      this.drag = null;
+      this.pointers = /* @__PURE__ */ new Map();
+      canvas.addEventListener("pointerdown", (e) => this.down(e));
+      canvas.addEventListener("pointermove", (e) => this.move(e));
+      canvas.addEventListener("pointerup", (e) => this.up(e));
+      canvas.addEventListener("pointercancel", (e) => this.up(e));
+      canvas.addEventListener("dblclick", (e) => this.dbl(e));
+      canvas.addEventListener("wheel", (e) => this.wheel(e), { passive: false });
+      new ResizeObserver(() => this.draw()).observe(canvas);
+    }
+    size() {
+      const r = this.c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      if (this.c.width !== Math.round(r.width * dpr) || this.c.height !== Math.round(r.height * dpr)) {
+        this.c.width = Math.round(r.width * dpr);
+        this.c.height = Math.round(r.height * dpr);
+      }
+      return { w: r.width, h: r.height, dpr };
+    }
+    pad() {
+      return { l: 30, r: 10, t: 10, b: 22 };
+    }
+    x(f) {
+      const { w } = this.size(), p = this.pad();
+      return p.l + (w - p.l - p.r) * Math.log(f / F0) / Math.log(F1 / F0);
+    }
+    fx(x) {
+      const { w } = this.size(), p = this.pad();
+      return F0 * Math.pow(F1 / F0, (x - p.l) / (w - p.l - p.r));
+    }
+    y(db) {
+      const { h } = this.size(), p = this.pad();
+      const [a, b] = this.range;
+      return p.t + (h - p.t - p.b) * (b - db) / (b - a);
+    }
+    dy(y) {
+      const { h } = this.size(), p = this.pad();
+      const [a, b] = this.range;
+      return b - (y - p.t) / (h - p.t - p.b) * (b - a);
+    }
+    set(data) {
+      this.data = data;
+      this.draw();
+    }
+    nodePos(b) {
+      const g = b.type === "LP" || b.type === "HP" || b.type === "BP" || b.type === "AP" ? 0 : b.gain;
+      return [this.x(b.freq), this.y(g)];
+    }
+    draw() {
+      const { w, h, dpr } = this.size();
+      const ctx = this.ctx;
+      if (!w) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const css = getComputedStyle(this.c);
+      const col = (n) => css.getPropertyValue(n).trim();
+      const d = this.data;
+      let lo = -12, hi = 12;
+      const overlays = d.overlays || [];
+      const curve = eqCurve(d.bands, this.grid, d.shelfForm);
+      for (const v of curve) {
+        lo = Math.min(lo, v - 2);
+        hi = Math.max(hi, v + 2);
+      }
+      for (const o of overlays) for (const f of this.grid) {
+        const v = o.fn(f);
+        if (Number.isFinite(v)) {
+          lo = Math.min(lo, v - 2);
+          hi = Math.max(hi, v + 2);
+        }
+      }
+      this.range = [Math.max(-40, Math.floor(lo / 6) * 6), Math.min(40, Math.ceil(hi / 6) * 6)];
+      const p = this.pad();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = col("--grid");
+      ctx.fillStyle = col("--muted");
+      ctx.font = "10px " + col("--font");
+      for (const f of [20, 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1e3, 2e3, 3e3, 4e3, 5e3, 6e3, 7e3, 8e3, 9e3, 1e4, 2e4]) {
+        const X = Math.round(this.x(f)) + 0.5;
+        ctx.globalAlpha = [100, 1e3, 1e4].includes(f) ? 0.9 : 0.35;
+        ctx.beginPath();
+        ctx.moveTo(X, p.t);
+        ctx.lineTo(X, h - p.b);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      for (const [f, t] of [[100, "100"], [1e3, "1K"], [1e4, "10K"]]) {
+        ctx.textAlign = "center";
+        ctx.fillText(t, this.x(f), h - 6);
+      }
+      const step = this.range[1] - this.range[0] > 30 ? 12 : 6;
+      for (let db = this.range[0]; db <= this.range[1]; db += step) {
+        const Y = Math.round(this.y(db)) + 0.5;
+        ctx.globalAlpha = db === 0 ? 0.9 : 0.35;
+        ctx.beginPath();
+        ctx.moveTo(p.l, Y);
+        ctx.lineTo(w - p.r, Y);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.textAlign = "right";
+        ctx.fillText((db > 0 ? "+" : "") + db, p.l - 4, Y + 3);
+      }
+      for (const o of overlays) {
+        ctx.strokeStyle = o.color;
+        ctx.lineWidth = o.width || 1.5;
+        ctx.setLineDash(o.dash || []);
+        ctx.beginPath();
+        let started = false;
+        for (const f of this.grid) {
+          const v = o.fn(f);
+          if (!Number.isFinite(v)) continue;
+          const X = this.x(f), Y = this.y(v);
+          if (!started) {
+            ctx.moveTo(X, Y);
+            started = true;
+          } else ctx.lineTo(X, Y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if (d.selected >= 0 && d.bands[d.selected] && !d.hideEq) {
+        const sel = eqCurve([{ ...d.bands[d.selected], enabled: true }], this.grid, d.shelfForm);
+        ctx.fillStyle = col("--accent-soft");
+        ctx.beginPath();
+        ctx.moveTo(this.x(F0), this.y(0));
+        this.grid.forEach((f, i) => ctx.lineTo(this.x(f), this.y(sel[i])));
+        ctx.lineTo(this.x(F1), this.y(0));
+        ctx.closePath();
+        ctx.fill();
+      }
+      if (!d.hideEq) {
+        ctx.strokeStyle = col("--curve");
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        this.grid.forEach((f, i) => {
+          const X = this.x(f), Y = this.y(curve[i] + (d.showPreamp ? d.preamp || 0 : 0));
+          i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+        });
+        ctx.stroke();
+        d.bands.forEach((b, i) => {
+          const [X, Y] = this.nodePos(b);
+          const sel = i === d.selected;
+          ctx.globalAlpha = b.enabled === false ? 0.35 : 1;
+          ctx.fillStyle = sel ? col("--accent") : col("--node");
+          ctx.beginPath();
+          ctx.arc(X, Y, sel ? 11 : 9.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = col("--bg");
+          ctx.stroke();
+          ctx.fillStyle = sel ? "#fff" : col("--node-text");
+          ctx.font = "600 11px " + col("--font");
+          ctx.textAlign = "center";
+          ctx.fillText(String(i + 1), X, Y + 4);
+          ctx.globalAlpha = 1;
+        });
+      }
+    }
+    hit(e) {
+      const r = this.c.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+      let best = -1, bd = 22 * 22;
+      if (this.data.hideEq) return { i: -1, mx, my };
+      this.data.bands.forEach((b, i) => {
+        const [X, Y] = this.nodePos(b);
+        const dd = (X - mx) ** 2 + (Y - my) ** 2;
+        if (dd < bd) {
+          bd = dd;
+          best = i;
+        }
+      });
+      return { i: best, mx, my };
+    }
+    down(e) {
+      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.pointers.size === 2 && this.drag) {
+        const [a, b] = [...this.pointers.values()];
+        this.drag.pinch = Math.hypot(a.x - b.x, a.y - b.y);
+        this.drag.q0 = this.data.bands[this.drag.i].q;
+        return;
+      }
+      const { i } = this.hit(e);
+      if (i >= 0) {
+        this.c.setPointerCapture(e.pointerId);
+        this.drag = { i, moved: false };
+        this.h.select && this.h.select(i);
+      }
+    }
+    move(e) {
+      if (this.pointers.has(e.pointerId)) this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (!this.drag) {
+        this.c.style.cursor = this.hit(e).i >= 0 ? "grab" : "crosshair";
+        return;
+      }
+      if (this.drag.pinch && this.pointers.size === 2) {
+        const [a, b] = [...this.pointers.values()];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        this.h.q && this.h.q(this.drag.i, this.drag.q0 * this.drag.pinch / Math.max(dist, 10), true);
+        return;
+      }
+      const r = this.c.getBoundingClientRect();
+      const f = this.fx(e.clientX - r.left), g = this.dy(e.clientY - r.top);
+      this.drag.moved = true;
+      this.h.drag && this.h.drag(this.drag.i, f, g);
+    }
+    up(e) {
+      this.pointers.delete(e.pointerId);
+      if (this.drag && this.pointers.size === 0) {
+        if (this.drag.moved) this.h.dragEnd && this.h.dragEnd(this.drag.i);
+        this.drag = null;
+      }
+    }
+    dbl(e) {
+      const { i, mx, my } = this.hit(e);
+      if (i >= 0) this.h.remove && this.h.remove(i);
+      else this.h.add && this.h.add(this.fx(mx), this.dy(my));
+    }
+    wheel(e) {
+      const { i } = this.hit(e);
+      const sel = i >= 0 ? i : this.data.selected;
+      if (sel < 0) return;
+      e.preventDefault();
+      const b = this.data.bands[sel];
+      this.h.q && this.h.q(sel, b.q * Math.pow(1.1, e.deltaY > 0 ? -1 : 1));
+    }
+  };
+  function miniCurve(canvas, bands, shelfForm) {
+    const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth || 90, h = canvas.clientHeight || 28;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const grid = logGrid(90);
+    const c = eqCurve(bands, grid, shelfForm);
+    const m = Math.max(6, ...c.map(Math.abs));
+    ctx.strokeStyle = getComputedStyle(canvas).color;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    c.forEach((v, i) => {
+      const X = i / (c.length - 1) * w, Y = h / 2 - v / m * (h / 2 - 2);
+      i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+    });
+    ctx.stroke();
+  }
+
+  // src/transport.js
+  var hex = (a) => Array.from(a, (b) => b.toString(16).padStart(2, "0")).join(" ");
+  var Link = class {
+    constructor(transport, log2 = () => {
+    }) {
+      this.t = transport;
+      this.log = log2;
+      this.waiters = [];
+      this.queue = Promise.resolve();
+      this.recent = [];
+      transport.onInput = (id, d) => this.input(id, d);
+    }
+    input(id, d) {
+      this.log("RX", id, d);
+      this.recent.push({ id, d, t: performance.now() });
+      if (this.recent.length > 32) this.recent.shift();
+      for (const w of this.waiters) if (!w.done && w.match(id, d)) {
+        w.done = true;
+        w.resolve(d);
+      }
+      this.waiters = this.waiters.filter((w) => !w.done);
+    }
+    sleep(ms) {
+      return new Promise((r) => setTimeout(r, ms));
+    }
+    pad(id, data) {
+      const n = this.t.info.outSize ? this.t.info.outSize(id) : 0;
+      if (!n || data.length >= n) return data;
+      const out = new Uint8Array(n);
+      out.set(data);
+      return out;
+    }
+    async send(id, data) {
+      const d = this.pad(id, data);
+      this.log("TX", id, d);
+      await this.t.send(id, d);
+    }
+    /** Wait until no input arrived for [quietMs] (max 1 s). */
+    async drain(id, quietMs = 5) {
+      const end = performance.now() + 1e3;
+      while (performance.now() < end) {
+        const last = this.recent.length ? this.recent[this.recent.length - 1].t : 0;
+        if (performance.now() - last >= quietMs) return;
+        await this.sleep(quietMs);
+      }
+    }
+    request(id, data, match, timeout = 600) {
+      const run = () => new Promise((resolve, reject) => {
+        const w = { match, done: false, resolve: (v) => {
+          clearTimeout(timer);
+          resolve(v);
+        } };
+        const timer = setTimeout(() => {
+          w.done = true;
+          reject(new Error("Request timeout: DAC tidak menjawab"));
+        }, timeout);
+        this.waiters.push(w);
+        this.send(id, data).catch((e) => {
+          w.done = true;
+          clearTimeout(timer);
+          reject(e);
+        });
+      });
+      const p = this.queue.then(run, run);
+      this.queue = p.catch(() => {
+      });
+      return p;
+    }
+  };
+  function outputSizesFromDescriptor(bytes) {
+    const sizes = {};
+    let i = 0, rid = 0, rsize = 0, rcount = 0;
+    while (i < bytes.length) {
+      const p = bytes[i];
+      if (p === 254) {
+        i += 3 + bytes[i + 1];
+        continue;
+      }
+      const len = [0, 1, 2, 4][p & 3];
+      let v = 0;
+      for (let k = 0; k < len; k++) v |= bytes[i + 1 + k] << 8 * k;
+      const tag = p & 252;
+      if (tag === 132) rid = v;
+      else if (tag === 116) rsize = v;
+      else if (tag === 148) rcount = v;
+      else if (tag === 144) sizes[rid] = (sizes[rid] || 0) + rsize * rcount / 8;
+      i += 1 + len;
+    }
+    return sizes;
+  }
+  var WebHidTransport = class _WebHidTransport {
+    static available() {
+      return typeof navigator !== "undefined" && !!navigator.hid;
+    }
+    /** Pick the HIDDevice (one per HID interface) that carries the protocol's report. */
+    static pick(devices) {
+      for (const h of devices) {
+        const dev = findDevice(h.vendorId, h.productId, h.productName);
+        if (!dev) continue;
+        const has = (h.collections || []).some((c) => (c.outputReports || []).some((r) => r.reportId === dev.reportId));
+        if (has) return { h, dev };
+      }
+      for (const h of devices) {
+        const dev = findDevice(h.vendorId, h.productId, h.productName);
+        if (dev) return { h, dev };
+      }
+      return null;
+    }
+    static async request() {
+      const list = await navigator.hid.requestDevice({ filters: hidFilters() });
+      return _WebHidTransport.fromList(list);
+    }
+    static async granted() {
+      const list = (await navigator.hid.getDevices()).filter((h) => findDevice(h.vendorId, h.productId, h.productName));
+      return list.length ? _WebHidTransport.fromList(list) : null;
+    }
+    static async fromList(list) {
+      const all = [...list, ...(await navigator.hid.getDevices()).filter((g) => list.some((l) => l.vendorId === g.vendorId && l.productId === g.productId) && !list.includes(g))];
+      const hit = _WebHidTransport.pick(all);
+      if (!hit) return null;
+      const t = new _WebHidTransport(hit.h);
+      await t.open();
+      return { transport: t, dev: hit.dev };
+    }
+    constructor(h) {
+      this.h = h;
+      this.onInput = () => {
+      };
+      const sizes = {};
+      for (const c of h.collections || []) for (const r of c.outputReports || []) {
+        sizes[r.reportId] = (r.items || []).reduce((s, it) => s + it.reportSize * it.reportCount, 0) / 8;
+      }
+      this.info = { vid: h.vendorId, pid: h.productId, productName: h.productName, outSize: (id) => sizes[id] || 0, kind: "WebHID" };
+      this.handler = (e) => this.onInput(e.reportId, new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength).slice());
+    }
+    async open() {
+      if (!this.h.opened) await this.h.open();
+      this.h.addEventListener("inputreport", this.handler);
+    }
+    async send(id, data) {
+      await this.h.sendReport(id, data);
+    }
+    async close() {
+      this.h.removeEventListener("inputreport", this.handler);
+      try {
+        await this.h.close();
+      } catch {
+      }
+    }
+  };
+  var fromHex = (s) => Uint8Array.from((s.match(/../g) || []).map((x) => parseInt(x, 16)));
+  var toHex = (a) => Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
+  var AndroidTransport = class _AndroidTransport {
+    static available() {
+      return typeof window !== "undefined" && !!window.ContourAndroid;
+    }
+    static list() {
+      return JSON.parse(window.ContourAndroid.listDevices() || "[]").filter((d) => findDevice(d.vid, d.pid, d.productName));
+    }
+    /** Ask Android for USB permission (async; resolves when granted). */
+    static connect(deviceId) {
+      return new Promise((resolve, reject) => {
+        const cb = "__contourPerm" + Date.now();
+        window[cb] = (res) => {
+          delete window[cb];
+          const r = JSON.parse(res);
+          if (!r.ok) return reject(new Error(r.error || "Izin USB ditolak"));
+          const dev = findDevice(r.vid, r.pid, r.productName);
+          const t = new _AndroidTransport(r, dev);
+          resolve({ transport: t, dev });
+        };
+        const d = findDeviceById(deviceId);
+        window.ContourAndroid.open(deviceId, cb, JSON.stringify({ reportId: d ? d.reportId : 0, needsAudioStream: !!(d && d.needsAudioStream) }));
+      });
+    }
+    constructor(r, dev) {
+      this.onInput = () => {
+      };
+      const sizes = r.descriptor ? outputSizesFromDescriptor(fromHex(r.descriptor)) : {};
+      this.info = { vid: r.vid, pid: r.pid, productName: r.productName, outSize: (id) => sizes[id] || (r.maxPacket ? r.maxPacket - 1 : 0), kind: "Android USB" };
+      window.__contourInput = (id, h) => this.onInput(id, fromHex(h));
+      window.__contourDetached = () => this.onDetach && this.onDetach();
+      if (dev && dev.needsAudioStream) window.ContourAndroid.setAudioStream(true);
+    }
+    async send(id, data) {
+      const err = window.ContourAndroid.send(id, toHex(data));
+      if (err) throw new Error(err);
+    }
+    async close() {
+      try {
+        window.ContourAndroid.setAudioStream(false);
+        window.ContourAndroid.close();
+      } catch {
+      }
+    }
+  };
+  function findDeviceById(id) {
+    try {
+      const d = AndroidTransport.list().find((x) => x.id === id);
+      return d && findDevice(d.vid, d.pid, d.productName);
+    } catch {
+      return null;
+    }
+  }
+
+  // src/fiio.js
+  var BAND = 21;
+  var SLOT = 22;
+  var PREAMP = 23;
+  var COUNT = 24;
+  var SAVE = 25;
+  var NAME = 48;
+  function crc8Maxim(bytes) {
+    let crc = 0;
+    for (const b of bytes) {
+      crc ^= b;
+      for (let i = 0; i < 8; i++) crc = crc & 1 ? crc >>> 1 ^ 140 : crc >>> 1;
+    }
+    return crc;
+  }
+  var FiioCodec = class _FiioCodec {
+    constructor(dev) {
+      this.dev = dev;
+      this.seq = 0;
+    }
+    frame(cmd, data, set) {
+      const hdr = set ? [170, 10] : [187, 11];
+      if (!this.dev.checksum) return Uint8Array.from([...hdr, 0, 0, cmd, data.length, ...data, 0, 238]);
+      const body = [...hdr, 0, this.seq++ & 255, cmd, data.length, ...data];
+      return Uint8Array.from([...body, crc8Maxim(body), 238]);
+    }
+    query(cmd, data = []) {
+      return this.frame(cmd, data, false);
+    }
+    set(cmd, data) {
+      return this.frame(cmd, data, true);
+    }
+    /** Logical reply length by command (stale bytes after EE are ignored). */
+    static dataLen(cmd) {
+      return { [SLOT]: 1, [COUNT]: 1, [PREAMP]: 2, [BAND]: 8, [NAME]: 10, [SAVE]: 1 }[cmd];
+    }
+    static isGetReply(d, cmd, idx) {
+      if (d.length < 8 || d[0] !== 187 || d[1] !== 11 || d[4] !== cmd) return false;
+      if ((cmd === BAND || cmd === NAME) && idx !== void 0 && d[6] !== idx) return false;
+      const n = _FiioCodec.dataLen(cmd);
+      return d.length >= n + 8;
+    }
+  };
+  var word = (d, i) => d[i] << 8 | d[i + 1];
+  var sword = (d, i) => word(d, i) << 16 >> 16;
+  var pair = (v) => [v >>> 8 & 255, v & 255];
+  var tenthsDown = (v) => Math.floor(v * 10 + 1e-6);
+  function parseBand(d) {
+    return { index: d[6], gain10: sword(d, 7), freq: word(d, 9), q100: word(d, 11), type: d[13] };
+  }
+  function plan(dev, profile, targetSlot) {
+    const active = profile.bands.filter((b) => b.enabled !== false);
+    if (active.length > dev.bands) throw new Error(`Maksimal ${dev.bands} band untuk ${dev.name}.`);
+    const list = [...active];
+    if (dev.fixedBandCount) while (list.length < dev.bands) list.push({ type: "PK", freq: 100, gain: 0, q: 1 });
+    const bands = list.map((b, i) => {
+      const code = dev.types[b.type];
+      if (code === void 0) throw new Error(`Band ${i + 1}: tipe ${b.type} tidak didukung ${dev.name}.`);
+      const gain10 = isPass(b.type) ? 0 : tenthsDown(b.gain);
+      const qn = b.q * qScale(dev, b.type);
+      if (qn < dev.qReg[0] - 1e-9 || qn > dev.qReg[1] + 1e-9) throw new Error(`Band ${i + 1}: Q ${b.q} di luar jangkauan DAC.`);
+      return { index: i, gain10, freq: Math.round(b.freq), q100: Math.floor(qn * 100 + 0.5), type: code };
+    });
+    const warnings = [];
+    let pre = effectivePreamp(profile, dev.shelfForm);
+    pre = dev.preamp.whole ? Math.floor(pre + 1e-6) : Math.floor(pre * 10 + 1e-6) / 10;
+    if (pre > dev.preamp.max) {
+      warnings.push(`Preamp dibatasi ke ${dev.preamp.max} dB.`);
+      pre = dev.preamp.max;
+    }
+    if (pre < dev.preamp.min) {
+      warnings.push(`Preamp dibatasi ke ${dev.preamp.min} dB.`);
+      pre = dev.preamp.min;
+    }
+    const preamp10 = Math.round(pre * 10) + Math.round(dev.preamp.offset * 10);
+    return { slot: targetSlot, count: bands.length, preamp10, bands, preampDb: pre, warnings };
+  }
+  var qSlack = (q) => 1 + Math.floor(q / 250);
+  function matches(expected, actual) {
+    if (expected.slot !== actual.slot || expected.count !== actual.count || expected.preamp10 !== actual.preamp10) return false;
+    return expected.bands.every((e, i) => {
+      const a = actual.bands[i];
+      return a && a.freq === e.freq && a.gain10 === e.gain10 && a.type === e.type && Math.abs(a.q100 - e.q100) <= qSlack(e.q100);
+    });
+  }
+  function toProfile(dev, state) {
+    const byCode = Object.fromEntries(Object.entries(dev.types).map(([t, c]) => [c, t]));
+    const bands = [];
+    for (const r of state.bands) {
+      if (r.freq === 0) continue;
+      const type = byCode[r.type] || "PK";
+      if (type === "PK" && r.gain10 === 0 && r.freq === 100 && Math.abs(r.q100 - Math.round(qScale(dev, "PK") * 100)) <= 1) continue;
+      bands.push({ type, freq: r.freq, gain: isPass(type) ? 0 : r.gain10 / 10, q: Math.round(r.q100 / 100 / qScale(dev, type) * 1e3) / 1e3, enabled: true });
+    }
+    return { bands, preamp: (state.preamp10 - Math.round(dev.preamp.offset * 10)) / 10, preampMode: "manual" };
+  }
+  var FiioSession = class {
+    constructor(dev, link) {
+      this.dev = dev;
+      this.link = link;
+      this.c = new FiioCodec(dev);
+    }
+    get rid() {
+      return this.dev.reportId;
+    }
+    async q(cmd, data = [], timeout = 700) {
+      const idx = data.length ? data[0] : void 0;
+      const f = this.c.query(cmd, data);
+      if (this.dev.snowsky) await this.link.drain(this.rid, 5);
+      return this.link.request(this.rid, f, (id, d) => id === this.rid && FiioCodec.isGetReply(d, cmd, idx), timeout);
+    }
+    async retry(fn, n = 6, gap = 400) {
+      let last;
+      for (let i = 0; i < n; i++) {
+        try {
+          return await fn();
+        } catch (e) {
+          last = e;
+          if (!/timeout/i.test(e.message)) throw e;
+          await this.link.sleep(gap);
+        }
+      }
+      throw last;
+    }
+    async setFrame(cmd, data, requireEcho = false) {
+      const f = this.c.set(cmd, data);
+      if (!this.dev.consumeEchoes) {
+        await this.link.send(this.rid, f);
+        if (this.dev.writeGapMs) await this.link.sleep(this.dev.writeGapMs);
+        return;
+      }
+      try {
+        await this.link.request(this.rid, f, (id, d) => id === this.rid && d[0] === 170 && d[1] === 10 && d[4] === cmd, 600);
+      } catch (e) {
+        if (requireEcho || !/timeout/i.test(e.message)) throw e;
+      }
+    }
+    async readNames() {
+      const s = this.dev.slots;
+      if (s.names === "none") return {};
+      const out = {};
+      const sorted = [...s.user].sort((a, b) => a - b);
+      for (const slot of sorted) {
+        const idx = s.names === "slot" ? slot : sorted.indexOf(slot);
+        try {
+          const d = await this.q(NAME, [idx]);
+          let name = "";
+          for (let i = 7; i < 7 + s.nameLength; i++) {
+            if (!d[i]) break;
+            if (d[i] >= 32 && d[i] < 127) name += String.fromCharCode(d[i]);
+          }
+          out[slot] = name;
+        } catch {
+        }
+      }
+      return out;
+    }
+    async readBody(slotKnown) {
+      const slot = slotKnown ?? (await this.q(SLOT))[6];
+      const count = (await this.q(COUNT))[6];
+      let preamp10 = 0, bands = [];
+      let pd;
+      if (this.dev.bypassPreampAnswersAsCount && slot === this.dev.slots.bypass) {
+        pd = await this.link.request(this.rid, this.c.query(PREAMP), (id, d) => id === this.rid && d[0] === 187 && (d[4] === PREAMP || d[4] === COUNT && d[6] === 0), 700);
+        if (pd[4] === COUNT) return { family: "fiio", slot, count, preamp10: 0, bands: [], bypass: true };
+      } else pd = await this.q(PREAMP);
+      preamp10 = sword(pd, 6);
+      for (let i = 0; i < count; i++) bands.push(parseBand(await this.q(BAND, [i])));
+      return { family: "fiio", slot, count, preamp10, bands };
+    }
+    async read() {
+      const early = this.dev.slots.names === "index";
+      const names = early ? await this.readNames() : {};
+      const st = await this.retry(() => this.readBody());
+      if (!this.dev.snowsky && !st.bypass) {
+        const closing = (await this.q(SLOT))[6];
+        if (closing !== st.slot) throw new Error("Slot aktif berubah saat membaca; coba lagi.");
+      }
+      st.names = early ? names : await this.readNames();
+      return st;
+    }
+    async select(slot) {
+      if (!this.dev.slots.user.includes(slot)) throw new Error("Bukan slot USER yang bisa ditulis.");
+      await this.setFrame(SLOT, [slot], this.dev.snowsky);
+      await this.link.sleep(300);
+      const got = (await this.retry(() => this.q(SLOT)))[6];
+      if (got !== slot) throw new Error(`DAC melaporkan slot ${got}, bukan ${slot}.`);
+      return got;
+    }
+    async rename(slot, name) {
+      const s = this.dev.slots;
+      if (s.names === "none") throw new Error("Nama slot tidak disimpan di DAC ini.");
+      const clean = name.normalize("NFD").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, s.nameLength);
+      if (!clean) throw new Error("Nama hanya boleh A\u2013Z dan 0\u20139.");
+      const sorted = [...s.user].sort((a, b) => a - b);
+      const idx = s.names === "slot" ? slot : sorted.indexOf(slot);
+      const data = s.names === "slot" ? [idx, ...[...clean].map((c) => c.charCodeAt(0)), ...Array(s.nameLength - clean.length).fill(0)] : [idx, ...[...clean].map((c) => c.charCodeAt(0)), ...Array(s.nameLength - clean.length).fill(0)];
+      await this.setFrame(NAME, data);
+      return clean;
+    }
+    async write(profile, targetSlot, onProgress = () => {
+    }) {
+      const dev = this.dev;
+      const slot = targetSlot ?? dev.slots.user[0];
+      const p = plan(dev, profile, slot);
+      const total = 5 + p.bands.length;
+      let step = 0;
+      const tick = (what) => onProgress(++step, total, what);
+      const before = await this.read();
+      tick("baca");
+      if (dev.snowsky || before.slot !== slot) {
+        await this.select(slot);
+        tick("pilih slot");
+      } else tick("slot aktif");
+      await this.setFrame(PREAMP, pair(p.preamp10 & 65535));
+      await this.setFrame(COUNT, [p.count]);
+      await this.link.sleep(100);
+      tick("preamp");
+      for (const b of p.bands) {
+        await this.setFrame(BAND, [b.index, ...pair(b.gain10 & 65535), ...pair(b.freq), ...pair(b.q100), b.type]);
+        tick(`band ${b.index + 1}`);
+      }
+      await this.link.sleep(100);
+      const saveFrame = this.c.set(SAVE, [slot]);
+      if (dev.disconnectOnSave) {
+        try {
+          await this.link.send(this.rid, saveFrame);
+        } catch {
+        }
+        return { ok: true, pending: true, warnings: [...p.warnings, "DAC akan terputus setelah SAVE. Colok ulang lalu BACA DAC untuk verifikasi."], plan: p };
+      }
+      if (dev.consumeEchoes) {
+        try {
+          await this.link.request(this.rid, saveFrame, (id, d) => id === this.rid && d[0] === 0 && d[1] === 238, 2500);
+        } catch {
+        }
+      } else await this.link.send(this.rid, saveFrame);
+      tick("simpan");
+      await this.link.sleep(dev.afterSaveMs);
+      let after;
+      if (dev.snowsky) {
+        const s = (await this.retry(() => this.q(SLOT)))[6];
+        if (s !== slot) throw new Error(`Setelah SAVE DAC di slot ${s}, bukan ${slot}.`);
+        after = await this.retry(() => this.readBody(s));
+        after.names = before.names;
+      } else after = await this.retry(() => this.read());
+      tick("verifikasi");
+      const ok = matches(p, after);
+      return { ok, problems: ok ? [] : ["register berbeda setelah dibaca ulang"], warnings: p.warnings, state: after, plan: p };
+    }
+  };
+
+  // src/walkplay.js
+  var REPORT_ID = 75;
+  var PAYLOAD = 63;
+  var READ = 128;
+  var WRITE = 1;
+  var END = 0;
+  var CMD_GAIN = 3;
+  var CMD_PEQ = 9;
+  var CMD_VERSION = 12;
+  var jsRound = (x) => Math.floor(x + 0.5);
+  var toInt32 = (x) => Math.trunc(x) | 0;
+  function payload(...bytes) {
+    const d = new Uint8Array(PAYLOAD);
+    bytes.forEach((v, i) => {
+      d[i] = v & 255;
+    });
+    return d;
+  }
+  var versionRequest = () => payload(READ, CMD_VERSION, END);
+  var slotRequest = () => payload(READ, CMD_PEQ, END);
+  var bandRequest = (i) => payload(READ, CMD_PEQ, 0, 0, i, END);
+  var preampRequest = () => payload(READ, CMD_GAIN, END);
+  var u16 = (d, i) => d[i] | d[i + 1] << 8;
+  var isReply = (d, cmd) => d.length >= 3 && d[0] === READ && d[1] === cmd;
+  var isBandReply = (d, i) => isReply(d, CMD_PEQ) && d.length >= 36 && d[4] === i;
+  function parseVersion(d) {
+    return String.fromCharCode(d[3], d[4], d[5]).replace(/\0+$/, "");
+  }
+  var parseSlot = (d) => d[35];
+  var parsePreamp = (d) => d[4] << 24 >> 24;
+  function parseBand2(d) {
+    const freq = u16(d, 27), q256 = u16(d, 29);
+    let g = u16(d, 31);
+    if (g > 32767) g -= 65536;
+    const type = d[33];
+    return { index: d[4], freq, q256, gain256: g, type, slot: d[35], biquad: d.slice(7, 27) };
+  }
+  function scaled(freq, gain, q, code, rate) {
+    const a = Math.sqrt(Math.pow(10, gain / 20));
+    const w0 = freq * 6.283185307179586 / rate;
+    const s = Math.sin(w0), c = Math.cos(w0);
+    const alpha = s / (2 * q);
+    let b0, b1, b2, a0, a1, a2;
+    if (code === 1 || code === 3) {
+      const sa = s / 2 * Math.sqrt((a + 1 / a) * (1 / q - 1) + 2);
+      const k = 2 * Math.sqrt(a) * sa;
+      if (code === 1) {
+        b0 = a * (a + 1 - (a - 1) * c + k);
+        b1 = 2 * a * (a - 1 - (a + 1) * c);
+        b2 = a * (a + 1 - (a - 1) * c - k);
+        a0 = a + 1 + (a - 1) * c + k;
+        a1 = -2 * (a - 1 + (a + 1) * c);
+        a2 = a + 1 + (a - 1) * c - k;
+      } else {
+        b0 = a * (a + 1 + (a - 1) * c + k);
+        b1 = -2 * a * (a - 1 + (a + 1) * c);
+        b2 = a * (a + 1 + (a - 1) * c - k);
+        a0 = a + 1 - (a - 1) * c + k;
+        a1 = 2 * (a - 1 - (a + 1) * c);
+        a2 = a + 1 - (a - 1) * c - k;
+      }
+    } else if (code === 4 || code === 5) {
+      if (code === 4) {
+        b0 = (1 - c) / 2;
+        b1 = 1 - c;
+        b2 = (1 - c) / 2;
+      } else {
+        b0 = (1 + c) / 2;
+        b1 = -(1 + c);
+        b2 = (1 + c) / 2;
+      }
+      a0 = 1 + alpha;
+      a1 = -2 * c;
+      a2 = 1 - alpha;
+    } else {
+      b0 = 1 + alpha * a;
+      b1 = -2 * c;
+      b2 = 1 - alpha * a;
+      a0 = 1 + alpha / a;
+      a1 = -2 * c;
+      a2 = 1 - alpha / a;
+    }
+    const S2 = 1073741824;
+    return [b0 / a0 * S2, b1 / a0 * S2, b2 / a0 * S2, -a1 / a0 * S2, -a2 / a0 * S2];
+  }
+  function computeIir(freq, gain, q, code, rate = 96e3, wrap = false) {
+    const v = scaled(freq, gain, q, code, rate);
+    if (!v.every(Number.isFinite)) throw new Error(`Filter ${freq} Hz Q ${q} tidak punya biquad yang valid (Q shelf terlalu tinggi untuk gain ini).`);
+    const out = new Uint8Array(20);
+    v.forEach((x, i) => {
+      const k = i < 3 ? jsRound(x) : -jsRound(-x);
+      if (!wrap && (k > 2147483647 || k < -2147483648)) throw new Error(`Koefisien filter ${freq} Hz melebihi Q30; kurangi gain atau ubah Q.`);
+      const n = toInt32(k);
+      out[i * 4] = n & 255;
+      out[i * 4 + 1] = n >> 8 & 255;
+      out[i * 4 + 2] = n >> 16 & 255;
+      out[i * 4 + 3] = n >> 24 & 255;
+    });
+    return out;
+  }
+  function registers(w) {
+    let g = toInt32(jsRound(w.gain * 256)) & 65535;
+    if (g > 32767) g -= 65536;
+    return { index: w.index, freq: toInt32(w.freq) & 65535, q256: toInt32(jsRound(w.q * w.qScale * 256)) & 65535, gain256: g, type: w.code };
+  }
+  function bandWriteReport(w, slot, lenByte = 24) {
+    const bq = computeIir(w.freq, w.gain, w.q, w.code, w.rate, w.wrap);
+    const r = registers(w);
+    const g = r.gain256 & 65535;
+    const d = new Uint8Array(PAYLOAD);
+    d.set([WRITE, CMD_PEQ, lenByte, 0, w.index, 0, 0], 0);
+    d.set(bq, 7);
+    d.set([r.freq & 255, r.freq >> 8, r.q256 & 255, r.q256 >> 8, g & 255, g >> 8, w.code, 0, slot, END], 27);
+    return d;
+  }
+  var preampWriteReport = (db) => payload(WRITE, CMD_GAIN, 2, 0, toInt32(jsRound(db)) & 255);
+  var TEMP_WRITE = () => payload(WRITE, 10, 4, 0, 0, 255, 255, END);
+  function writeSteps(dev, plan3, slot, current) {
+    const bandLen = dev.bandLen || 24;
+    const steps = [];
+    if (dev.writeSequence === "tp65") {
+      const changed = plan3.bands.filter((b) => {
+        const c = current && current[b.index];
+        const r = registers(b);
+        return !c || c.freq !== r.freq || c.q256 !== r.q256 || c.gain256 !== r.gain256 || c.type !== r.type;
+      });
+      changed.forEach((b, i) => steps.push({ data: bandWriteReport(b, slot), wait: i === changed.length - 1 ? 120 : 20, what: `band ${b.index + 1}` }));
+      steps.push({ data: TEMP_WRITE(), wait: 250, what: "apply" });
+      return steps;
+    }
+    if (dev.writeSequence === "trn") {
+      plan3.bands.forEach((b) => steps.push({ data: bandWriteReport(b, slot, bandLen), wait: 25, what: `band ${b.index + 1}` }));
+      steps.push({ data: TEMP_WRITE(), wait: 50, what: "commit" });
+      steps.push({ data: preampWriteReport(plan3.preamp), wait: 50, what: "preamp" });
+      steps.push({ data: payload(WRITE, 1, END), wait: 200, what: "flash EQ" });
+      steps.push({ data: payload(WRITE, 4, END), wait: 200, what: "flash preamp" });
+      return steps;
+    }
+    plan3.bands.forEach((b, i) => steps.push({ data: bandWriteReport(b, slot, bandLen), wait: i === plan3.bands.length - 1 ? 120 : 20, what: `band ${b.index + 1}` }));
+    steps.push({ data: preampWriteReport(plan3.preamp), wait: 50, what: "preamp" });
+    steps.push({ data: payload(WRITE, 5, END), wait: 20, what: "commit 1" });
+    steps.push({ data: payload(WRITE, 23, END), wait: 20, what: "commit 2" });
+    steps.push({ data: TEMP_WRITE(), wait: 50, what: "temp write" });
+    steps.push({ data: payload(WRITE, 1, 1, END), wait: 200, what: "flash" });
+    return steps;
+  }
+  function plan2(dev, profile) {
+    const active = profile.bands.filter((b) => b.enabled !== false);
+    if (active.length > dev.bands) throw new Error(`Maksimal ${dev.bands} band untuk ${dev.name}.`);
+    let hsOffset = 0;
+    const warnings = [];
+    const bands = [];
+    for (let i = 0; i < dev.bands; i++) {
+      const b = active[i];
+      if (!b) {
+        const f = dev.flat[i];
+        bands.push({ index: i, freq: f.freq, gain: 0, q: f.q, code: 2, qScale: 1, rate: dev.coefRate, wrap: dev.wrapQ30 });
+        continue;
+      }
+      if (!(b.type in dev.types)) throw new Error(`Band ${i + 1}: tipe ${b.type} tidak didukung ${dev.name}.`);
+      let type = b.type, gain = isPass(b.type) ? 0 : b.gain;
+      if (dev.emulation === "micro-hs-as-ls" && type === "HS") {
+        type = "LS";
+        hsOffset += gain;
+        gain = -gain;
+      }
+      bands.push({ index: i, freq: Math.round(b.freq), gain, q: b.q, code: dev.types[type], qScale: qScale(dev, type), rate: dev.coefRate, wrap: dev.wrapQ30 });
+    }
+    let pre = effectivePreamp(profile, dev.shelfForm) + hsOffset;
+    pre = Math.floor(pre + 1e-6);
+    if (!dev.preamp.writable) pre = 0;
+    if (pre > dev.preamp.max) {
+      warnings.push(`Preamp dibatasi ke ${dev.preamp.max} dB (kurva akan sedikit lebih pelan).`);
+      pre = dev.preamp.max;
+    }
+    if (pre < dev.preamp.min) {
+      warnings.push(`Preamp dibatasi ke ${dev.preamp.min} dB.`);
+      pre = dev.preamp.min;
+    }
+    bands.forEach((b) => computeIir(b.freq, b.gain, b.q, b.code, b.rate, b.wrap));
+    return { bands, preamp: pre, warnings };
+  }
+  function toProfile2(dev, state) {
+    const codeToType = {};
+    for (const [t, c] of Object.entries(dev.types)) if (!(c in codeToType) || t !== "HS") codeToType[c] = t;
+    if (dev.types.HS === 3) codeToType[3] = "HS";
+    const flat = dev.flat;
+    const bands = [];
+    let hsOffset = 0;
+    state.bands.forEach((r, i) => {
+      if (r.freq === 0 || r.freq === 65535 || r.q256 === 0) return;
+      const type = codeToType[r.type] || "PK";
+      const gain = Math.round(r.gain256 / 256 * 100) / 100;
+      const isFlat = type === "PK" && gain === 0 && flat[i] && r.freq === flat[i].freq && Math.abs(r.q256 - jsRound(flat[i].q * 256)) <= 1;
+      if (isFlat) return;
+      bands.push({ type, freq: r.freq, gain: isPass(type) ? 0 : gain, q: Math.round(r.q256 / 256 / qScale(dev, type) * 1e3) / 1e3, enabled: true });
+    });
+    return { bands, preamp: state.preamp, preampMode: "manual", hsOffset };
+  }
+  var WalkPlaySession = class {
+    constructor(dev, link) {
+      this.dev = dev;
+      this.link = link;
+    }
+    async ask(data, match, timeout = 600) {
+      return this.link.request(REPORT_ID, data, (id, d) => id === REPORT_ID && match(d), timeout);
+    }
+    async read() {
+      const n = this.dev.bands;
+      const version = parseVersion(await this.ask(versionRequest(), (d) => isReply(d, CMD_VERSION), 2e3));
+      const slot = parseSlot(await this.ask(slotRequest(), (d) => isReply(d, CMD_PEQ)));
+      const bands = [];
+      for (let i = 0; i < n; i++) {
+        let d;
+        try {
+          d = await this.ask(bandRequest(i), (x) => isBandReply(x, i));
+        } catch (e) {
+          await this.link.sleep(60);
+          d = await this.ask(bandRequest(i), (x) => isBandReply(x, i));
+        }
+        bands.push(parseBand2(d));
+      }
+      const preamp = parsePreamp(await this.ask(preampRequest(), (d) => isReply(d, CMD_GAIN)));
+      return { family: "walkplay", version, slot, bands, preamp };
+    }
+    async write(profile, onProgress = () => {
+    }) {
+      const dev = this.dev;
+      const p = plan2(dev, profile);
+      const before = await this.read();
+      const steps = writeSteps(dev, p, before.slot, before.bands);
+      for (let i = 0; i < steps.length; i++) {
+        await this.link.send(REPORT_ID, steps[i].data);
+        onProgress(i + 1, steps.length + 1, steps[i].what);
+        await this.link.sleep(steps[i].wait);
+      }
+      const after = await this.read();
+      onProgress(steps.length + 1, steps.length + 1, "verifikasi");
+      const problems = [];
+      p.bands.forEach((b) => {
+        const e = registers(b), a = after.bands[b.index];
+        if (!a || a.freq !== e.freq || a.q256 !== e.q256 || a.gain256 !== e.gain256 || a.type !== e.type) problems.push(`band ${b.index + 1}`);
+      });
+      if (dev.preamp.writable && after.preamp !== p.preamp) problems.push("preamp");
+      if (after.slot !== before.slot) problems.push("slot");
+      return { ok: problems.length === 0, problems, warnings: p.warnings, state: after, plan: p };
+    }
+  };
+
+  // src/sim.js
+  var SimTransport = class {
+    constructor(dev) {
+      this.dev = dev;
+      this.onInput = () => {
+      };
+      this.info = { vid: dev.vid, pid: dev.pid, productName: dev.name + " (demo)", outSize: () => 0, kind: "Demo" };
+      if (dev.family === "walkplay") {
+        this.wp = { slot: 0, preamp: 0, bands: dev.flat.slice(0, dev.bands).map((f, i) => ({ freq: f.freq, q256: jsRound(f.q * 256), gain256: 0, type: 2, bq: new Uint8Array(20) })) };
+      } else {
+        const s = dev.slots;
+        this.fi = { active: s.user[0], banks: {}, names: {} };
+        for (const slot of [...s.user, ...s.stock || [], s.bypass].filter((x) => x !== void 0)) {
+          this.fi.banks[slot] = { preamp10: 0, count: dev.bands, bands: Array.from({ length: dev.bands }, () => ({ gain10: 0, freq: 100, q100: 100, type: 0 })) };
+        }
+        s.user.forEach((u, i) => {
+          this.fi.names[u] = "USER" + (i + 1);
+        });
+      }
+    }
+    reply(id, bytes) {
+      const d = new Uint8Array(this.dev.family === "walkplay" ? 63 : 63);
+      d.set(bytes);
+      setTimeout(() => this.onInput(id, d), 4 + Math.random() * 6);
+    }
+    async send(id, d) {
+      if (this.dev.family === "walkplay") return this.wpFrame(d);
+      return this.fiioFrame(id, d);
+    }
+    async close() {
+    }
+    wpFrame(d) {
+      const s = this.wp;
+      if (d[0] === 128) {
+        if (d[1] === 12) return this.reply(75, [128, 12, 0, 48 + 1, 46, 52]);
+        if (d[1] === 3) return this.reply(75, [128, 3, 2, 0, s.preamp & 255]);
+        if (d[1] === 9) {
+          const i = d[2] === 0 && d[4] !== void 0 && d[3] === 0 ? d[4] : 0;
+          const b = s.bands[i];
+          if (!b) return;
+          const g = b.gain256 & 65535;
+          const out = new Uint8Array(37);
+          out.set([128, 9, 0, 0, i, 0, 0]);
+          out.set(b.bq, 7);
+          out.set([b.freq & 255, b.freq >> 8, b.q256 & 255, b.q256 >> 8, g & 255, g >> 8, b.type, 0, s.slot, 0], 27);
+          return this.reply(75, out);
+        }
+        return;
+      }
+      if (d[0] === 1 && d[1] === 9) {
+        const i = d[4];
+        const b = s.bands[i];
+        if (!b) return;
+        b.bq = d.slice(7, 27);
+        b.freq = d[27] | d[28] << 8;
+        b.q256 = d[29] | d[30] << 8;
+        let g = d[31] | d[32] << 8;
+        if (g > 32767) g -= 65536;
+        b.gain256 = g;
+        b.type = d[33];
+      } else if (d[0] === 1 && d[1] === 3) s.preamp = d[4] << 24 >> 24;
+    }
+    fiioFrame(id, d) {
+      const f = this.fi, cmd = d[4], len = d[5], data = Array.from(d.slice(6, 6 + len));
+      const bank = f.banks[f.active];
+      const get = d[0] === 187;
+      const out = (bytes) => {
+        const body = [get ? 187 : 170, get ? 11 : 10, 0, d[3], cmd, bytes.length, ...bytes];
+        this.reply(id, [...body, crc8Maxim(body), 238]);
+      };
+      if (get) {
+        if (cmd === 22) return out([f.active]);
+        if (cmd === 24) return out([bank.count]);
+        if (cmd === 23) return out([bank.preamp10 >> 8 & 255, bank.preamp10 & 255]);
+        if (cmd === 21) {
+          const b = bank.bands[data[0]];
+          if (!b) return;
+          return out([data[0], b.gain10 >> 8 & 255, b.gain10 & 255, b.freq >> 8, b.freq & 255, b.q100 >> 8, b.q100 & 255, b.type]);
+        }
+        if (cmd === 48) {
+          const s = this.dev.slots;
+          const sorted = [...s.user].sort((a, b) => a - b);
+          const slot = s.names === "slot" ? data[0] : sorted[data[0]];
+          const name = [...f.names[slot] || ""].map((c) => c.charCodeAt(0));
+          while (name.length < 9) name.push(0);
+          return out([data[0], ...name]);
+        }
+        return;
+      }
+      if (cmd === 22) {
+        if (f.banks[data[0]]) f.active = data[0];
+      } else if (cmd === 23) bank.preamp10 = (data[0] << 8 | data[1]) << 16 >> 16;
+      else if (cmd === 24) bank.count = Math.max(data[0], this.dev.fixedBandCount ? this.dev.bands : 0);
+      else if (cmd === 21) {
+        const b = bank.bands[data[0]];
+        if (b) Object.assign(b, { gain10: (data[1] << 8 | data[2]) << 16 >> 16, freq: data[3] << 8 | data[4], q100: data[5] << 8 | data[6], type: data[7] });
+      } else if (cmd === 48) {
+        const s = this.dev.slots;
+        const sorted = [...s.user].sort((a, b) => a - b);
+        const slot = s.names === "slot" ? data[0] : sorted[data[0]];
+        f.names[slot] = String.fromCharCode(...data.slice(1).filter((x) => x));
+      } else if (cmd === 25) {
+        setTimeout(() => this.onInput(id, Uint8Array.from([0, 238, 0, d[3], 0])), 20);
+        return;
+      }
+      if (this.dev.consumeEchoes) this.reply(id, Array.from(d.slice(0, 8 + len)));
+    }
+  };
+
+  // src/codecs.js
+  var TYPE_FROM_APO = { PK: "PK", PEQ: "PK", LS: "LS", LSC: "LS", LSQ: "LS", HS: "HS", HSC: "HS", HSQ: "HS", LP: "LP", LPQ: "LP", HP: "HP", HPQ: "HP", BP: "BP", AP: "AP", NO: null };
+  var TYPE_TO_APO = { PK: "PK", LS: "LSC", HS: "HSC", LP: "LPQ", HP: "HPQ", BP: "BP", AP: "AP" };
+  function parseApo(text) {
+    const lines = text.split(/\r?\n/);
+    const out = { bands: [], preamp: 0, preampMode: "manual", channels: 0 };
+    let channel = null, skipping = false, sawPreamp = false;
+    for (const raw of lines) {
+      const line = raw.replace(/#.*$/, "").trim();
+      if (!line) continue;
+      const ch = line.match(/^Channel\s*:\s*(.+)$/i);
+      if (ch) {
+        out.channels++;
+        if (channel === null) channel = ch[1];
+        else skipping = true;
+        continue;
+      }
+      if (skipping) continue;
+      const pre = line.match(/^Preamp\s*:\s*([-+]?\d*\.?\d+)\s*dB/i);
+      if (pre) {
+        if (!sawPreamp) {
+          out.preamp = parseFloat(pre[1]);
+          sawPreamp = true;
+        }
+        continue;
+      }
+      const f = line.match(/^Filter\s*\d*\s*:\s*(ON|OFF)\s+([A-Z]+)\s+(.*)$/i);
+      if (!f) continue;
+      const type = TYPE_FROM_APO[f[2].toUpperCase()];
+      if (!type) continue;
+      const rest = f[3];
+      const fc = rest.match(/Fc\s*([\d.]+)\s*Hz/i), g = rest.match(/Gain\s*([-+]?[\d.]+)\s*dB/i), q = rest.match(/Q\s*([\d.]+)/i);
+      if (!fc) continue;
+      let qv = q ? parseFloat(q[1]) : type === "LS" || type === "HS" ? 0.707 : 0.707;
+      out.bands.push({ type, freq: parseFloat(fc[1]), gain: g ? parseFloat(g[1]) : 0, q: qv, enabled: f[1].toUpperCase() === "ON" });
+    }
+    if (!out.bands.length) throw new Error('Tidak ada baris "Filter N: ON PK Fc \u2026 Hz Gain \u2026 dB Q \u2026" yang dikenali.');
+    return out;
+  }
+  function toApo(profile, preampDb) {
+    const lines = [`Preamp: ${(preampDb ?? profile.preamp).toFixed(1)} dB`];
+    profile.bands.forEach((b, i) => {
+      const t = TYPE_TO_APO[b.type];
+      const gain = b.type === "LP" || b.type === "HP" || b.type === "BP" || b.type === "AP" ? "" : ` Gain ${b.gain.toFixed(1)} dB`;
+      lines.push(`Filter ${i + 1}: ${b.enabled === false ? "OFF" : "ON"} ${t} Fc ${Math.round(b.freq)} Hz${gain} Q ${(+b.q).toFixed(2)}`);
+    });
+    return lines.join("\n") + "\n";
+  }
+  function parseJsonEq(text) {
+    const j = JSON.parse(text);
+    const list = j.filters || j.bands || j.eq || j.peq || (Array.isArray(j) ? j : null);
+    if (!list) throw new Error('JSON tidak berisi "filters".');
+    const map = { PK: "PK", PEAK: "PK", PEAKING: "PK", LSQ: "LS", LS: "LS", LOWSHELF: "LS", LOW_SHELF: "LS", HSQ: "HS", HS: "HS", HIGHSHELF: "HS", HIGH_SHELF: "HS", LP: "LP", LOWPASS: "LP", HP: "HP", HIGHPASS: "HP" };
+    const bands = list.map((f) => ({
+      type: map[String(f.type || f.filterType || "PK").toUpperCase().replace(/\s/g, "")] || "PK",
+      freq: +(f.freq ?? f.frequency ?? f.fc),
+      gain: +(f.gain ?? f.gainDb ?? 0),
+      q: +(f.q ?? f.Q ?? 0.707),
+      enabled: !(f.disabled || f.enabled === false)
+    })).filter((b) => b.freq > 0);
+    return { bands, preamp: +(j.preamp ?? j.pregain ?? j.preampDb ?? 0), preampMode: "manual" };
+  }
+  function parseEqText(text) {
+    const t = text.trim();
+    if (t.startsWith("{") || t.startsWith("[")) return parseJsonEq(t);
+    return parseApo(t);
+  }
+  function parseFr(text) {
+    const pts = [];
+    for (const raw of text.split(/\r?\n/)) {
+      const m = raw.trim().match(/^([\d.eE+]+)[\s,;\t]+([-+]?[\d.eE+-]+)/);
+      if (!m) continue;
+      const f = parseFloat(m[1]), v = parseFloat(m[2]);
+      if (f > 0 && Number.isFinite(v)) pts.push([f, v]);
+    }
+    pts.sort((a, b) => a[0] - b[0]);
+    if (pts.length < 10) throw new Error('File respons frekuensi perlu minimal 10 baris "frekuensi, dB".');
+    return pts;
+  }
+
+  // src/autoeq.js
+  function autoEq(dev, measurement, target, opt = {}) {
+    const maxBoost = opt.maxBoost ?? Math.min(6, dev.gain[1]);
+    const fitTo = opt.fitTo ?? 1e4;
+    const nBands = Math.min(opt.bands ?? dev.bands, dev.bands);
+    const useShelves = opt.shelves !== false;
+    const grid = logGrid(192, 20, 2e4);
+    const m = normalise(measurement), t = normalise(target);
+    const err = Array.from(grid, (f) => sampleCurve(t, f) - sampleCurve(m, f));
+    const w = Array.from(grid, (f) => (f <= fitTo ? 1 : 0.15) * (f < 25 ? 0.5 : 1));
+    const shelfForm = dev.shelfForm;
+    const qr = (type) => qRange(dev, type);
+    const clampBand = (b) => {
+      const [qa, qb] = qr(b.type);
+      b.freq = Math.min(Math.max(b.freq, Math.max(20, dev.freq[0])), Math.min(dev.freq[1], 16e3));
+      b.gain = Math.min(Math.max(b.gain, dev.gain[0]), Math.min(dev.gain[1], maxBoost));
+      b.q = Math.min(Math.max(b.q, Math.max(qa, b.type === "PK" ? 0.3 : qa)), Math.min(qb, b.type === "PK" ? 6 : qb));
+      return b;
+    };
+    const bands = [];
+    const curves = [];
+    const add = (b) => {
+      clampBand(b);
+      bands.push(b);
+      curves.push(bandCurve(b, grid, shelfForm));
+    };
+    const mean = (a, b) => {
+      let s = 0, n = 0;
+      grid.forEach((f, i) => {
+        if (f >= a && f <= b) {
+          s += err[i];
+          n++;
+        }
+      });
+      return n ? s / n : 0;
+    };
+    if (useShelves && "LS" in dev.types && nBands >= 3) add({ type: "LS", freq: 105, gain: mean(20, 90), q: Math.min(0.7, qr("LS")[1]), enabled: true });
+    if (useShelves && "HS" in dev.types && nBands >= 4) add({ type: "HS", freq: 1e4, gain: mean(9e3, 15e3) * 0.5, q: Math.min(0.7, qr("HS")[1]), enabled: true });
+    const residual = () => err.map((e, i) => e - curves.reduce((s, c) => s + c[i], 0));
+    while (bands.length < nBands) {
+      const r = residual();
+      const sm = r.map((_, i) => {
+        let s = 0, n = 0;
+        for (let k = Math.max(0, i - 3); k <= Math.min(r.length - 1, i + 3); k++) {
+          s += r[k];
+          n++;
+        }
+        return s / n;
+      });
+      let best = -1, bv = 0;
+      grid.forEach((f, i) => {
+        if (f < 30 || f > fitTo) return;
+        const v = Math.abs(sm[i]) * w[i];
+        if (v > bv) {
+          bv = v;
+          best = i;
+        }
+      });
+      if (best < 0 || bv < 0.25) break;
+      add({ type: "PK", freq: grid[best], gain: sm[best], q: 1.4, enabled: true });
+    }
+    const cost = () => {
+      let s = 0;
+      for (let i = 0; i < grid.length; i++) {
+        let e = err[i];
+        for (const c of curves) e -= c[i];
+        s += w[i] * e * e;
+      }
+      return s;
+    };
+    let base = cost();
+    const steps = [0.12, 0.6, 0.18];
+    for (let round = 0; round < 50; round++) {
+      let improved = false;
+      const scale = round < 20 ? 1 : round < 35 ? 0.5 : 0.25;
+      for (let j = 0; j < bands.length; j++) {
+        for (let p = 0; p < 3; p++) {
+          if (p === 2 && bands[j].type !== "PK" && round < 10) continue;
+          for (const dir of [1, -1]) {
+            const b = bands[j], old = { ...b };
+            if (p === 0) b.freq *= Math.pow(2, dir * steps[0] * scale);
+            if (p === 1) b.gain += dir * steps[1] * scale;
+            if (p === 2) b.q *= Math.pow(2, dir * steps[2] * scale);
+            clampBand(b);
+            const oldCurve = curves[j];
+            curves[j] = bandCurve(b, grid, shelfForm);
+            const c = cost();
+            if (c < base - 1e-6) {
+              base = c;
+              improved = true;
+              break;
+            }
+            Object.assign(b, old);
+            curves[j] = oldCurve;
+          }
+        }
+      }
+      if (!improved && scale === 0.25) break;
+    }
+    const out = bands.map((b) => ({
+      type: b.type,
+      freq: Math.round(b.freq),
+      gain: Math.round(b.gain * 10) / 10,
+      q: Math.round(b.q * 100) / 100,
+      enabled: true
+    })).filter((b) => Math.abs(b.gain) >= 0.2).sort((a, b) => a.freq - b.freq);
+    const rms = Math.sqrt(base / w.reduce((s, x) => s + x, 0));
+    return { bands: out, rms };
+  }
+  function makeTarget(kind, bassDb = 0, tiltDbPerOct = 0) {
+    const pts = [];
+    for (let f = 20; f <= 2e4; f *= 1.03) {
+      let v = tiltDbPerOct * Math.log2(f / 1e3);
+      if (bassDb) v += bassDb / (1 + Math.pow(f / 105, 2));
+      pts.push([f, v]);
+    }
+    return pts;
+  }
+
+  // src/app.js
+  var $ = (s) => document.querySelector(s);
+  var el = (tag, attrs = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else if (k === "class") e.className = v;
+      else if (k === "html") e.innerHTML = v;
+      else if (v !== void 0 && v !== false) e.setAttribute(k, v === true ? "" : v);
+    }
+    for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(k));
+    return e;
+  };
+  var uid = () => Math.random().toString(36).slice(2, 10);
+  var clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+  var ICONS = ["\u{1F3A7}", "\u{1F319}", "\u{1F343}", "\u2B50", "\u2600\uFE0F", "\u26F0\uFE0F", "\u{1F3B5}", "\u{1F50A}", "\u2764\uFE0F", "\u26A1", "\u{1F30A}", "\u{1F525}", "\u{1F3B8}", "\u{1F3BB}", "\u{1F941}", "\u{1F3A4}"];
+  var KEY = "kurvaeq.v1";
+  var starter = () => [
+    { id: uid(), name: "BASS BOOST", sub: "contoh", icon: "\u{1F50A}", preampMode: "auto", preamp: 0, bands: [{ type: "LS", freq: 105, gain: 6, q: 0.7, enabled: true }] },
+    { id: uid(), name: "VOKAL LEMBUT", sub: "contoh", icon: "\u{1F3A4}", preampMode: "auto", preamp: 0, bands: [{ type: "PK", freq: 3e3, gain: -3, q: 1.2, enabled: true }, { type: "PK", freq: 6500, gain: -2, q: 2, enabled: true }] },
+    { id: uid(), name: "TREBLE BOOST", sub: "contoh", icon: "\u26A1", preampMode: "auto", preamp: 0, bands: [{ type: "HS", freq: 8e3, gain: 4, q: 0.7, enabled: true }] },
+    { id: uid(), name: "FLAT", sub: "tanpa EQ", icon: "\u{1F3A7}", preampMode: "auto", preamp: 0, bands: [] }
+  ];
+  var S;
+  try {
+    S = JSON.parse(localStorage.getItem(KEY));
+  } catch {
+    S = null;
+  }
+  if (!S || !Array.isArray(S.profiles)) S = { profiles: starter(), currentId: null, targetDevId: DEVICES[0].id, onDac: null, tune: { tgtKind: "custom", bass: 6, tilt: -0.6 }, ae: { boost: 6 } };
+  if (!S.currentId || !S.profiles.find((p) => p.id === S.currentId)) S.currentId = S.profiles[0]?.id;
+  S.tune || (S.tune = { tgtKind: "custom", bass: 6, tilt: -0.6 });
+  S.ae || (S.ae = { boost: 6 });
+  var hist = {};
+  var selected = 0;
+  var saveTimer;
+  var save = () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(S));
+      } catch {
+      }
+    }, 150);
+  };
+  var cur = () => S.profiles.find((p) => p.id === S.currentId) || S.profiles[0];
+  var conn = { dev: null, transport: null, link: null, session: null, state: null, busy: false, slot: null };
+  var targetDev = () => conn.dev || DEVICES.find((d) => d.id === S.targetDevId) || DEVICES[0];
+  var snap = (p) => JSON.stringify({ b: p.bands, p: p.preamp, m: p.preampMode });
+  var hashOf = (p) => {
+    const s = snap(p);
+    let h = 0;
+    for (let i = 0; i < s.length; i++) h = h * 31 + s.charCodeAt(i) | 0;
+    return h;
+  };
+  var lastKey = null;
+  var lastAt = 0;
+  function mutate(fn, key) {
+    var _a;
+    const p = cur();
+    const h = hist[_a = p.id] || (hist[_a] = { undo: [], redo: [] });
+    const now = Date.now();
+    if (!(key && key === lastKey && now - lastAt < 900)) {
+      h.undo.push(snap(p));
+      if (h.undo.length > 100) h.undo.shift();
+      h.redo = [];
+    }
+    lastKey = key;
+    lastAt = now;
+    fn(p);
+    save();
+    renderEq();
+  }
+  function undo(dir) {
+    const p = cur(), h = hist[p.id];
+    if (!h) return;
+    const from = dir < 0 ? h.undo : h.redo, to = dir < 0 ? h.redo : h.undo;
+    if (!from.length) return;
+    to.push(snap(p));
+    const s = JSON.parse(from.pop());
+    p.bands = s.b;
+    p.preamp = s.p;
+    p.preampMode = s.m;
+    lastKey = null;
+    selected = clamp(selected, 0, Math.max(0, p.bands.length - 1));
+    save();
+    renderEq();
+  }
+  var toastTimer;
+  function toast(msg, action, ms = 3500) {
+    const t = $("#toast");
+    t.hidden = false;
+    t.innerHTML = "";
+    t.append(el("span", {}, msg));
+    if (action) t.append(el("button", { onclick: () => {
+      t.hidden = true;
+      action.fn();
+    } }, action.label));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      t.hidden = true;
+    }, ms);
+  }
+  function modal(title, body, buttons) {
+    const m = $("#modal");
+    m.hidden = false;
+    $("#modalTitle").textContent = title;
+    const b = $("#modalBody");
+    b.innerHTML = "";
+    b.append(...[].concat(body));
+    const bt = $("#modalBtns");
+    bt.innerHTML = "";
+    const close = () => {
+      m.hidden = true;
+    };
+    for (const x of buttons) bt.append(el("button", { class: "pill " + (x.cls || ""), onclick: async () => {
+      if (await x.fn?.() !== false) close();
+    } }, x.label));
+    m.onclick = (e) => {
+      if (e.target === m) close();
+    };
+    return close;
+  }
+  function download(name, text, type = "text/plain") {
+    if (window.ContourAndroid && window.ContourAndroid.saveFile) {
+      window.ContourAndroid.saveFile(name, text);
+      return;
+    }
+    const a = el("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+    document.body.append(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 1e3);
+  }
+  function pickFile(accept) {
+    return new Promise((res) => {
+      const f = $("#fileIn");
+      f.value = "";
+      f.accept = accept || "";
+      f.onchange = async () => {
+        const file = f.files[0];
+        if (!file) return res(null);
+        res({ name: file.name, text: await file.text() });
+      };
+      f.click();
+    });
+  }
+  var fmtG = (g) => (g > 0 ? "+" : "") + g.toFixed(1);
+  var logLines = [];
+  function log(dir, id, d) {
+    const line = `${(/* @__PURE__ */ new Date()).toISOString().slice(11, 23)} ${dir} ${id.toString(16).padStart(2, "0")} ${hex(d).replace(/( 00)+$/, "")}`;
+    logLines.push(line);
+    if (logLines.length > 400) logLines.shift();
+    if ($("#view-dac").classList.contains("on")) {
+      const pre = $("#log");
+      pre.textContent = logLines.join("\n");
+    }
+  }
+  var note = (msg) => {
+    logLines.push(`${(/* @__PURE__ */ new Date()).toISOString().slice(11, 23)} -- ${msg}`);
+    if (logLines.length > 400) logLines.shift();
+  };
+  document.querySelectorAll("#tabs button").forEach((b) => b.onclick = () => show(b.dataset.view));
+  function show(v) {
+    document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.view === v));
+    document.querySelectorAll(".view").forEach((s) => s.classList.toggle("on", s.id === "view-" + v));
+    if (v === "eq") renderEq();
+    if (v === "library") renderLibrary();
+    if (v === "tune") renderTune();
+    if (v === "dac") renderDac();
+  }
+  $("#connChip").onclick = () => show("dac");
+  var graph = new Graph($("#graph"), {
+    select: (i) => {
+      selected = i;
+      renderEq();
+    },
+    drag: (i, f, g) => mutate((p) => {
+      const d = targetDev(), b = p.bands[i];
+      b.freq = Math.round(clamp(f, d.freq[0], d.freq[1]));
+      if (!isPass(b.type)) b.gain = Math.round(clamp(g, d.gain[0], d.gain[1]) * 10) / 10;
+    }, "drag" + i),
+    q: (i, q) => mutate((p) => {
+      const b = p.bands[i];
+      const [a, z] = qRange(targetDev(), b.type);
+      b.q = Math.round(clamp(q, a, z) * 100) / 100;
+    }, "q" + i),
+    add: (f, g) => addBand(f, g),
+    remove: (i) => removeBand(i)
+  });
+  function addBand(f = 1e3, g = 0) {
+    const d = targetDev(), p = cur();
+    if (p.bands.length >= d.bands) return toast(`${d.name} punya maksimal ${d.bands} band.`);
+    mutate((p2) => {
+      p2.bands.push({ type: "PK", freq: Math.round(clamp(f, d.freq[0], d.freq[1])), gain: Math.round(clamp(g, d.gain[0], d.gain[1]) * 10) / 10, q: 1, enabled: true });
+    });
+    selected = p.bands.length - 1;
+    renderEq();
+  }
+  function removeBand(i) {
+    mutate((p) => {
+      p.bands.splice(i, 1);
+    });
+    selected = clamp(selected, 0, Math.max(0, cur().bands.length - 1));
+    renderEq();
+    toast(`Band ${i + 1} dihapus`, { label: "URUNGKAN", fn: () => undo(-1) });
+  }
+  function trackRow(label, value, unit, frac, onFrac, onType) {
+    const bar = el("div", { class: "bar" });
+    bar.style.width = `calc(${(frac * 100).toFixed(2)}% - 12px)`;
+    const track = el("div", { class: "track" }, bar);
+    const setFromX = (e) => {
+      const r = track.getBoundingClientRect();
+      onFrac(clamp((e.clientX - r.left - 6) / (r.width - 12), 0, 1));
+    };
+    track.addEventListener("pointerdown", (e) => {
+      track.setPointerCapture(e.pointerId);
+      setFromX(e);
+      track.onpointermove = setFromX;
+    });
+    track.addEventListener("pointerup", () => {
+      track.onpointermove = null;
+    });
+    const b = el("b", { title: "Klik untuk mengetik" }, value, el("em", {}, unit));
+    b.onclick = () => {
+      const inp = el("input", { class: "edit", value: String(value).replace(/\s/g, "").replace("+", ""), inputmode: "decimal" });
+      b.replaceWith(inp);
+      inp.focus();
+      inp.select();
+      const done = (ok) => {
+        if (ok) {
+          const v = parseFloat(inp.value.replace(",", ".").replace(/k$/i, "e3"));
+          if (Number.isFinite(v)) onType(v);
+        }
+        renderEq();
+      };
+      inp.onkeydown = (e) => {
+        if (e.key === "Enter") done(true);
+        if (e.key === "Escape") done(false);
+      };
+      inp.onblur = () => done(true);
+    };
+    return el("div", { class: "row" }, el("div", { class: "lbl" }, el("small", {}, label), b), track);
+  }
+  function renderEq() {
+    const p = cur(), d = targetDev();
+    if (!p) return;
+    if ($("#profName") !== document.activeElement) $("#profName").textContent = p.name;
+    $("#profIcon").textContent = p.icon || "\u{1F3A7}";
+    const h = hist[p.id];
+    $("#undo").disabled = !h || !h.undo.length;
+    $("#redo").disabled = !h || !h.redo.length;
+    selected = clamp(selected, 0, Math.max(0, p.bands.length - 1));
+    const pre = effectivePreamp(p, d.shelfForm);
+    graph.set({ bands: p.bands, selected: p.bands.length ? selected : -1, shelfForm: d.shelfForm, overlays: tuneOverlays(true) });
+    const chips = $("#bandChips");
+    chips.innerHTML = "";
+    p.bands.forEach((b2, i) => chips.append(el("button", { class: (i === selected ? "on " : "") + (b2.enabled === false ? "off" : ""), onclick: () => {
+      selected = i;
+      renderEq();
+    } }, String(i + 1))));
+    if (p.bands.length < d.bands) chips.append(el("button", { title: "Tambah band", onclick: () => addBand() }, "+"));
+    const ed = $("#bandEditor");
+    ed.innerHTML = "";
+    const b = p.bands[selected];
+    if (b) {
+      const types = Object.keys(TYPE_NAMES).filter((t) => t in d.types || t === b.type);
+      const seg = el("div", { class: "seg" });
+      types.forEach((t) => seg.append(el("button", { class: t === b.type ? "on" : "", disabled: !(t in d.types), onclick: () => mutate((p2) => {
+        const x = p2.bands[selected];
+        x.type = t;
+        const [qa2, qb2] = qRange(d, t);
+        x.q = clamp(x.q, qa2, qb2);
+        if (isPass(t)) x.gain = 0;
+      }) }, TYPE_NAMES[t])));
+      ed.append(seg);
+      const lf = Math.log(d.freq[1] / d.freq[0]);
+      ed.append(trackRow(
+        "FREQ",
+        Math.round(b.freq).toLocaleString("id-ID"),
+        "Hz",
+        Math.log(b.freq / d.freq[0]) / lf,
+        (fr) => mutate((p2) => {
+          p2.bands[selected].freq = Math.round(d.freq[0] * Math.exp(fr * lf));
+        }, "f"),
+        (v) => mutate((p2) => {
+          p2.bands[selected].freq = Math.round(clamp(v, d.freq[0], d.freq[1]));
+        })
+      ));
+      if (!isPass(b.type)) ed.append(trackRow(
+        "GAIN",
+        fmtG(b.gain),
+        "dB",
+        (b.gain - d.gain[0]) / (d.gain[1] - d.gain[0]),
+        (fr) => mutate((p2) => {
+          p2.bands[selected].gain = Math.round((d.gain[0] + fr * (d.gain[1] - d.gain[0])) * 10) / 10;
+        }, "g"),
+        (v) => mutate((p2) => {
+          p2.bands[selected].gain = Math.round(clamp(v, d.gain[0], d.gain[1]) * 10) / 10;
+        })
+      ));
+      const [qa, qb] = qRange(d, b.type), lq = Math.log(qb / qa);
+      ed.append(trackRow(
+        "Q",
+        (+b.q).toFixed(2),
+        "",
+        Math.log(b.q / qa) / lq,
+        (fr) => mutate((p2) => {
+          p2.bands[selected].q = Math.round(qa * Math.exp(fr * lq) * 100) / 100;
+        }, "q"),
+        (v) => mutate((p2) => {
+          p2.bands[selected].q = Math.round(clamp(v, qa, qb) * 1e3) / 1e3;
+        })
+      ));
+      ed.append(el(
+        "div",
+        { class: "band-actions" },
+        el("button", { class: "pill ghost", onclick: () => mutate((p2) => {
+          const x = p2.bands[selected];
+          x.enabled = x.enabled === false;
+        }) }, b.enabled === false ? "AKTIFKAN" : "NONAKTIFKAN"),
+        el("button", { class: "pill ghost", onclick: () => removeBand(selected) }, "HAPUS BAND")
+      ));
+    } else {
+      ed.append(el("div", { class: "muted" }, "Belum ada band. Klik-ganda di grafik atau tekan + untuk menambah."));
+    }
+    $("#preVal").innerHTML = `${fmtG(pre)}<em>dB</em>`;
+    document.querySelectorAll("#preMode button").forEach((x) => x.classList.toggle("on", x.dataset.m === (p.preampMode || "auto")));
+    $("#preSliderRow").hidden = p.preampMode !== "manual";
+    const ps = $("#preSlider");
+    ps.min = Math.max(d.preamp.min, -30);
+    ps.max = Math.max(d.preamp.max, 0);
+    ps.value = p.preamp;
+    const sp = $("#slotPicker");
+    sp.innerHTML = "";
+    if (conn.dev && conn.dev.family === "fiio" && conn.dev.slots.user.length > 1) {
+      const names = conn.state?.names || {};
+      conn.dev.slots.user.forEach((s) => sp.append(el(
+        "button",
+        { class: (s === conn.slot ? "on " : "") + (s === conn.state?.slot ? "active" : ""), onclick: () => {
+          conn.slot = s;
+          renderEq();
+        } },
+        el("small", {}, conn.dev.slots.labels[s] || "USER"),
+        el("b", {}, names[s] || conn.dev.slots.labels[s])
+      )));
+    }
+    const iss = profileIssues(d, p);
+    const box = $("#issues");
+    box.className = "issues";
+    if (iss.length) box.innerHTML = iss.map((x) => "\u2022 " + x).join("<br>");
+    else if (conn.dev && d.note) {
+      box.className = "issues warn";
+      box.textContent = d.note;
+    } else box.innerHTML = "";
+    const send = $("#sendBtn");
+    if (!conn.busy) {
+      const on = S.onDac && conn.dev && S.onDac.devId === conn.dev.id && S.onDac.profileId === p.id && S.onDac.hash === hashOf(p) && (conn.dev.family !== "fiio" || S.onDac.slot === conn.slot);
+      send.classList.toggle("ondac", !!on);
+      send.querySelector(".txt").textContent = !conn.dev ? "HUBUNGKAN DAC UNTUK MENGIRIM" : on ? "\u2713 ADA DI DAC" : "TAHAN UNTUK KIRIM";
+    }
+  }
+  $("#profName").addEventListener("input", () => {
+    cur().name = $("#profName").textContent.trim().slice(0, 40) || "TANPA NAMA";
+    save();
+  });
+  $("#profName").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      e.target.blur();
+    }
+  });
+  $("#profIcon").onclick = () => {
+    const grid = el("div", { class: "icons" });
+    let close;
+    ICONS.forEach((ic) => grid.append(el("button", { onclick: () => {
+      cur().icon = ic;
+      save();
+      renderEq();
+      close();
+    } }, ic)));
+    const sub = el("input", { type: "text", value: cur().sub || "", placeholder: "Keterangan (mis. nama IEM)" });
+    close = modal("Ikon & keterangan", [grid, sub], [{ label: "Simpan", cls: "accent", fn: () => {
+      cur().sub = sub.value;
+      save();
+    } }]);
+  };
+  $("#undo").onclick = () => undo(-1);
+  $("#redo").onclick = () => undo(1);
+  $("#clearEq").onclick = () => {
+    mutate((p) => {
+      p.bands = [];
+    });
+    toast("EQ dikosongkan", { label: "URUNGKAN", fn: () => undo(-1) });
+  };
+  document.querySelectorAll("#preMode button").forEach((b) => b.onclick = () => mutate((p) => {
+    if (b.dataset.m === "manual" && p.preampMode !== "manual") p.preamp = Math.floor(autoPreamp(p.bands, targetDev().shelfForm) * 2) / 2;
+    p.preampMode = b.dataset.m;
+  }));
+  $("#preSlider").oninput = (e) => mutate((p) => {
+    p.preamp = +e.target.value;
+  }, "pre");
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest("input,textarea,[contenteditable]")) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+      e.preventDefault();
+      undo(e.shiftKey ? 1 : -1);
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+      e.preventDefault();
+      undo(1);
+    }
+    if (e.key === "Delete" && $("#view-eq").classList.contains("on") && cur().bands[selected]) removeBand(selected);
+  });
+  {
+    const btn = $("#sendBtn");
+    let t;
+    const cancel = () => {
+      clearTimeout(t);
+      btn.classList.remove("holding");
+    };
+    btn.addEventListener("pointerdown", (e) => {
+      if (conn.busy) return;
+      if (!conn.dev) {
+        show("dac");
+        return;
+      }
+      btn.setPointerCapture(e.pointerId);
+      btn.classList.add("holding");
+      t = setTimeout(() => {
+        btn.classList.remove("holding");
+        sendNow();
+      }, 700);
+    });
+    btn.addEventListener("pointerup", cancel);
+    btn.addEventListener("pointercancel", cancel);
+    btn.addEventListener("pointerleave", cancel);
+  }
+  async function sendNow() {
+    const p = cur(), d = conn.dev;
+    const iss = profileIssues(d, p);
+    if (iss.length) return toast("Profil belum cocok dengan DAC: " + iss[0]);
+    const btn = $("#sendBtn"), fill = btn.querySelector(".fill"), txt = btn.querySelector(".txt");
+    conn.busy = true;
+    btn.classList.add("busy");
+    setChip();
+    const prog = (a, b, what) => {
+      fill.style.width = a / b * 100 + "%";
+      txt.textContent = `MENGIRIM\u2026 ${what || ""}`.toUpperCase();
+    };
+    prog(0, 1, "");
+    try {
+      let r;
+      if (d.family === "walkplay") r = await conn.session.write(p, prog);
+      else r = await conn.session.write(p, conn.slot, prog);
+      conn.state = r.state || conn.state;
+      if (r.ok) {
+        S.onDac = { devId: d.id, profileId: p.id, hash: hashOf(p), slot: conn.slot };
+        if (d.family === "fiio" && d.slots.names !== "none" && !r.pending) {
+          try {
+            const nm = await conn.session.rename(conn.slot, p.name);
+            conn.state.names = { ...conn.state.names || {}, [conn.slot]: nm };
+          } catch (e) {
+            note("rename: " + e.message);
+          }
+        }
+        save();
+        toast(r.pending ? r.warnings[r.warnings.length - 1] : "\u2713 Terkirim, dibaca ulang & cocok. Aman untuk dicabut." + (r.warnings.length ? " " + r.warnings[0] : ""), null, 5e3);
+      } else toast("Verifikasi gagal: " + r.problems.join(", ") + ". Coba kirim lagi.", null, 6e3);
+    } catch (e) {
+      note("send error: " + e.message);
+      toast("Gagal mengirim: " + e.message, null, 6e3);
+    } finally {
+      conn.busy = false;
+      btn.classList.remove("busy");
+      fill.style.width = "";
+      setChip();
+      renderEq();
+    }
+  }
+  function renderLibrary() {
+    const list = $("#libList"), arch = $("#archList");
+    list.innerHTML = "";
+    arch.innerHTML = "";
+    for (const p of S.profiles) {
+      const c = el("canvas");
+      const on = S.onDac && conn.dev && S.onDac.profileId === p.id && S.onDac.devId === conn.dev.id && S.onDac.hash === hashOf(p);
+      const card = el(
+        "div",
+        { class: "card-p" + (p.id === S.currentId ? " cur" : ""), onclick: (e) => {
+          if (e.target.closest(".acts")) return;
+          S.currentId = p.id;
+          selected = 0;
+          save();
+          show("eq");
+        } },
+        el("div", { class: "ic" }, p.icon || "\u{1F3A7}"),
+        el("div", { class: "nm" }, el("b", {}, p.name), el("small", {}, p.sub || `${p.bands.length} band`)),
+        c,
+        on ? el("span", { class: "tag" }, "DI DAC") : null,
+        el(
+          "div",
+          { class: "acts" },
+          el("button", { title: "Duplikat", onclick: () => {
+            const n = { ...structuredClone(p), id: uid(), name: p.name + " 2" };
+            S.profiles.splice(S.profiles.indexOf(p) + 1, 0, n);
+            save();
+            renderLibrary();
+          } }, "\u29C9"),
+          el("button", { title: "Ekspor teks APO", onclick: () => download(p.name.replace(/\W+/g, "_") + ".txt", toApo(p, effectivePreamp(p, targetDev().shelfForm))) }, "\u21E9"),
+          el("button", { title: p.archived ? "Kembalikan" : "Arsipkan", onclick: () => {
+            p.archived = !p.archived;
+            save();
+            renderLibrary();
+          } }, p.archived ? "\u21BA" : "\u{1F5C4}"),
+          el("button", { title: "Hapus", onclick: () => delProfile(p) }, "\u{1F5D1}")
+        )
+      );
+      (p.archived ? arch : list).append(card);
+      requestAnimationFrame(() => miniCurve(c, p.bands, targetDev().shelfForm));
+    }
+  }
+  function delProfile(p) {
+    if (S.profiles.filter((x) => !x.archived).length <= 1 && !p.archived) return toast("Minimal satu profil.");
+    const i = S.profiles.indexOf(p);
+    S.profiles.splice(i, 1);
+    if (S.currentId === p.id) S.currentId = S.profiles.find((x) => !x.archived)?.id;
+    save();
+    renderLibrary();
+    toast(`${p.name} dihapus`, { label: "URUNGKAN", fn: () => {
+      S.profiles.splice(i, 0, p);
+      save();
+      renderLibrary();
+    } }, 6e3);
+  }
+  function addProfile(p) {
+    const n = { id: uid(), icon: "\u{1F3A7}", sub: "", preampMode: "auto", preamp: 0, bands: [], ...p };
+    S.profiles.unshift(n);
+    S.currentId = n.id;
+    selected = 0;
+    save();
+    return n;
+  }
+  $("#newProfile").onclick = () => {
+    addProfile({ name: "PROFIL BARU" });
+    show("eq");
+    $("#profName").focus();
+  };
+  $("#importBtn").onclick = () => {
+    const ta = el("textarea", { placeholder: "Tempel teks Equalizer APO / AutoEQ (Preamp: \u2026 / Filter 1: ON PK Fc \u2026 Hz Gain \u2026 dB Q \u2026) atau JSON" });
+    const name = el("input", { type: "text", placeholder: "Nama profil" });
+    modal(
+      "Impor EQ",
+      [name, ta, el("button", { class: "pill ghost", onclick: async () => {
+        const f = await pickFile(".txt,.json,.csv");
+        if (f) {
+          ta.value = f.text;
+          name.value || (name.value = f.name.replace(/\.[^.]+$/, ""));
+        }
+      } }, "Pilih file\u2026")],
+      [{ label: "Batal" }, { label: "Impor", cls: "accent", fn: () => {
+        try {
+          const r = parseEqText(ta.value);
+          const p = addProfile({ name: (name.value || "IMPOR").toUpperCase(), sub: r.channels > 1 ? "kanal pertama" : "impor", bands: r.bands, preamp: r.preamp, preampMode: "auto" });
+          const iss = profileIssues(targetDev(), p);
+          toast(`Diimpor ${r.bands.length} band` + (iss.length ? ` \u2014 perhatian: ${iss[0]}` : ""), null, 5e3);
+          show("eq");
+        } catch (e) {
+          toast(e.message);
+          return false;
+        }
+      } }]
+    );
+  };
+  $("#libMenuBtn").onclick = () => modal("Pustaka", [el("div", { class: "muted" }, "Cadangkan atau pulihkan seluruh pustaka (JSON).")], [
+    { label: "Ekspor semua", fn: () => download("kurvaeq-library.json", JSON.stringify({ app: "KurvaEQ", version: 1, profiles: S.profiles }, null, 1), "application/json") },
+    { label: "Pulihkan\u2026", fn: async () => {
+      const f = await pickFile(".json");
+      if (!f) return;
+      try {
+        const j = JSON.parse(f.text);
+        const ps = (j.profiles || []).map((p) => ({ ...p, id: uid() }));
+        S.profiles.push(...ps);
+        save();
+        renderLibrary();
+        toast(`${ps.length} profil ditambahkan`);
+      } catch (e) {
+        toast("File tidak valid: " + e.message);
+      }
+    } },
+    { label: "Salin APO profil aktif", fn: () => {
+      const p = cur();
+      navigator.clipboard?.writeText(toApo(p, effectivePreamp(p, targetDev().shelfForm))).then(() => toast("Disalin"));
+    } }
+  ]);
+  function targetPts() {
+    const t = S.tune;
+    if (t.tgtKind === "flat") return makeTarget("flat", 0, 0);
+    if (t.tgtKind === "file" && t.tgt) return t.tgt;
+    return makeTarget("custom", t.bass, t.tilt);
+  }
+  function tuneOverlays(small) {
+    const t = S.tune;
+    if (!t.meas) return [];
+    const m = normalise(t.meas), tg = normalise(targetPts());
+    const p = cur(), d = targetDev();
+    const grid = [...Array(200)].map((_, i) => 20 * Math.pow(1e3, i / 199));
+    const eq = eqCurve(p.bands, grid, d.shelfForm);
+    const res = (f) => {
+      let i = Math.round(Math.log(f / 20) / Math.log(1e3) * 199);
+      i = clamp(i, 0, 199);
+      return sampleCurve(m, f) + eq[i];
+    };
+    const o = [
+      { fn: (f) => sampleCurve(m, f), color: "#8e8781", width: 1.5 },
+      { fn: (f) => sampleCurve(tg, f), color: "#6fb6ff", width: 1.5, dash: [6, 4] },
+      { fn: res, color: "#ef7a3a", width: 2.2 }
+    ];
+    return small ? o.map((x) => ({ ...x, width: (x.width || 1.5) * 0.7, color: x.color + "99" })) : o;
+  }
+  var tuneGraph = new Graph($("#tuneGraph"), {
+    select: (i) => {
+      selected = i;
+      renderTune();
+    },
+    drag: (i, f, g) => {
+      mutate((p) => {
+        const d = targetDev(), b = p.bands[i];
+        b.freq = Math.round(clamp(f, d.freq[0], d.freq[1]));
+        if (!isPass(b.type)) b.gain = Math.round(clamp(g, d.gain[0], d.gain[1]) * 10) / 10;
+      }, "drag" + i);
+      renderTune();
+    },
+    q: (i, q) => {
+      mutate((p) => {
+        const b = p.bands[i];
+        const [a, z] = qRange(targetDev(), b.type);
+        b.q = Math.round(clamp(q, a, z) * 100) / 100;
+      }, "q" + i);
+      renderTune();
+    },
+    add: (f, g) => {
+      addBand(f, g);
+      renderTune();
+    },
+    remove: (i) => {
+      removeBand(i);
+      renderTune();
+    }
+  });
+  function renderTune() {
+    const t = S.tune, d = targetDev(), p = cur();
+    tuneGraph.set({ bands: p.bands, selected, shelfForm: d.shelfForm, overlays: tuneOverlays(false) });
+    $("#measInfo").textContent = t.meas ? `${t.measName || "pengukuran"} \u2014 ${t.meas.length} titik` : "Belum ada. Tanpa pengukuran, grafik ini hanya menampilkan kurva EQ.";
+    document.querySelectorAll("#tgtKind button").forEach((b) => b.classList.toggle("on", b.dataset.k === t.tgtKind));
+    $("#tgtBass").value = t.bass;
+    $("#tgtTilt").value = t.tilt;
+    $("#bassVal").textContent = t.bass;
+    $("#tiltVal").textContent = t.tilt;
+    $("#tgtBass").disabled = $("#tgtTilt").disabled = t.tgtKind !== "custom";
+    $("#tgtInfo").textContent = t.tgtKind === "file" ? t.tgt ? t.tgtName : "Muat file target dulu." : t.tgtKind === "flat" ? "Target datar (0 dB)." : "Bass shelf di 105 Hz + kemiringan per oktaf (titik 1 kHz).";
+    const ab = $("#aeBands");
+    ab.max = d.bands;
+    if (!S.ae.bands || S.ae.bands > d.bands) S.ae.bands = d.bands;
+    ab.value = S.ae.bands;
+    $("#aeBandsVal").textContent = S.ae.bands;
+    const bo = $("#aeBoost");
+    bo.max = d.gain[1];
+    bo.value = Math.min(S.ae.boost, d.gain[1]);
+    $("#aeBoostVal").textContent = bo.value;
+    $("#aeShelves").checked = S.ae.shelves !== false;
+  }
+  async function loadMeas(text, name) {
+    try {
+      S.tune.meas = parseFr(text);
+      S.tune.measName = name;
+      save();
+      renderTune();
+      toast("Pengukuran dimuat");
+    } catch (e) {
+      toast(e.message);
+    }
+  }
+  $("#loadMeas").onclick = async () => {
+    const f = await pickFile(".csv,.txt");
+    if (f) loadMeas(f.text, f.name);
+  };
+  $("#pasteMeas").onclick = () => {
+    const ta = el("textarea", { placeholder: "20, 95.1\n21, 95.3\n\u2026" });
+    modal("Tempel respons frekuensi", [ta], [{ label: "Batal" }, { label: "Muat", cls: "accent", fn: () => loadMeas(ta.value, "tempelan") }]);
+  };
+  $("#clearMeas").onclick = () => {
+    S.tune.meas = null;
+    save();
+    renderTune();
+  };
+  document.querySelectorAll("#tgtKind button").forEach((b) => b.onclick = () => {
+    S.tune.tgtKind = b.dataset.k;
+    save();
+    renderTune();
+  });
+  $("#tgtBass").oninput = (e) => {
+    S.tune.bass = +e.target.value;
+    save();
+    renderTune();
+  };
+  $("#tgtTilt").oninput = (e) => {
+    S.tune.tilt = +e.target.value;
+    save();
+    renderTune();
+  };
+  $("#loadTgt").onclick = async () => {
+    const f = await pickFile(".csv,.txt");
+    if (!f) return;
+    try {
+      S.tune.tgt = parseFr(f.text);
+      S.tune.tgtName = f.name;
+      S.tune.tgtKind = "file";
+      save();
+      renderTune();
+    } catch (e) {
+      toast(e.message);
+    }
+  };
+  $("#aeBands").oninput = (e) => {
+    S.ae.bands = +e.target.value;
+    save();
+    renderTune();
+  };
+  $("#aeBoost").oninput = (e) => {
+    S.ae.boost = +e.target.value;
+    save();
+    renderTune();
+  };
+  $("#aeShelves").onchange = (e) => {
+    S.ae.shelves = e.target.checked;
+    save();
+  };
+  $("#runAe").onclick = () => {
+    if (!S.tune.meas) return toast("Muat pengukuran dulu.");
+    const d = targetDev();
+    const r = autoEq(d, S.tune.meas, targetPts(), { bands: S.ae.bands, maxBoost: S.ae.boost, shelves: S.ae.shelves !== false });
+    const name = (S.tune.measName || "AUTOEQ").replace(/\.[^.]+$/, "").toUpperCase().slice(0, 24);
+    addProfile({ name, sub: "AutoEQ \xB7 " + d.name, bands: r.bands, preampMode: "auto" });
+    $("#aeInfo").textContent = `${r.bands.length} band, sisa error \xB1${r.rms.toFixed(2)} dB (RMS). Profil baru dibuat.`;
+    renderTune();
+  };
+  var devSel = $("#targetDev");
+  DEVICES.forEach((d) => devSel.append(el("option", { value: d.id }, d.name + (d.experimental ? " (eksperimental)" : ""))));
+  devSel.onchange = () => {
+    S.targetDevId = devSel.value;
+    save();
+    renderDac();
+  };
+  $("#devTable").append(el(
+    "table",
+    { class: "dev" },
+    el("tr", {}, el("th", {}, "DAC"), el("th", {}, "Band"), el("th", {}, "Filter"), el("th", {}, "Gain"), el("th", {}, "Preamp"), el("th", {}, "USB")),
+    DEVICES.map((d) => el(
+      "tr",
+      {},
+      el("td", {}, d.name),
+      el("td", {}, String(d.bands)),
+      el("td", {}, Object.keys(d.types).join(" ")),
+      el("td", {}, `${d.gain[0]}\u2026+${d.gain[1]}`),
+      el("td", {}, d.preamp.writable ? `${d.preamp.min}\u2026${d.preamp.max}` : "tetap"),
+      el("td", {}, `${d.vid.toString(16).padStart(4, "0")}:${d.pid.toString(16).padStart(4, "0")}`)
+    ))
+  ));
+  function setChip() {
+    const c = $("#connChip");
+    c.classList.toggle("on", !!conn.dev && !conn.busy);
+    c.classList.toggle("busy", conn.busy);
+    c.querySelector("span").textContent = conn.busy ? "SIBUK\u2026" : conn.dev ? conn.dev.name.toUpperCase() : "TIDAK ADA DAC";
+  }
+  function renderDac() {
+    devSel.value = targetDev().id;
+    devSel.disabled = !!conn.dev;
+    const d = targetDev();
+    $("#targetInfo").textContent = `${d.bands} band \xB7 ${Object.keys(d.types).map((t) => TYPE_NAMES[t]).join(", ")} \xB7 gain ${d.gain[0]}\u2026+${d.gain[1]} dB \xB7 preamp ${d.preamp.writable ? d.preamp.min + "\u2026" + d.preamp.max + " dB" + (d.preamp.whole ? " (dB bulat)" : "") : "tidak ditulis"}` + (d.note ? " \xB7 " + d.note : "");
+    const st = $("#dacStatus");
+    st.innerHTML = "";
+    if (!conn.dev) {
+      const env = AndroidTransport.available() ? "Android (USB host)" : WebHidTransport.available() ? "WebHID tersedia" : "WebHID TIDAK tersedia di browser ini";
+      st.append(el("div", { class: "big" }, "Tidak terhubung"), el("div", { class: "muted" }, `Colok DAC lalu tekan HUBUNGKAN DAC. Lingkungan: ${env}.` + (!AndroidTransport.available() && !WebHidTransport.available() ? " Gunakan Chrome/Edge di PC, aplikasi Windows, atau aplikasi Android." : "")));
+    } else {
+      const s = conn.state || {};
+      const kv = el("div", { class: "kv" });
+      const add = (k, v) => kv.append(el("span", {}, k), el("span", {}, v));
+      add("Jalur", conn.transport.info.kind);
+      add("USB", `${conn.transport.info.vid.toString(16).padStart(4, "0")}:${conn.transport.info.pid.toString(16).padStart(4, "0")} ${conn.transport.info.productName || ""}`);
+      if (s.version) add("Firmware", s.version);
+      if (s.family === "walkplay") add("Preamp DAC", `${s.preamp} dB`);
+      if (s.family === "fiio") {
+        add("Slot aktif", conn.dev.slots.labels[s.slot] || String(s.slot));
+        add("Preamp DAC", `${((s.preamp10 - conn.dev.preamp.offset * 10) / 10).toFixed(1)} dB`);
+      }
+      st.append(el("div", { class: "big on" }, "\u25CF " + conn.dev.name), kv);
+    }
+    $("#connectBtn").hidden = !!conn.dev;
+    $("#disconnectBtn").hidden = !conn.dev;
+    $("#readBtn").disabled = !conn.dev;
+    $("#demoBtn").hidden = !!conn.dev;
+    const sc = $("#slotCard"), sl = $("#slotList");
+    sl.innerHTML = "";
+    sc.hidden = !(conn.dev && conn.dev.family === "fiio");
+    if (!sc.hidden) {
+      for (const s of conn.dev.slots.user) {
+        const nm = conn.state?.names?.[s];
+        sl.append(el(
+          "div",
+          { class: "slotline" },
+          el("span", { class: "muted" }, conn.dev.slots.labels[s]),
+          el("b", {}, nm || "\u2014"),
+          s === conn.state?.slot ? el("span", { class: "muted" }, "aktif") : null,
+          conn.dev.slots.names !== "none" ? el("button", { class: "pill ghost", onclick: () => renameSlot(s) }, "Ganti nama") : null,
+          el("button", { class: "pill ghost", onclick: () => {
+            conn.slot = s;
+            show("eq");
+          } }, "Kirim ke sini")
+        ));
+      }
+    }
+    $("#log").textContent = logLines.join("\n");
+    setChip();
+  }
+  async function renameSlot(s) {
+    const inp = el("input", { type: "text", value: conn.state?.names?.[s] || "", maxlength: conn.dev.slots.nameLength });
+    modal("Nama slot (A\u2013Z, 0\u20139)", [inp], [{ label: "Batal" }, { label: "Simpan ke DAC", cls: "accent", fn: async () => {
+      try {
+        const n = await conn.session.rename(s, inp.value);
+        conn.state.names = { ...conn.state.names || {}, [s]: n };
+        renderDac();
+        toast("Nama tersimpan");
+      } catch (e) {
+        toast(e.message);
+      }
+    } }]);
+  }
+  async function attach(transport, dev) {
+    if (!dev) {
+      toast("DAC ini belum didukung.");
+      return;
+    }
+    const link = new Link(transport, log);
+    conn.dev = dev;
+    conn.transport = transport;
+    conn.link = link;
+    conn.session = dev.family === "walkplay" ? new WalkPlaySession(dev, link) : new FiioSession(dev, link);
+    transport.onDetach = () => detach("DAC dicabut");
+    S.targetDevId = dev.id;
+    save();
+    note(`connected ${dev.name} via ${transport.info.kind}`);
+    await readDac(false);
+    setChip();
+    renderDac();
+    renderEq();
+  }
+  async function detach(msg) {
+    try {
+      await conn.transport?.close();
+    } catch {
+    }
+    Object.assign(conn, { dev: null, transport: null, link: null, session: null, state: null, busy: false });
+    setChip();
+    renderDac();
+    renderEq();
+    if (msg) toast(msg);
+  }
+  async function readDac(asProfile) {
+    if (!conn.session) return;
+    conn.busy = true;
+    setChip();
+    try {
+      const st = await conn.session.read();
+      conn.state = st;
+      if (conn.dev.family === "fiio") conn.slot = conn.dev.slots.user.includes(st.slot) ? st.slot : conn.slot ?? conn.dev.slots.user[0];
+      if (asProfile) {
+        const conv = conn.dev.family === "walkplay" ? toProfile2(conn.dev, st) : toProfile(conn.dev, st);
+        const label = conn.dev.family === "fiio" ? st.names?.[st.slot] || conn.dev.slots.labels[st.slot] || "DAC" : "DAC";
+        const p = addProfile({ name: ("DARI " + label).toUpperCase(), sub: conn.dev.name, bands: conv.bands, preamp: conv.preamp, preampMode: "manual" });
+        S.onDac = { devId: conn.dev.id, profileId: p.id, hash: hashOf(p), slot: conn.slot };
+        save();
+        toast(`EQ dibaca dari DAC: ${conv.bands.length} band`);
+        show("eq");
+      }
+    } catch (e) {
+      note("read error: " + e.message);
+      toast("Gagal membaca DAC: " + e.message, null, 6e3);
+    } finally {
+      conn.busy = false;
+      setChip();
+      renderDac();
+    }
+  }
+  $("#connectBtn").onclick = async () => {
+    try {
+      if (AndroidTransport.available()) {
+        const list = AndroidTransport.list();
+        if (!list.length) return toast("Tidak ada DAC yang didukung terdeteksi lewat USB OTG.");
+        const pick = async (item) => {
+          try {
+            const r2 = await AndroidTransport.connect(item.id);
+            await attach(r2.transport, r2.dev);
+          } catch (e) {
+            toast(e.message);
+          }
+        };
+        if (list.length === 1) return pick(list[0]);
+        return modal("Pilih DAC", list.map((x) => el("button", { class: "pill", onclick: () => {
+          pick(x);
+          $("#modal").hidden = true;
+        } }, x.productName || findDevice(x.vid, x.pid)?.name)), [{ label: "Batal" }]);
+      }
+      if (!WebHidTransport.available()) return toast("Browser ini tidak mendukung WebHID. Pakai Chrome/Edge desktop, aplikasi Windows atau Android.", null, 6e3);
+      const r = await WebHidTransport.request();
+      if (!r) return toast("Tidak ada DAC yang dipilih.");
+      await attach(r.transport, r.dev);
+    } catch (e) {
+      if (e.name !== "NotFoundError") toast("Gagal terhubung: " + e.message);
+    }
+  };
+  $("#disconnectBtn").onclick = () => detach();
+  $("#readBtn").onclick = () => readDac(true);
+  $("#demoBtn").onclick = () => {
+    const d = targetDev();
+    attach(new SimTransport(d), d);
+  };
+  $("#copyLog").onclick = () => navigator.clipboard?.writeText(logLines.join("\n")).then(() => toast("Log disalin"));
+  if (WebHidTransport.available()) {
+    navigator.hid.addEventListener("disconnect", (e) => {
+      if (conn.transport && conn.transport.h === e.device) detach("DAC dicabut");
+    });
+    navigator.hid.addEventListener("connect", async () => {
+      if (!conn.dev) {
+        const r = await WebHidTransport.granted().catch(() => null);
+        if (r) attach(r.transport, r.dev);
+      }
+    });
+    WebHidTransport.granted().then((r) => {
+      if (r) attach(r.transport, r.dev);
+    }).catch(() => {
+    });
+  }
+  window.__contourAttached = () => {
+    if (!conn.dev && AndroidTransport.available()) $("#connectBtn").click();
+  };
+  save();
+  renderEq();
+  setChip();
+  window.addEventListener("resize", () => {
+    graph.draw();
+    tuneGraph.draw();
+  });
+})();
+</script>
+</body>
+</html>

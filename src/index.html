@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1a19">
+<title>KurvaEQ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ef7a3a'/%3E%3Cpath d='M10 38c8 0 10-14 18-14s8 18 16 18 8-10 10-10' stroke='%23fff' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="app">
+  <aside class="rail">
+    <div class="brand"><span class="logo"></span>KurvaEQ</div>
+    <nav class="tabs" id="tabs">
+      <button data-view="eq" class="on"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg><span>EQ</span></button>
+      <button data-view="library"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="13" height="13" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8"/></svg><span>Pustaka</span></button>
+      <button data-view="tune"><svg viewBox="0 0 24 24"><path d="M3 17c3 0 4-8 7-8s3 6 6 6 3-4 5-4"/><path d="M3 21h18" opacity=".5"/></svg><span>Grafik</span></button>
+      <button data-view="dac"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="13" rx="2"/><path d="M12 16v5M9 21h6"/></svg><span>DAC</span></button>
+    </nav>
+    <button class="conn" id="connChip"><i></i><span>TIDAK ADA DAC</span></button>
+  </aside>
+
+  <main>
+    <!-- EQ -->
+    <section class="view on" id="view-eq">
+      <header class="top">
+        <button class="icon-btn" id="profIcon" title="Ganti ikon"></button>
+        <h1 id="profName" contenteditable="true" spellcheck="false"></h1>
+        <button class="icon-btn" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 7H4V2"/><path d="M4 7a9 9 0 1 1-1 7"/></svg></button>
+        <button class="icon-btn" id="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 7h5V2"/><path d="M20 7a9 9 0 1 0 1 7"/></svg></button>
+        <button class="pill accent" id="clearEq">CLEAR EQ</button>
+      </header>
+      <div class="graph-wrap"><canvas id="graph"></canvas><div class="graph-hint">Seret titik • scroll/pinch = Q • klik-ganda = tambah/hapus</div></div>
+      <div class="chips" id="bandChips"></div>
+      <div id="bandEditor"></div>
+      <div class="row preamp">
+        <div class="lbl"><small>PREAMP</small><b id="preVal">0.0<em>dB</em></b></div>
+        <div class="seg" id="preMode"><button data-m="manual">MANUAL</button><button data-m="auto">AUTO</button></div>
+      </div>
+      <div class="row slider-row" id="preSliderRow"><input type="range" id="preSlider" min="-30" max="0" step="0.5"></div>
+      <div class="slots" id="slotPicker"></div>
+      <div class="issues" id="issues"></div>
+      <button class="send" id="sendBtn"><span class="fill"></span><span class="txt">TAHAN UNTUK KIRIM</span></button>
+    </section>
+
+    <!-- LIBRARY -->
+    <section class="view" id="view-library">
+      <header class="top"><h1 class="title">PUSTAKA</h1>
+        <button class="pill" id="importBtn">IMPOR</button>
+        <button class="pill" id="libMenuBtn">⋯</button>
+      </header>
+      <div class="lib" id="libList"></div>
+      <button class="add-card" id="newProfile">+</button>
+      <details class="archived"><summary>Arsip</summary><div class="lib" id="archList"></div></details>
+    </section>
+
+    <!-- TUNE (graph tools) -->
+    <section class="view" id="view-tune">
+      <header class="top"><h1 class="title">GRAFIK &amp; AUTOEQ</h1></header>
+      <p class="help">Muat pengukuran respons frekuensi IEM/headphone (CSV/TXT “frekuensi, dB” dari squig.link, REW, AutoEQ), pilih target, lalu biarkan AutoEQ menyusun band sesuai batas DAC.</p>
+      <div class="graph-wrap tall"><canvas id="tuneGraph"></canvas></div>
+      <div class="legend"><span class="lg meas">Pengukuran</span><span class="lg tgt">Target</span><span class="lg res">Pengukuran + EQ</span></div>
+      <div class="cards2">
+        <div class="card">
+          <h3>Pengukuran</h3>
+          <div class="btns"><button class="pill" id="loadMeas">Muat file…</button><button class="pill" id="pasteMeas">Tempel teks</button><button class="pill ghost" id="clearMeas">Hapus</button></div>
+          <div class="muted" id="measInfo">Belum ada.</div>
+        </div>
+        <div class="card">
+          <h3>Target</h3>
+          <div class="seg small" id="tgtKind"><button data-k="flat">DATAR</button><button data-k="custom">KUSTOM</button><button data-k="file">FILE</button></div>
+          <label class="mini"><span>Bass shelf <b id="bassVal">0</b> dB</span><input type="range" id="tgtBass" min="0" max="12" step="0.5" value="6"></label>
+          <label class="mini"><span>Kemiringan <b id="tiltVal">0</b> dB/okt</span><input type="range" id="tgtTilt" min="-1.5" max="0.5" step="0.1" value="-0.6"></label>
+          <div class="btns"><button class="pill" id="loadTgt">Muat target…</button></div>
+          <div class="muted" id="tgtInfo"></div>
+        </div>
+        <div class="card">
+          <h3>AutoEQ</h3>
+          <label class="mini"><span>Jumlah band <b id="aeBandsVal"></b></span><input type="range" id="aeBands" min="1" max="10" step="1"></label>
+          <label class="mini"><span>Boost maks <b id="aeBoostVal"></b> dB</span><input type="range" id="aeBoost" min="0" max="12" step="0.5" value="6"></label>
+          <label class="check"><input type="checkbox" id="aeShelves" checked> Pakai shelf (105 Hz / 10 kHz)</label>
+          <div class="btns"><button class="pill accent" id="runAe">Jalankan AutoEQ</button></div>
+          <div class="muted" id="aeInfo">Batas mengikuti DAC target di tab DAC.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DAC -->
+    <section class="view" id="view-dac">
+      <header class="top"><h1 class="title">DAC</h1></header>
+      <div class="card status" id="dacStatus"></div>
+      <div class="btns wrap">
+        <button class="pill accent" id="connectBtn">HUBUNGKAN DAC</button>
+        <button class="pill" id="readBtn">BACA DAC</button>
+        <button class="pill" id="disconnectBtn">PUTUSKAN</button>
+      </div>
+      <div class="card">
+        <h3>DAC target (batas editor)</h3>
+        <select id="targetDev"></select>
+        <div class="muted" id="targetInfo"></div>
+        <div class="btns"><button class="pill ghost" id="demoBtn">Coba mode demo (DAC simulasi)</button></div>
+      </div>
+      <div class="card" id="slotCard" hidden>
+        <h3>Slot USER di DAC</h3>
+        <div id="slotList"></div>
+      </div>
+      <details class="card"><summary><h3 style="display:inline">Perangkat yang didukung</h3></summary><div id="devTable"></div></details>
+      <details class="card"><summary><h3 style="display:inline">Log HID</h3></summary><pre id="log"></pre><button class="pill ghost" id="copyLog">Salin log</button></details>
+      <p class="help small">Aplikasi tidak resmi; tidak berafiliasi dengan CrinEar, FiiO, SnowSky, TRN, TANCHJIM, EPZ atau Moondrop. Protokol berdasarkan proyek open-source Contour (Apache-2.0) dan devicePEQ (0BSD). Semua tulisan ke DAC hanya terjadi saat Anda menahan tombol KIRIM, lalu dibaca ulang untuk verifikasi.</p>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden><div class="sheet"><h3 id="modalTitle"></h3><div id="modalBody"></div><div class="btns end" id="modalBtns"></div></div></div>
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="fileIn" hidden>
+<script>/*JS*/</script>
+</body>
+</html>

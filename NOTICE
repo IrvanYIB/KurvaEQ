@@ -1,0 +1,15 @@
+KurvaEQ
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product contains code ported from Contour (https://github.com/Chronosauros/contour),
+Copyright 2026 Chronosaur, licensed under the Apache License, Version 2.0: the WalkPlay and FiiO
+HID PEQ protocol implementations, device limits and Q conventions (src/walkplay.js, src/fiio.js,
+src/devices.js), and test vectors in test/vectors. Changes: rewritten in JavaScript for WebHID
+and an Android USB-host bridge; simplified device catalog; new UI, AutoEQ and simulator.
+
+Contour in turn includes the WalkPlay protocol and biquad coefficient maths from devicePEQ
+(https://github.com/jeromeof/devicePEQ), Copyright 2024 Jerome O'Flaherty, licensed under 0BSD.
+
+CrinEar, Protocol Micro, Protocol Max, WalkPlay, FiiO, JadeAudio, SnowSky, TRN, TANCHJIM, EPZ, Moondrop
+and all other product names are trademarks of their owners. KurvaEQ is unofficial and not affiliated with
+or endorsed by any of them.
