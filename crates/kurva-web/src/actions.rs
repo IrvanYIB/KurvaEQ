@@ -238,8 +238,8 @@ pub fn import_text(name: &str, text: &str) -> bool {
             if !r.preamp.is_finite() {
                 r.preamp = 0.0;
             }
-            if r.bands.is_empty() && dropped > 0 {
-                toast("No usable bands: their values are not numbers.");
+            if r.bands.is_empty() {
+                toast(if dropped > 0 { "No usable bands: their values are not numbers." } else { "No usable bands found in that text." });
                 return false;
             }
             let n = r.bands.len();
@@ -658,7 +658,11 @@ pub fn import_from_dac(slots: Vec<u8>, progress: RwSignal<Option<f64>>) {
                         toast("Tick at least one slot to import.");
                         return Ok(());
                     }
-                    let prog = |a: usize, b: usize, _: &str| progress.set(Some(if b == 0 { 1.0 } else { a as f64 / b as f64 }));
+                    let prog = |a: usize, b: usize, _: &str| {
+                        if owns(&c) {
+                            progress.set(Some(if b == 0 { 1.0 } else { a as f64 / b as f64 }));
+                        }
+                    };
                     let got = f.read_slots(&slots, &prog).await?;
                     if !owns(&c) {
                         return Ok(());
