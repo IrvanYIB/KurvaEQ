@@ -38,11 +38,29 @@ fn main() {
     .replace("</script", "<\\/script");
     let css = fs::read_to_string(root.join("web/style.css")).unwrap();
     let html = fs::read_to_string(root.join("web/index.html")).unwrap().replacen("/*CSS*/", &css, 1).replacen("/*JS*/", &js, 1);
+    let html = html.replacen("<!--CSP-->", &csp(&html), 1);
 
     let dist: PathBuf = root.join("dist");
     fs::create_dir_all(&dist).unwrap();
     fs::write(dist.join("index.html"), &html).unwrap();
     println!("dist/index.html: {} KB (wasm {} KB)", html.len() / 1024, bytes.len() / 1024);
+}
+
+/// A strict Content-Security-Policy: only the page's own inline scripts (pinned by hash) may run, plus the
+/// inlined WebAssembly; nothing is fetched. This keeps any future HTML injection away from `navigator.hid`.
+fn csp(html: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let mut hashes = String::new();
+    let mut rest = html;
+    while let Some(i) = rest.find("<script>") {
+        let body = &rest[i + 8..];
+        let end = body.find("</script>").expect("unclosed <script>");
+        hashes.push_str(&format!(" 'sha256-{}'", base64(&Sha256::digest(&body.as_bytes()[..end]))));
+        rest = &body[end..];
+    }
+    format!(
+        r#"<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src{hashes} 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">"#
+    )
 }
 
 fn run(c: &mut Command) {
