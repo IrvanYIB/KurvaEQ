@@ -442,6 +442,12 @@ pub fn try_demo() {
 
 /// Auto-connect a DAC granted earlier, and follow plug / unplug events.
 pub fn watch_hid() {
+    // The Android app has no WebHID; its plug-in events come through the bridge, so hook those first.
+    transport::on_android_attached(|| {
+        if conn().is_none() && transport::android().is_some() {
+            connect();
+        }
+    });
     if !transport::hid_available() {
         return;
     }
@@ -461,11 +467,6 @@ pub fn watch_hid() {
     spawn_local(async {
         if let Ok(Some((l, d))) = transport::hid_granted(logger()).await {
             attach(l, d).await;
-        }
-    });
-    transport::on_android_attached(|| {
-        if conn().is_none() && transport::android().is_some() {
-            connect();
         }
     });
 }
