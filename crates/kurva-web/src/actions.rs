@@ -458,6 +458,7 @@ pub fn detach(msg: Option<&str>) {
     set_conn(None);
     s.conn.set(ConnView::default());
     s.busy.set(false);
+    s.send.set(SendUi::default());
     if let Some(m) = msg {
         toast(m);
     }
@@ -539,6 +540,9 @@ pub fn send_now() {
     s.send.set(SendUi { holding: false, progress: Some(0.0), verifying: false });
     spawn_local(async move {
         let progress = |a: usize, b: usize, _: &str| {
+            if !owns(&c) {
+                return; // a late callback from an unplugged DAC must not revive the progress bar
+            }
             st().send.set(SendUi { holding: false, progress: Some(a as f64 / b.max(1) as f64), verifying: a + 1 >= b });
         };
         let result: Result<(bool, bool, Vec<String>, Vec<String>, Option<DacState>), Error> = async {
