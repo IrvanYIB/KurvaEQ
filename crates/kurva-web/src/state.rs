@@ -328,7 +328,41 @@ pub fn target_dev_untracked() -> &'static Device {
     s.conn.with_untracked(|c| c.dev).unwrap_or_else(|| s.lib.with_untracked(|l| l.target_dev()))
 }
 
+/// The record names a model, not a unit, so it only counts once this connection has read the DAC (which is when
+/// `reconcile_on_dac` checks it). A FiiO read covers only the active slot, so a record for another slot stays hidden.
 pub fn is_on_dac(p: &Profile, on: &Option<OnDac>, c: &ConnView) -> bool {
-    let (Some(on), Some(d)) = (on, c.dev) else { return false };
-    on.dev_id == d.id && on.profile_id == p.id && on.hash == hash_of(p) && (d.family != Family::Fiio || on.slot == c.slot)
+    let (Some(on), Some(d), Some(state)) = (on, c.dev, c.state.as_ref()) else { return false };
+    on.dev_id == d.id
+        && on.profile_id == p.id
+        && on.hash == hash_of(p)
+        && (d.family != Family::Fiio || (on.slot == c.slot && on.slot == Some(state.slot())))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fiio_view(state_slot: Option<u8>, pick: u8) -> ConnView {
+        let dev = kurva_core::devices::devices().iter().find(|d| d.family == Family::Fiio).unwrap();
+        ConnView {
+            dev: Some(dev),
+            state: state_slot.map(|slot| {
+                DacState::Fi(fiio::State { slot, count: 0, preamp10: 0, bands: vec![], bypass: false, names: Default::default() })
+            }),
+            slot: Some(pick),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn on_dac_badge_needs_a_read_of_that_slot_on_this_connection() {
+        let p = Profile::new("p");
+        let v = fiio_view(Some(3), 3);
+        let on = Some(OnDac { dev_id: v.dev.unwrap().id.into(), profile_id: p.id.clone(), hash: hash_of(&p), slot: Some(3) });
+        assert!(is_on_dac(&p, &on, &v), "read and verified on this connection");
+        assert!(!is_on_dac(&p, &on, &fiio_view(None, 3)), "the read failed, so nothing was checked");
+        let mut other = on.clone();
+        other.as_mut().unwrap().slot = Some(4);
+        assert!(!is_on_dac(&p, &other, &fiio_view(Some(3), 4)), "slot 4 was never read on this connection");
+    }
 }
