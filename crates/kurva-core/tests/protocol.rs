@@ -274,3 +274,16 @@ fn short_replies_give_an_error_not_a_panic() {
         }
     }
 }
+
+#[test]
+fn non_numeric_imported_values_are_flagged_and_not_sent() {
+    let p = parse_json_eq(r#"{"filters":[{"type":"PK","freq":1000,"gain":"abc","q":"abc"}]}"#).unwrap();
+    let mut prof = Profile::new("Bad import");
+    prof.bands = p.bands;
+    for d in devices() {
+        assert!(!kurva_core::devices::profile_issues(d, &prof).is_empty(), "{} shows no issue", d.id);
+        if d.family == Family::Fiio {
+            assert!(fiio::plan(d, &prof, d.slots.user.first().copied().unwrap_or(0)).is_err(), "{} plans a NaN band", d.id);
+        }
+    }
+}

@@ -449,6 +449,11 @@ pub fn profile_issues(dev: &Device, profile: &Profile) -> Vec<String> {
         if !dev.has_type(b.kind) {
             out.push(format!("{n}: {} is not supported by {}.", b.kind.label(), dev.name));
         }
+        // NaN compares false against every limit below, so catch non-numbers (e.g. from an imported file) first.
+        if !(b.freq.is_finite() && b.gain.is_finite() && b.q.is_finite()) {
+            out.push(format!("{n}: frequency, gain or Q is not a number."));
+            continue;
+        }
         if b.freq < dev.freq.0 || b.freq > dev.freq.1 {
             out.push(format!("{n}: frequency outside {}–{} Hz.", dev.freq.0, dev.freq.1));
         }

@@ -142,6 +142,9 @@ pub fn plan(dev: &Device, profile: &Profile, target_slot: u8) -> Result<Plan> {
         let Some(code) = dev.type_code(b.kind) else {
             return Err(format!("Band {}: filter type {} is not supported by {}.", i + 1, b.kind.code(), dev.name).into());
         };
+        if !(b.freq.is_finite() && b.gain.is_finite() && b.q.is_finite()) {
+            return Err(format!("Band {}: frequency, gain or Q is not a number.", i + 1).into());
+        }
         let gain10 = if b.kind.is_pass() { 0 } else { (b.gain * 10.0 + 1e-6).floor() as i32 };
         let qn = b.q * dev.q_scale(b.kind);
         if qn < dev.q_reg.0 - 1e-9 || qn > dev.q_reg.1 + 1e-9 {
