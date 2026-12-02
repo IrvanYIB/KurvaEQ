@@ -99,21 +99,29 @@ pub struct Lib {
 pub const BACKUP_KEY: &str = "kurvaeq.v1.unreadable";
 
 /// Parse a stored library one profile at a time, so one bad profile (or bad settings) cannot discard the rest.
-fn parse_lib(text: &str) -> Option<Lib> {
+/// The flag is true when something stored had to be dropped, so the caller can keep a copy of the original.
+fn parse_lib(text: &str) -> Option<(Lib, bool)> {
     let mut v: serde_json::Value = serde_json::from_str(text).ok()?;
     let list = v.get_mut("profiles")?.as_array_mut().map(std::mem::take)?;
+    let stored = list.len();
     let profiles: Vec<Profile> = list.into_iter().filter_map(|p| serde_json::from_value(p).ok()).collect();
-    fn field<T: serde::de::DeserializeOwned>(v: &serde_json::Value, k: &str) -> Option<T> {
-        v.get(k).cloned().and_then(|x| serde_json::from_value(x).ok())
+    let mut lossy = profiles.len() < stored;
+    let field = |k: &str| v.get(k).filter(|x| !x.is_null()).cloned();
+    fn parse<T: serde::de::DeserializeOwned>(x: Option<serde_json::Value>, lossy: &mut bool) -> Option<T> {
+        let x = x?;
+        let r = serde_json::from_value(x).ok();
+        *lossy |= r.is_none();
+        r
     }
-    Some(Lib {
+    let lib = Lib {
+        current_id: parse(field("currentId"), &mut lossy),
+        target_dev_id: parse(field("targetDevId"), &mut lossy),
+        on_dac: parse(field("onDac"), &mut lossy),
+        tune: parse(field("tune"), &mut lossy).unwrap_or_default(),
+        ae: parse(field("ae"), &mut lossy).unwrap_or_default(),
         profiles,
-        current_id: field::<Option<String>>(&v, "currentId").flatten(),
-        target_dev_id: field::<Option<String>>(&v, "targetDevId").flatten(),
-        on_dac: field::<Option<OnDac>>(&v, "onDac").flatten(),
-        tune: field(&v, "tune").unwrap_or_default(),
-        ae: field(&v, "ae").unwrap_or_default(),
-    })
+    };
+    Some((lib, lossy))
 }
 
 pub fn uid() -> String {
@@ -169,7 +177,12 @@ pub fn write(key: &str, value: &str) {
 impl Lib {
     pub fn load() -> Lib {
         let raw = read(KEY);
-        let mut l = raw.as_deref().and_then(parse_lib).unwrap_or_else(|| {
+        let parsed = raw.as_deref().and_then(parse_lib);
+        if let (Some((_, true)), Some(r)) = (&parsed, &raw) {
+            // Some stored profiles or settings could not be read; keep the original before the next save drops them.
+            write(BACKUP_KEY, r);
+        }
+        let mut l = parsed.map(|(l, _)| l).unwrap_or_else(|| {
             // Keep whatever was stored but could not be read, so the next save does not destroy it.
             if let Some(r) = &raw {
                 write(BACKUP_KEY, r);
@@ -270,9 +283,26 @@ mod tests {
             {"id":"a","name":"Good","bands":[{"type":"PK","freq":1000,"gain":-3,"q":1,"enabled":true}],"preamp":0,"preampMode":"auto"},
             {"id":"b","name":"Bad","bands":[{"type":"PK","freq":1000,"gain":null,"q":1,"enabled":true}],"preamp":0,"preampMode":"auto"}
         ],"currentId":"a","tune":"not a tune"}"#;
-        let l = parse_lib(text).unwrap();
+        let (l, lossy) = parse_lib(text).unwrap();
         assert_eq!(l.profiles.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["a"]);
         assert_eq!(l.current_id.as_deref(), Some("a"));
         assert_eq!(l.tune, Tune::default());
+        assert!(lossy, "a dropped profile must be reported so the original text is backed up");
+    }
+
+    #[test]
+    fn a_fully_valid_library_is_not_flagged_lossy() {
+        let text = r#"{"profiles":[
+            {"id":"a","name":"Good","bands":[{"type":"PK","freq":1000,"gain":-3,"q":1,"enabled":true}],"preamp":0,"preampMode":"auto"}
+        ],"currentId":"a","onDac":null}"#;
+        let (l, lossy) = parse_lib(text).unwrap();
+        assert_eq!(l.profiles.len(), 1);
+        assert!(!lossy);
+    }
+
+    #[test]
+    fn unreadable_settings_are_flagged_lossy() {
+        let (_, lossy) = parse_lib(r#"{"profiles":[],"ae":{"boost":"lots"}}"#).unwrap();
+        assert!(lossy);
     }
 }
