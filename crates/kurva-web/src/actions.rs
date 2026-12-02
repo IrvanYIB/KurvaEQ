@@ -454,6 +454,7 @@ fn reconcile_on_dac(dev: &'static Device, state: &DacState) {
     }
     let p = s.lib.with_untracked(|l| l.profiles.iter().find(|p| p.id == on.profile_id).cloned());
     // Some(true/false) when this read covers the record; None when it cannot be checked.
+    let read_hash = p.as_ref().map(hash_of);
     let checked = match (p, state) {
         (None, _) => Some(false),
         (Some(p), DacState::Wp(w)) => Some(wp::plan(dev, &p).is_ok_and(|pl| wp::mismatches(dev, &pl, w).is_empty())),
@@ -466,7 +467,13 @@ fn reconcile_on_dac(dev: &'static Device, state: &DacState) {
     };
     match checked {
         Some(false) => s.lib.update(|l| l.on_dac = None),
-        Some(true) if on.pending => s.lib.update(|l| l.on_dac.iter_mut().for_each(|o| o.pending = false)),
+        // Record the content this read matched, so undoing an edit later cannot bring back a stale hash.
+        Some(true) if on.pending || Some(on.hash) != read_hash => s.lib.update(|l| {
+            l.on_dac.iter_mut().for_each(|o| {
+                o.pending = false;
+                o.hash = read_hash.unwrap_or(o.hash);
+            })
+        }),
         _ => return,
     }
     save_soon();
