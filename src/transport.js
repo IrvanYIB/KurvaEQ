@@ -42,7 +42,7 @@ export class Link {
   request(id, data, match, timeout = 600) {
     const run = () => new Promise((resolve, reject) => {
       const w = { match, done: false, resolve: v => { clearTimeout(timer); resolve(v); } };
-      const timer = setTimeout(() => { w.done = true; reject(new Error('Request timeout: DAC tidak menjawab')); }, timeout);
+      const timer = setTimeout(() => { w.done = true; reject(new Error('Request timeout: the DAC did not answer')); }, timeout);
       this.waiters.push(w);
       this.send(id, data).catch(e => { w.done = true; clearTimeout(timer); reject(e); });
     });
@@ -133,7 +133,7 @@ export class AndroidTransport {
       window[cb] = res => {
         delete window[cb];
         const r = JSON.parse(res);
-        if (!r.ok) return reject(new Error(r.error || 'Izin USB ditolak'));
+        if (!r.ok) return reject(new Error(r.error || 'USB permission denied'));
         const dev = findDevice(r.vid, r.pid, r.productName);
         const t = new AndroidTransport(r, dev);
         resolve({ transport: t, dev });

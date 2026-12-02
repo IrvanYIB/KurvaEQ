@@ -1,119 +1,175 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1b1a19">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f5f7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1113">
 <title>KurvaEQ</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ef7a3a'/%3E%3Cpath d='M10 38c8 0 10-14 18-14s8 18 16 18 8-10 10-10' stroke='%23fff' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232459d6'/%3E%3Cpath d='M10 38c8 0 10-14 18-14s8 18 16 18 8-10 10-10' stroke='%23fff' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try { const t = localStorage.getItem('kurvaeq.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}</script>
 <style>/*CSS*/</style>
 </head>
 <body>
-<div id="app">
-  <aside class="rail">
-    <div class="brand"><span class="logo"></span>KurvaEQ</div>
-    <nav class="tabs" id="tabs">
-      <button data-view="eq" class="on"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg><span>EQ</span></button>
-      <button data-view="library"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="13" height="13" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8"/></svg><span>Pustaka</span></button>
-      <button data-view="tune"><svg viewBox="0 0 24 24"><path d="M3 17c3 0 4-8 7-8s3 6 6 6 3-4 5-4"/><path d="M3 21h18" opacity=".5"/></svg><span>Grafik</span></button>
-      <button data-view="dac"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="13" rx="2"/><path d="M12 16v5M9 21h6"/></svg><span>DAC</span></button>
-    </nav>
-    <button class="conn" id="connChip"><i></i><span>TIDAK ADA DAC</span></button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-usb" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="8" rx="1"/><path d="M6 10h12v4a6 6 0 0 1-12 0z"/><path d="M12 20v2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18v.01"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <!-- profile icons -->
+    <symbol id="p-headphones" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></symbol>
+    <symbol id="p-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+    <symbol id="p-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="p-speaker" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></symbol>
+    <symbol id="p-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="p-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="p-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <button class="icon-btn only-narrow" id="openLibrary" aria-label="Profiles"><svg><use href="#i-menu"/></svg></button>
+  <div class="brand"><span class="logo" aria-hidden="true"></span>KurvaEQ</div>
+  <div class="spacer"></div>
+  <button class="dac-btn" id="dacBtn" aria-haspopup="dialog"><span class="dot" id="dacDot"></span><span id="dacLabel">Connect DAC</span></button>
+  <div class="menu-wrap">
+    <button class="icon-btn" id="themeBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Theme"><svg><use href="#i-monitor" id="themeIcon"/></svg></button>
+    <div class="menu" id="themeMenu" role="menu" hidden>
+      <button role="menuitemradio" data-theme="system"><svg><use href="#i-monitor"/></svg>Match system</button>
+      <button role="menuitemradio" data-theme="light"><svg><use href="#i-sun"/></svg>Light</button>
+      <button role="menuitemradio" data-theme="dark"><svg><use href="#i-moon"/></svg>Dark</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="library" id="library" aria-label="Profiles">
+    <div class="lib-head">
+      <h2>Profiles</h2>
+      <button class="icon-btn only-narrow" id="closeLibrary" aria-label="Close profiles"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="lib-actions">
+      <button class="btn" id="newProfile"><svg><use href="#i-plus"/></svg>New</button>
+      <button class="btn" id="importText"><svg><use href="#i-upload"/></svg>Import</button>
+    </div>
+    <ul class="lib-list" id="libList"></ul>
+    <details class="lib-archive" id="archWrap"><summary>Archived</summary><ul class="lib-list" id="archList"></ul></details>
+    <div class="lib-foot">
+      <button class="link" id="backupBtn">Back up library</button>
+      <button class="link" id="restoreBtn">Restore</button>
+    </div>
   </aside>
+  <div class="scrim only-narrow" id="scrim" hidden></div>
 
-  <main>
-    <!-- EQ -->
-    <section class="view on" id="view-eq">
-      <header class="top">
-        <button class="icon-btn" id="profIcon" title="Ganti ikon"></button>
-        <h1 id="profName" contenteditable="true" spellcheck="false"></h1>
-        <button class="icon-btn" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 7H4V2"/><path d="M4 7a9 9 0 1 1-1 7"/></svg></button>
-        <button class="icon-btn" id="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 7h5V2"/><path d="M20 7a9 9 0 1 0 1 7"/></svg></button>
-        <button class="pill accent" id="clearEq">CLEAR EQ</button>
-      </header>
-      <div class="graph-wrap"><canvas id="graph"></canvas><div class="graph-hint">Seret titik • scroll/pinch = Q • klik-ganda = tambah/hapus</div></div>
-      <div class="chips" id="bandChips"></div>
-      <div id="bandEditor"></div>
-      <div class="row preamp">
-        <div class="lbl"><small>PREAMP</small><b id="preVal">0.0<em>dB</em></b></div>
-        <div class="seg" id="preMode"><button data-m="manual">MANUAL</button><button data-m="auto">AUTO</button></div>
+  <main class="editor" id="editor">
+    <div class="profile-row">
+      <button class="icon-btn prof-icon" id="profIcon" aria-label="Change icon"><svg><use href="#p-headphones"/></svg></button>
+      <div class="prof-names">
+        <input id="profName" class="prof-name" aria-label="Profile name" maxlength="40" spellcheck="false">
+        <input id="profSub" class="prof-sub" aria-label="Notes" maxlength="60" placeholder="Add a note, e.g. the IEM it is for">
       </div>
-      <div class="row slider-row" id="preSliderRow"><input type="range" id="preSlider" min="-30" max="0" step="0.5"></div>
-      <div class="slots" id="slotPicker"></div>
-      <div class="issues" id="issues"></div>
-      <button class="send" id="sendBtn"><span class="fill"></span><span class="txt">TAHAN UNTUK KIRIM</span></button>
-    </section>
-
-    <!-- LIBRARY -->
-    <section class="view" id="view-library">
-      <header class="top"><h1 class="title">PUSTAKA</h1>
-        <button class="pill" id="importBtn">IMPOR</button>
-        <button class="pill" id="libMenuBtn">⋯</button>
-      </header>
-      <div class="lib" id="libList"></div>
-      <button class="add-card" id="newProfile">+</button>
-      <details class="archived"><summary>Arsip</summary><div class="lib" id="archList"></div></details>
-    </section>
-
-    <!-- TUNE (graph tools) -->
-    <section class="view" id="view-tune">
-      <header class="top"><h1 class="title">GRAFIK &amp; AUTOEQ</h1></header>
-      <p class="help">Muat pengukuran respons frekuensi IEM/headphone (CSV/TXT “frekuensi, dB” dari squig.link, REW, AutoEQ), pilih target, lalu biarkan AutoEQ menyusun band sesuai batas DAC.</p>
-      <div class="graph-wrap tall"><canvas id="tuneGraph"></canvas></div>
-      <div class="legend"><span class="lg meas">Pengukuran</span><span class="lg tgt">Target</span><span class="lg res">Pengukuran + EQ</span></div>
-      <div class="cards2">
-        <div class="card">
-          <h3>Pengukuran</h3>
-          <div class="btns"><button class="pill" id="loadMeas">Muat file…</button><button class="pill" id="pasteMeas">Tempel teks</button><button class="pill ghost" id="clearMeas">Hapus</button></div>
-          <div class="muted" id="measInfo">Belum ada.</div>
+      <button class="icon-btn" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)"><svg><use href="#i-undo"/></svg></button>
+      <button class="icon-btn" id="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><svg><use href="#i-redo"/></svg></button>
+      <div class="menu-wrap">
+        <button class="icon-btn" id="profMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Profile actions"><svg><use href="#i-more"/></svg></button>
+        <div class="menu right" id="profMenu" role="menu" hidden>
+          <button role="menuitem" data-act="duplicate"><svg><use href="#i-copy"/></svg>Duplicate</button>
+          <button role="menuitem" data-act="copyApo"><svg><use href="#i-copy"/></svg>Copy as APO text</button>
+          <button role="menuitem" data-act="exportApo"><svg><use href="#i-download"/></svg>Download APO text</button>
+          <button role="menuitem" data-act="archive"><svg><use href="#i-archive"/></svg>Archive</button>
+          <button role="menuitem" data-act="delete" class="danger"><svg><use href="#i-trash"/></svg>Delete</button>
         </div>
-        <div class="card">
+      </div>
+    </div>
+
+    <section class="panel graph-panel" aria-label="Frequency response">
+      <div class="graph-wrap"><canvas id="graph" aria-label="EQ curve. Drag a point to change frequency and gain; scroll or pinch to change Q; double-click to add or remove a band."></canvas></div>
+      <div class="graph-foot">
+        <div class="legend" id="legend"></div>
+        <span class="hint only-wide">Drag a point · scroll for Q · double-click to add or remove</span>
+        <button class="btn ghost small" id="measToggle" aria-expanded="false" aria-controls="measPanel">Measurement &amp; AutoEQ</button>
+      </div>
+      <div class="meas" id="measPanel" hidden>
+        <div class="meas-col">
+          <h3>Measurement</h3>
+          <p class="muted" id="measInfo"></p>
+          <div class="row-btns">
+            <button class="btn small" id="loadMeas">Load file…</button>
+            <button class="btn small" id="pasteMeas">Paste</button>
+            <button class="btn ghost small" id="clearMeas">Remove</button>
+          </div>
+        </div>
+        <div class="meas-col">
           <h3>Target</h3>
-          <div class="seg small" id="tgtKind"><button data-k="flat">DATAR</button><button data-k="custom">KUSTOM</button><button data-k="file">FILE</button></div>
-          <label class="mini"><span>Bass shelf <b id="bassVal">0</b> dB</span><input type="range" id="tgtBass" min="0" max="12" step="0.5" value="6"></label>
-          <label class="mini"><span>Kemiringan <b id="tiltVal">0</b> dB/okt</span><input type="range" id="tgtTilt" min="-1.5" max="0.5" step="0.1" value="-0.6"></label>
-          <div class="btns"><button class="pill" id="loadTgt">Muat target…</button></div>
-          <div class="muted" id="tgtInfo"></div>
+          <div class="seg small" id="tgtKind" role="radiogroup" aria-label="Target">
+            <button role="radio" data-k="custom">Tilt + bass</button><button role="radio" data-k="flat">Flat</button><button role="radio" data-k="file">File</button>
+          </div>
+          <label class="field" id="bassField"><span>Bass shelf <output id="bassVal"></output> dB</span><input type="range" id="tgtBass" min="0" max="12" step="0.5"></label>
+          <label class="field" id="tiltField"><span>Tilt <output id="tiltVal"></output> dB/octave</span><input type="range" id="tgtTilt" min="-1.5" max="0.5" step="0.1"></label>
+          <div class="row-btns" id="tgtFileRow"><button class="btn small" id="loadTgt">Load target…</button><span class="muted" id="tgtInfo"></span></div>
         </div>
-        <div class="card">
+        <div class="meas-col">
           <h3>AutoEQ</h3>
-          <label class="mini"><span>Jumlah band <b id="aeBandsVal"></b></span><input type="range" id="aeBands" min="1" max="10" step="1"></label>
-          <label class="mini"><span>Boost maks <b id="aeBoostVal"></b> dB</span><input type="range" id="aeBoost" min="0" max="12" step="0.5" value="6"></label>
-          <label class="check"><input type="checkbox" id="aeShelves" checked> Pakai shelf (105 Hz / 10 kHz)</label>
-          <div class="btns"><button class="pill accent" id="runAe">Jalankan AutoEQ</button></div>
-          <div class="muted" id="aeInfo">Batas mengikuti DAC target di tab DAC.</div>
+          <label class="field"><span>Bands <output id="aeBandsVal"></output></span><input type="range" id="aeBands" min="1" max="10" step="1"></label>
+          <label class="field"><span>Max boost <output id="aeBoostVal"></output> dB</span><input type="range" id="aeBoost" min="0" max="12" step="0.5"></label>
+          <label class="check"><input type="checkbox" id="aeShelves"> Start with a low and a high shelf</label>
+          <button class="btn primary small" id="runAe">Create profile from AutoEQ</button>
+          <p class="muted" id="aeInfo"></p>
         </div>
       </div>
     </section>
 
-    <!-- DAC -->
-    <section class="view" id="view-dac">
-      <header class="top"><h1 class="title">DAC</h1></header>
-      <div class="card status" id="dacStatus"></div>
-      <div class="btns wrap">
-        <button class="pill accent" id="connectBtn">HUBUNGKAN DAC</button>
-        <button class="pill" id="readBtn">BACA DAC</button>
-        <button class="pill" id="disconnectBtn">PUTUSKAN</button>
+    <section class="panel bands-panel" aria-labelledby="bandsTitle">
+      <div class="panel-head">
+        <h2 id="bandsTitle">Bands <span class="count" id="bandCount"></span></h2>
+        <button class="btn small" id="addBand"><svg><use href="#i-plus"/></svg>Add band</button>
       </div>
-      <div class="card">
-        <h3>DAC target (batas editor)</h3>
-        <select id="targetDev"></select>
-        <div class="muted" id="targetInfo"></div>
-        <div class="btns"><button class="pill ghost" id="demoBtn">Coba mode demo (DAC simulasi)</button></div>
+      <div class="band-table" id="bandTable" role="table" aria-label="Bands"></div>
+      <div class="preamp" id="preampRow">
+        <span class="pre-label">Preamp</span>
+        <div class="seg small" id="preMode" role="radiogroup" aria-label="Preamp mode">
+          <button role="radio" data-m="auto">Auto</button><button role="radio" data-m="manual">Manual</button>
+        </div>
+        <label class="num"><input id="preVal" type="number" step="0.5" inputmode="decimal" aria-label="Preamp in dB"><span class="unit">dB</span></label>
+        <span class="muted pre-hint" id="preHint"></span>
       </div>
-      <div class="card" id="slotCard" hidden>
-        <h3>Slot USER di DAC</h3>
-        <div id="slotList"></div>
-      </div>
-      <details class="card"><summary><h3 style="display:inline">Perangkat yang didukung</h3></summary><div id="devTable"></div></details>
-      <details class="card"><summary><h3 style="display:inline">Log HID</h3></summary><pre id="log"></pre><button class="pill ghost" id="copyLog">Salin log</button></details>
-      <p class="help small">Aplikasi tidak resmi; tidak berafiliasi dengan CrinEar, FiiO, SnowSky, TRN, TANCHJIM, EPZ atau Moondrop. Protokol berdasarkan proyek open-source Contour (Apache-2.0) dan devicePEQ (0BSD). Semua tulisan ke DAC hanya terjadi saat Anda menahan tombol KIRIM, lalu dibaca ulang untuk verifikasi.</p>
+      <div class="notice" id="issues" role="status" hidden></div>
     </section>
+
+    <div class="sendbar" id="sendbar">
+      <div class="send-target" id="sendTarget"></div>
+      <button class="send-btn" id="sendBtn"><span class="fill"></span><span class="txt" id="sendTxt">Hold to send</span></button>
+    </div>
   </main>
 </div>
 
-<div class="modal" id="modal" hidden><div class="sheet"><h3 id="modalTitle"></h3><div id="modalBody"></div><div class="btns end" id="modalBtns"></div></div></div>
-<div class="toast" id="toast" hidden></div>
+<dialog class="sheet" id="dacSheet" aria-labelledby="dacTitle">
+  <div class="sheet-head"><h2 id="dacTitle">DAC</h2><button class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body" id="dacBody"></div>
+</dialog>
+
+<dialog class="sheet" id="textSheet" aria-labelledby="textTitle">
+  <div class="sheet-head"><h2 id="textTitle"></h2><button class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body" id="textBody"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
 <input type="file" id="fileIn" hidden>
 <script>/*JS*/</script>
 </body>

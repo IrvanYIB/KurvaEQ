@@ -112,3 +112,19 @@ test('auto preamp never lets the curve go above 0 dB', () => {
   const bands = [{ type: 'PK', freq: 1000, gain: 6.3, q: 1, enabled: true }];
   assert.equal(autoPreamp(bands), -6.3);
 });
+
+test('readSlots imports every requested USER slot and restores the active one', async () => {
+  for (const id of ['fiio-ka15', 'snowsky-melody', 'fiio-k13-r2r']) {
+    const d = dev(id);
+    const t = new SimTransport(d), link = new Link(t);
+    const s = new FI.FiioSession(d, link);
+    const [a, b, c] = d.slots.user;
+    const prof = g => ({ preampMode: 'manual', preamp: -6, bands: [{ type: 'PK', freq: 1000, gain: g, q: 1, enabled: true }] });
+    await s.write(prof(-2), a); await s.write(prof(-4), b); await s.write(prof(-6), c);
+    await s.select(b);
+    const got = await s.readSlots([a, c]);
+    assert.deepEqual(got.map(x => x.slot), [a, c], id);
+    assert.deepEqual(got.map(x => FI.toProfile(d, x.state).bands[0].gain), [-2, -6], id);
+    assert.equal(t.fi.active, b, `${id}: active slot restored`);
+  }
+});

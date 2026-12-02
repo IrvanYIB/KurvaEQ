@@ -25,7 +25,7 @@ export class Graph {
     }
     return { w: r.width, h: r.height, dpr };
   }
-  pad() { return { l: 30, r: 10, t: 10, b: 22 }; }
+  pad() { return { l: 30, r: 10, t: 20, b: 22 }; }
   x(f) { const { w } = this.size(), p = this.pad(); return p.l + (w - p.l - p.r) * Math.log(f / F0) / Math.log(F1 / F0); }
   fx(x) { const { w } = this.size(), p = this.pad(); return F0 * Math.pow(F1 / F0, (x - p.l) / (w - p.l - p.r)); }
   y(db) { const { h } = this.size(), p = this.pad(); const [a, b] = this.range; return p.t + (h - p.t - p.b) * (b - db) / (b - a); }
@@ -43,8 +43,7 @@ export class Graph {
     const ctx = this.ctx; if (!w) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    const css = getComputedStyle(this.c);
-    const col = n => css.getPropertyValue(n).trim();
+    const col = cssColor;
     const d = this.data;
     // auto range
     let lo = -12, hi = 12;
@@ -55,20 +54,22 @@ export class Graph {
     this.range = [Math.max(-40, Math.floor(lo / 6) * 6), Math.min(40, Math.ceil(hi / 6) * 6)];
     const p = this.pad();
     // grid
-    ctx.lineWidth = 1; ctx.strokeStyle = col('--grid'); ctx.fillStyle = col('--muted'); ctx.font = '10px ' + col('--font');
+    ctx.lineWidth = 1; ctx.strokeStyle = col('--grid'); ctx.fillStyle = col('--muted'); ctx.font = '11px ' + cssFont();
     for (const f of [20, 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 20000]) {
       const X = Math.round(this.x(f)) + 0.5;
       ctx.globalAlpha = [100, 1000, 10000].includes(f) ? 0.9 : 0.35;
       ctx.beginPath(); ctx.moveTo(X, p.t); ctx.lineTo(X, h - p.b); ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    for (const [f, t] of [[100, '100'], [1000, '1K'], [10000, '10K']]) { ctx.textAlign = 'center'; ctx.fillText(t, this.x(f), h - 6); }
+    const ticks = w < 520 ? [[100, '100'], [1000, '1K'], [10000, '10K']] : [[20, '20'], [50, '50'], [100, '100'], [200, '200'], [500, '500'], [1000, '1K'], [2000, '2K'], [5000, '5K'], [10000, '10K'], [20000, '20K']];
+    for (const [f, t] of ticks) { ctx.textAlign = f === 20 ? 'left' : f === 20000 ? 'right' : 'center'; ctx.fillText(t + (f === 20000 ? ' Hz' : ''), this.x(f), h - 6); }
+    ctx.textAlign = 'right'; ctx.fillText('dB', p.l - 4, 11);
     const step = this.range[1] - this.range[0] > 30 ? 12 : 6;
     for (let db = this.range[0]; db <= this.range[1]; db += step) {
       const Y = Math.round(this.y(db)) + 0.5;
       ctx.globalAlpha = db === 0 ? 0.9 : 0.35;
       ctx.beginPath(); ctx.moveTo(p.l, Y); ctx.lineTo(w - p.r, Y); ctx.stroke();
-      ctx.globalAlpha = 1; ctx.textAlign = 'right'; ctx.fillText((db > 0 ? '+' : '') + db, p.l - 4, Y + 3);
+      ctx.globalAlpha = 1; ctx.textAlign = 'right'; ctx.fillText((db > 0 ? '+' : db < 0 ? '\u2212' : '') + Math.abs(db), p.l - 4, Y + 3);
     }
     // overlays
     for (const o of overlays) {
@@ -98,8 +99,8 @@ export class Graph {
         ctx.globalAlpha = b.enabled === false ? 0.35 : 1;
         ctx.fillStyle = sel ? col('--accent') : col('--node');
         ctx.beginPath(); ctx.arc(X, Y, sel ? 11 : 9.5, 0, Math.PI * 2); ctx.fill();
-        ctx.lineWidth = 2; ctx.strokeStyle = col('--bg'); ctx.stroke();
-        ctx.fillStyle = sel ? '#fff' : col('--node-text'); ctx.font = '600 11px ' + col('--font'); ctx.textAlign = 'center';
+        ctx.lineWidth = sel ? 2 : 1.75; ctx.strokeStyle = sel ? col('--surface') : col('--curve'); ctx.stroke();
+        ctx.fillStyle = sel ? col('--accent-ink') : col('--node-text'); ctx.font = '600 11px ' + cssFont(); ctx.textAlign = 'center';
         ctx.fillText(String(i + 1), X, Y + 4);
         ctx.globalAlpha = 1;
       });
@@ -159,6 +160,16 @@ export class Graph {
     this.h.q && this.h.q(sel, b.q * Math.pow(1.1, e.deltaY > 0 ? -1 : 1));
   }
 }
+
+// Theme colours are light-dark() tokens; getPropertyValue returns them unresolved, so resolve each one
+// through a hidden probe element's computed colour.
+let probe;
+export function cssColor(name) {
+  if (!probe) { probe = document.createElement('i'); probe.style.display = 'none'; document.body.append(probe); }
+  probe.style.color = `var(${name})`;
+  return getComputedStyle(probe).color;
+}
+const cssFont = () => getComputedStyle(document.body).fontFamily;
 
 export function miniCurve(canvas, bands, shelfForm) {
   const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth || 90, h = canvas.clientHeight || 28;

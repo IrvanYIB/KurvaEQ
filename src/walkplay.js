@@ -74,11 +74,11 @@ function scaled(freq, gain, q, code, rate) {
 
 export function computeIir(freq, gain, q, code, rate = 96000, wrap = false) {
   const v = scaled(freq, gain, q, code, rate);
-  if (!v.every(Number.isFinite)) throw new Error(`Filter ${freq} Hz Q ${q} tidak punya biquad yang valid (Q shelf terlalu tinggi untuk gain ini).`);
+  if (!v.every(Number.isFinite)) throw new Error(`The ${freq} Hz filter has no valid biquad at Q ${q} (shelf Q too high for this gain).`);
   const out = new Uint8Array(20);
   v.forEach((x, i) => {
     const k = i < 3 ? jsRound(x) : -jsRound(-x);
-    if (!wrap && (k > 2147483647 || k < -2147483648)) throw new Error(`Koefisien filter ${freq} Hz melebihi Q30; kurangi gain atau ubah Q.`);
+    if (!wrap && (k > 2147483647 || k < -2147483648)) throw new Error(`The ${freq} Hz filter overflows the DAC's coefficient range; lower the gain or change Q.`);
     const n = toInt32(k);
     out[i * 4] = n & 0xFF; out[i * 4 + 1] = (n >> 8) & 0xFF; out[i * 4 + 2] = (n >> 16) & 0xFF; out[i * 4 + 3] = (n >> 24) & 0xFF;
   });
@@ -139,14 +139,14 @@ export function writeSteps(dev, plan, slot, current) {
 /** Profile -> what goes to the DAC: every slot of the bank, the preamp register (whole dB, rounded down). */
 export function plan(dev, profile) {
   const active = profile.bands.filter(b => b.enabled !== false);
-  if (active.length > dev.bands) throw new Error(`Maksimal ${dev.bands} band untuk ${dev.name}.`);
+  if (active.length > dev.bands) throw new Error(`${dev.name} takes at most ${dev.bands} bands.`);
   let hsOffset = 0;
   const warnings = [];
   const bands = [];
   for (let i = 0; i < dev.bands; i++) {
     const b = active[i];
     if (!b) { const f = dev.flat[i]; bands.push({ index: i, freq: f.freq, gain: 0, q: f.q, code: 2, qScale: 1, rate: dev.coefRate, wrap: dev.wrapQ30 }); continue; }
-    if (!(b.type in dev.types)) throw new Error(`Band ${i + 1}: tipe ${b.type} tidak didukung ${dev.name}.`);
+    if (!(b.type in dev.types)) throw new Error(`Band ${i + 1}: filter type ${b.type} is not supported by ${dev.name}.`);
     let type = b.type, gain = isPass(b.type) ? 0 : b.gain;
     if (dev.emulation === 'micro-hs-as-ls' && type === 'HS') { type = 'LS'; hsOffset += gain; gain = -gain; }
     bands.push({ index: i, freq: Math.round(b.freq), gain, q: b.q, code: dev.types[type], qScale: qScale(dev, type), rate: dev.coefRate, wrap: dev.wrapQ30 });
@@ -154,8 +154,8 @@ export function plan(dev, profile) {
   let pre = effectivePreamp(profile, dev.shelfForm) + hsOffset;
   pre = Math.floor(pre + 1e-6);
   if (!dev.preamp.writable) pre = 0;
-  if (pre > dev.preamp.max) { warnings.push(`Preamp dibatasi ke ${dev.preamp.max} dB (kurva akan sedikit lebih pelan).`); pre = dev.preamp.max; }
-  if (pre < dev.preamp.min) { warnings.push(`Preamp dibatasi ke ${dev.preamp.min} dB.`); pre = dev.preamp.min; }
+  if (pre > dev.preamp.max) { warnings.push(`Preamp limited to ${dev.preamp.max} dB (the curve plays slightly quieter).`); pre = dev.preamp.max; }
+  if (pre < dev.preamp.min) { warnings.push(`Preamp limited to ${dev.preamp.min} dB.`); pre = dev.preamp.min; }
   bands.forEach(b => computeIir(b.freq, b.gain, b.q, b.code, b.rate, b.wrap)); // validate before anything is sent
   return { bands, preamp: pre, warnings };
 }
