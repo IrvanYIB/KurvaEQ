@@ -1,0 +1,63 @@
+//! `cargo dist`: build the web app and write dist/index.html, one self-contained file (CSS, JS glue and the
+//! WebAssembly module inlined as base64). The Android WebView and Vercel both serve that single file.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::{env, fs};
+
+fn main() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf();
+    let out = root.join("target/web");
+    let wasm_in = root.join("target/wasm32-unknown-unknown/release/kurva_web.wasm");
+
+    run(Command::new(env::var("CARGO").unwrap_or("cargo".into())).current_dir(&root).args([
+        "build",
+        "-p",
+        "kurva-web",
+        "--target",
+        "wasm32-unknown-unknown",
+        "--release",
+    ]));
+    run(Command::new("wasm-bindgen").arg(&wasm_in).args(["--target", "no-modules", "--no-typescript", "--remove-name-section", "--remove-producers-section", "--out-dir"]).arg(&out));
+
+    let wasm = out.join("kurva_web_bg.wasm");
+    if Command::new("wasm-opt").arg("--version").output().is_ok() {
+        let opt = out.join("kurva_web_opt.wasm");
+        run(Command::new("wasm-opt").args(["-Oz", "--enable-bulk-memory", "--enable-nontrapping-float-to-int", "--enable-sign-ext", "--enable-mutable-globals"]).arg(&wasm).arg("-o").arg(&opt));
+        fs::rename(&opt, &wasm).unwrap();
+    } else {
+        eprintln!("note: wasm-opt not found, skipping size optimisation");
+    }
+
+    let bytes = fs::read(&wasm).unwrap();
+    let glue = fs::read_to_string(out.join("kurva_web.js")).unwrap();
+    let js = format!(
+        "{glue}\n(function(){{const s=atob(\"{}\");const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);wasm_bindgen.initSync({{module:b}});}})();",
+        base64(&bytes)
+    )
+    .replace("</script", "<\\/script");
+    let css = fs::read_to_string(root.join("web/style.css")).unwrap();
+    let html = fs::read_to_string(root.join("web/index.html")).unwrap().replacen("/*CSS*/", &css, 1).replacen("/*JS*/", &js, 1);
+
+    let dist: PathBuf = root.join("dist");
+    fs::create_dir_all(&dist).unwrap();
+    fs::write(dist.join("index.html"), &html).unwrap();
+    println!("dist/index.html: {} KB (wasm {} KB)", html.len() / 1024, bytes.len() / 1024);
+}
+
+fn run(c: &mut Command) {
+    let st = c.status().unwrap_or_else(|e| panic!("could not run {c:?}: {e}"));
+    assert!(st.success(), "{c:?} failed");
+}
+
+fn base64(b: &[u8]) -> String {
+    const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut s = String::with_capacity(b.len().div_ceil(3) * 4);
+    for c in b.chunks(3) {
+        let n = (c[0] as u32) << 16 | (*c.get(1).unwrap_or(&0) as u32) << 8 | *c.get(2).unwrap_or(&0) as u32;
+        for i in 0..4 {
+            s.push(if i <= c.len() { T[(n >> (18 - 6 * i) & 63) as usize] as char } else { '=' });
+        }
+    }
+    s
+}

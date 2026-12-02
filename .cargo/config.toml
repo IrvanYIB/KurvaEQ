@@ -1,0 +1,2 @@
+[alias]
+dist = "run -p xtask --release --"

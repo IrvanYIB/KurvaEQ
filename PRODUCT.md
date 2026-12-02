@@ -60,4 +60,4 @@ No testimonials, user counts or hardware test results exist; do not invent any. 
 
 ## Accessibility & Inclusion
 
-Light, dark and system-matched themes. Controls usable by keyboard and touch; values editable by typing, not only by dragging.
+Light, dark and system-matched themes, plus named themes from Monkeytype (9009, olivia) and Catppuccin (Latte, Frappé, Macchiato, Mocha). Controls usable by keyboard and touch; values editable by typing, not only by dragging.

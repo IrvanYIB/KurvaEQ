@@ -38,8 +38,73 @@
 :root[data-theme=light] { color-scheme: light; }
 :root[data-theme=dark] { color-scheme: dark; }
 
+/* ---- named themes ----
+   Each block sets every colour token. The same block also styles the menu swatch ([data-swatch]), so a swatch
+   always shows the theme's real colours. Light themes darken state colours until text meets 4.5:1. */
+:root[data-theme="9009"], [data-swatch="9009"] {
+  color-scheme: light;
+  --bg: #eeebe2; --surface: #f7f5ef; --surface-2: #e7e3d8; --hover: #e4e0d4;
+  --line: #d3cfc1; --line-strong: #b9b4a3; --text: #080909; --muted: #625e4f;
+  --accent: #080909; --accent-hover: #2b2d2d; --accent-ink: #eeebe2; --accent-soft: rgb(127 164 128 / .22);
+  --ok: #46703f; --ok-soft: rgb(127 164 128 / .2); --warn: #855400; --warn-soft: rgb(176 120 30 / .12);
+  --bad: #94473d; --bad-soft: rgb(200 126 116 / .16);
+  --grid: #dfdbcf; --node: #f7f5ef; --node-text: #080909;
+  --meas: #99947f; --target: #b8695e; --result: #4f7a51;
+}
+:root[data-theme="olivia"], [data-swatch="olivia"] {
+  color-scheme: dark;
+  --bg: #1c1b1d; --surface: #262223; --surface-2: #2d2829; --hover: #332d2e;
+  --line: #3a3233; --line-strong: #4e3e3e; --text: #f2efed; --muted: #a8938c;
+  --accent: #deaf9d; --accent-hover: #ebc6b8; --accent-ink: #1c1b1d; --accent-soft: rgb(222 175 157 / .14);
+  --ok: #a9c59a; --ok-soft: rgb(169 197 154 / .14); --warn: #e5c07b; --warn-soft: rgb(229 192 123 / .12);
+  --bad: #e08a91; --bad-soft: rgb(224 61 78 / .14);
+  --grid: #2f2a2b; --node: #3a3233; --node-text: #f2efed;
+  --meas: #8a7b77; --target: #e0a370; --result: #8fbcbb;
+}
+:root[data-theme="catppuccin-latte"], [data-swatch="catppuccin-latte"] {
+  color-scheme: light;
+  --bg: #e6e9ef; --surface: #eff1f5; --surface-2: #e6e9ef; --hover: #dce0e8;
+  --line: #ccd0da; --line-strong: #bcc0cc; --text: #4c4f69; --muted: #5c5f77;
+  --accent: #1a57d0; --accent-hover: #164bb4; --accent-ink: #eff1f5; --accent-soft: rgb(30 102 245 / .11);
+  --ok: #2d701e; --ok-soft: rgb(64 160 43 / .12); --warn: #865511; --warn-soft: rgb(223 142 29 / .14);
+  --bad: #b20d30; --bad-soft: rgb(210 15 57 / .09);
+  --grid: #dce0e8; --node: #eff1f5; --node-text: #4c4f69;
+  --meas: #8c8fa1; --target: #fe640b; --result: #179299;
+}
+:root[data-theme="catppuccin-frappe"], [data-swatch="catppuccin-frappe"] {
+  color-scheme: dark;
+  --bg: #232634; --surface: #303446; --surface-2: #292c3c; --hover: #414559;
+  --line: #414559; --line-strong: #51576d; --text: #c6d0f5; --muted: #a5adce;
+  --accent: #8caaee; --accent-hover: #babbf1; --accent-ink: #232634; --accent-soft: rgb(140 170 238 / .15);
+  --ok: #a6d189; --ok-soft: rgb(166 209 137 / .14); --warn: #e5c890; --warn-soft: rgb(229 200 144 / .13);
+  --bad: #e78284; --bad-soft: rgb(231 130 132 / .14);
+  --grid: #3a3e51; --node: #414559; --node-text: #c6d0f5;
+  --meas: #838ba7; --target: #ef9f76; --result: #81c8be;
+}
+:root[data-theme="catppuccin-macchiato"], [data-swatch="catppuccin-macchiato"] {
+  color-scheme: dark;
+  --bg: #181926; --surface: #24273a; --surface-2: #1e2030; --hover: #363a4f;
+  --line: #363a4f; --line-strong: #494d64; --text: #cad3f5; --muted: #a5adcb;
+  --accent: #8aadf4; --accent-hover: #b7bdf8; --accent-ink: #181926; --accent-soft: rgb(138 173 244 / .15);
+  --ok: #a6da95; --ok-soft: rgb(166 218 149 / .14); --warn: #eed49f; --warn-soft: rgb(238 212 159 / .13);
+  --bad: #ed8796; --bad-soft: rgb(237 135 150 / .14);
+  --grid: #2f3348; --node: #363a4f; --node-text: #cad3f5;
+  --meas: #8087a2; --target: #f5a97f; --result: #8bd5ca;
+}
+:root[data-theme="catppuccin-mocha"], [data-swatch="catppuccin-mocha"] {
+  color-scheme: dark;
+  --bg: #11111b; --surface: #1e1e2e; --surface-2: #181825; --hover: #313244;
+  --line: #313244; --line-strong: #45475a; --text: #cdd6f4; --muted: #a6adc8;
+  --accent: #89b4fa; --accent-hover: #b4befe; --accent-ink: #11111b; --accent-soft: rgb(137 180 250 / .15);
+  --ok: #a6e3a1; --ok-soft: rgb(166 227 161 / .14); --warn: #f9e2af; --warn-soft: rgb(249 226 175 / .12);
+  --bad: #f38ba8; --bad-soft: rgb(243 139 168 / .14);
+  --grid: #2a2b3c; --node: #313244; --node-text: #cdd6f4;
+  --meas: #7f849c; --target: #fab387; --result: #94e2d5;
+}
+
 * { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; height: 100%; }
+html { scrollbar-color: var(--line-strong) transparent; }
 body { background: var(--bg); color: var(--text); -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-nums; }
 ::selection { background: var(--accent-soft); color: var(--text); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
@@ -48,6 +113,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 h2, h3 { margin: 0; }
 .muted { color: var(--muted); }
+.i { display: contents; }
 
 /* ---- controls ---- */
 .btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--line-strong); font-weight: 550; font-size: 14px; white-space: nowrap; transition: background-color .15s, border-color .15s; }
@@ -99,6 +165,14 @@ select { padding-right: 26px; appearance: none; background-image: linear-gradien
 .menu button.danger { color: var(--bad); }
 .menu svg { color: var(--muted); }
 .menu button[aria-checked=true] svg, .menu button.danger svg { color: currentColor; }
+.theme-menu { min-width: 224px; max-height: calc(100dvh - 72px); overflow-y: auto; }
+.menu-group { padding: 10px 10px 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.menu-group + button { margin-top: 0; }
+.swatch { width: 18px; height: 18px; flex: none; display: flex; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px rgb(128 128 128 / .45); }
+.swatch i { flex: 1; }
+.swatch i:nth-child(1) { background: var(--bg); }
+.swatch i:nth-child(2) { background: var(--accent); }
+.swatch i:nth-child(3) { background: var(--text); }
 
 /* ---- shell ---- */
 .topbar { position: sticky; top: 0; z-index: 20; height: 56px; padding: 0 16px; padding-top: env(safe-area-inset-top); display: flex; align-items: center; gap: 8px; background: var(--surface); border-bottom: 1px solid var(--line); }
@@ -127,8 +201,8 @@ select { padding-right: 26px; appearance: none; background-image: linear-gradien
 .lib-item[aria-current=true] .pic { color: var(--accent); background: var(--surface); }
 .lib-item .nm { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lib-item .sub { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lib-item canvas { width: 54px; height: 22px; color: var(--muted); }
-.lib-item[aria-current=true] canvas { color: var(--accent); }
+.lib-item svg.mini { width: 54px; height: 22px; stroke-width: 1.5; color: var(--muted); }
+.lib-item[aria-current=true] svg.mini { color: var(--accent); }
 .badge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 650; color: var(--ok); background: var(--ok-soft); border-radius: 999px; padding: 1px 7px 1px 5px; vertical-align: 1px; }
 .badge svg { width: 11px; height: 11px; stroke-width: 2.6; }
 .lib-archive summary { font-size: 13px; color: var(--muted); padding: 4px 8px; cursor: pointer; }
@@ -297,3 +371,5 @@ details.more[open] summary { margin-bottom: 10px; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .send-btn.holding .fill { width: 100%; }
 }
+/* 9009's accent is ink, so the toast action (light text on ink) takes the caret green instead. */
+:root[data-theme="9009"] .toast button { color: #a9c9aa; }
