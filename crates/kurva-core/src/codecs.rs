@@ -180,13 +180,19 @@ fn num(v: Option<&serde_json::Value>) -> Option<f64> {
 }
 
 /// Generic JSON: {preamp, filters:[{type,freq,gain,q}]} (EQ by Ear-like / devicePEQ-like).
+/// The first of `keys` that is present and not null, like JS `a ?? b ?? c`.
+fn pick<'a>(v: &'a serde_json::Value, keys: &[&str]) -> Option<&'a serde_json::Value> {
+    keys.iter().filter_map(|k| v.get(*k)).find(|x| !x.is_null())
+}
+
 pub fn parse_json_eq(text: &str) -> Result<Parsed, String> {
     let j: serde_json::Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
     let list = ["filters", "bands", "eq", "peq"].iter().find_map(|k| j.get(*k).and_then(|v| v.as_array())).or(j.as_array());
     let Some(list) = list else { return Err("The JSON has no \"filters\" list.".into()) };
     let mut bands = Vec::new();
     for f in list {
-        let t = f.get("type").or(f.get("filterType")).and_then(|v| v.as_str()).unwrap_or("PK");
+        // JS `f.type || f.filterType || 'PK'`: an empty or null type falls through.
+        let t = ["type", "filterType"].iter().filter_map(|k| f.get(*k).and_then(|v| v.as_str())).find(|s| !s.is_empty()).unwrap_or("PK");
         let t: String = t.to_ascii_uppercase().chars().filter(|c| !c.is_whitespace()).collect();
         use FilterType::*;
         let kind = match t.as_str() {
@@ -196,18 +202,18 @@ pub fn parse_json_eq(text: &str) -> Result<Parsed, String> {
             "HP" | "HIGHPASS" => HP,
             _ => PK,
         };
-        let freq = num(f.get("freq").or(f.get("frequency")).or(f.get("fc"))).unwrap_or(f64::NAN);
+        let freq = num(pick(f, &["freq", "frequency", "fc"])).unwrap_or(f64::NAN);
         if freq.is_nan() || freq <= 0.0 {
             continue;
         }
-        let gain = num(f.get("gain").or(f.get("gainDb"))).unwrap_or(f64::NAN);
-        let q = num(f.get("q").or(f.get("Q"))).unwrap_or(f64::NAN);
+        let gain = pick(f, &["gain", "gainDb"]).map_or(0.0, |v| num(Some(v)).unwrap_or(f64::NAN));
+        let q = pick(f, &["q", "Q"]).map_or(0.707, |v| num(Some(v)).unwrap_or(f64::NAN));
         let disabled = f.get("disabled").is_some_and(|v| v.as_bool().unwrap_or(!v.is_null()));
-        let mut b = Band::new(kind, freq, if f.get("gain").or(f.get("gainDb")).is_none() { 0.0 } else { gain }, if f.get("q").or(f.get("Q")).is_none() { 0.707 } else { q });
+        let mut b = Band::new(kind, freq, gain, q);
         b.enabled = !(disabled || f.get("enabled").and_then(|v| v.as_bool()) == Some(false));
         bands.push(b);
     }
-    let preamp = num(j.get("preamp").or(j.get("pregain")).or(j.get("preampDb"))).unwrap_or(0.0);
+    let preamp = pick(&j, &["preamp", "pregain", "preampDb"]).map_or(0.0, |v| num(Some(v)).unwrap_or(f64::NAN));
     Ok(Parsed { bands, preamp, channels: 0 })
 }
 

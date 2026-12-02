@@ -1,7 +1,7 @@
 //! Protocol tests against Contour's reference captures (test/vectors, from github.com/Chronosauros/contour,
 //! Apache-2.0), plus simulated send/verify round trips for every DAC in the catalog.
 
-use kurva_core::codecs::{parse_apo, to_apo};
+use kurva_core::codecs::{parse_apo, parse_json_eq, to_apo};
 use kurva_core::devices::{by_id, devices, Family};
 use kurva_core::dsp::{eq_curve, log_grid};
 use kurva_core::fiio::{self, Codec};
@@ -219,4 +219,21 @@ fn slot_rename_is_stored_and_read_back() {
     let s = fiio::Session::new(d, &link);
     assert_eq!(block_on(s.rename(161, "Señor ie-900!")).unwrap(), "SENORIE9");
     assert_eq!(block_on(s.read()).unwrap().names.get(&161).map(String::as_str), Some("SENORIE9"));
+}
+
+#[test]
+fn json_import_falls_back_past_null_fields_like_js() {
+    let p = parse_json_eq(
+        r#"{"preamp":null,"pregain":-3,"filters":[
+            {"type":null,"filterType":"LSQ","freq":null,"frequency":105,"gain":null,"gainDb":6,"q":null,"Q":0.7},
+            {"type":"","filterType":"HS","fc":8000,"gain":null}
+        ]}"#,
+    )
+    .unwrap();
+    assert_eq!(p.preamp, -3.0);
+    assert_eq!(p.bands.len(), 2);
+    let b = &p.bands[0];
+    assert_eq!((b.kind, b.freq, b.gain, b.q), (LS, 105.0, 6.0, 0.7));
+    let b = &p.bands[1];
+    assert_eq!((b.kind, b.freq, b.gain, b.q), (HS, 8000.0, 0.0, 0.707));
 }
