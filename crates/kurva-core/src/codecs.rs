@@ -185,6 +185,18 @@ fn pick<'a>(v: &'a serde_json::Value, keys: &[&str]) -> Option<&'a serde_json::V
     keys.iter().filter_map(|k| v.get(*k)).find(|x| !x.is_null())
 }
 
+/// JS truthiness of a JSON value (`if (x)`): false, null, 0, NaN and "" are false.
+fn truthy(v: &serde_json::Value) -> bool {
+    use serde_json::Value::*;
+    match v {
+        Null => false,
+        Bool(b) => *b,
+        Number(n) => n.as_f64().is_some_and(|x| x != 0.0 && !x.is_nan()),
+        String(s) => !s.is_empty(),
+        Array(_) | Object(_) => true,
+    }
+}
+
 pub fn parse_json_eq(text: &str) -> Result<Parsed, String> {
     let j: serde_json::Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
     let list = ["filters", "bands", "eq", "peq"].iter().find_map(|k| j.get(*k).and_then(|v| v.as_array())).or(j.as_array());
@@ -208,7 +220,7 @@ pub fn parse_json_eq(text: &str) -> Result<Parsed, String> {
         }
         let gain = pick(f, &["gain", "gainDb"]).map_or(0.0, |v| num(Some(v)).unwrap_or(f64::NAN));
         let q = pick(f, &["q", "Q"]).map_or(0.707, |v| num(Some(v)).unwrap_or(f64::NAN));
-        let disabled = f.get("disabled").is_some_and(|v| v.as_bool().unwrap_or(!v.is_null()));
+        let disabled = f.get("disabled").is_some_and(truthy);
         let mut b = Band::new(kind, freq, gain, q);
         b.enabled = !(disabled || f.get("enabled").and_then(|v| v.as_bool()) == Some(false));
         bands.push(b);

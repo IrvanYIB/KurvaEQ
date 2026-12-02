@@ -237,3 +237,15 @@ fn json_import_falls_back_past_null_fields_like_js() {
     let b = &p.bands[1];
     assert_eq!((b.kind, b.freq, b.gain, b.q), (HS, 8000.0, 0.0, 0.707));
 }
+
+#[test]
+fn json_import_reads_disabled_with_js_truthiness() {
+    let p = parse_json_eq(
+        r#"[{"freq":100,"disabled":0},{"freq":200,"disabled":""},{"freq":300,"disabled":null},
+            {"freq":400,"disabled":1},{"freq":500,"disabled":"yes"},{"freq":600,"disabled":true},
+            {"freq":700,"enabled":false},{"freq":800,"enabled":0}]"#,
+    )
+    .unwrap();
+    let on: Vec<bool> = p.bands.iter().map(|b| b.enabled).collect();
+    assert_eq!(on, [true, true, true, false, false, false, false, true]);
+}
