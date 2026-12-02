@@ -568,7 +568,10 @@ pub fn send_now() {
         .await;
         // Unless the DAC confirmed it holds this profile, the badge's old profile may have been partly
         // overwritten, so drop it even if the DAC was unplugged meanwhile.
-        if !matches!(result, Ok((true, ..))) && badge_before.is_some() && s.lib.with_untracked(|l| l.on_dac == badge_before) {
+        // If another DAC of this model is connected now, its own read on connect already checked the badge against
+        // what it holds, so a late failure from the unplugged one must not touch it.
+        let replaced = !owns(&c) && conn().is_some_and(|x| x.session_dev().id == dev.id);
+        if !matches!(result, Ok((true, ..))) && !replaced && badge_before.is_some() && s.lib.with_untracked(|l| l.on_dac == badge_before) {
             s.lib.update(|l| l.on_dac = None);
             save_soon();
         }
@@ -694,7 +697,9 @@ pub fn import_from_dac(slots: Vec<u8>, progress: RwSignal<Option<f64>>) {
             Ok(())
         })
         .await;
-        progress.set(None);
+        if owns(&c) {
+            progress.set(None);
+        }
     });
 }
 
