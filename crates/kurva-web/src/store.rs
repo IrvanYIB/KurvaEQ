@@ -168,9 +168,25 @@ pub fn read(key: &str) -> Option<String> {
     storage()?.get_item(key).ok()?
 }
 
-pub fn write(key: &str, value: &str) {
-    if let Some(s) = storage() {
-        let _ = s.set_item(key, value);
+/// Whether the value was stored.
+pub fn write(key: &str, value: &str) -> bool {
+    storage().is_some_and(|s| s.set_item(key, value).is_ok())
+}
+
+thread_local! {
+    /// Set when stored data could not be read and its backup could not be written either (e.g. storage is full).
+    /// Saving would then overwrite the only copy, so saves are skipped for this session.
+    static SAVE_BLOCKED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+pub fn saving_blocked() -> bool {
+    SAVE_BLOCKED.with(|b| b.get())
+}
+
+/// Copy unreadable stored text to the backup key; if that fails, stop saving so the original survives.
+fn back_up(raw: &str) {
+    if !write(BACKUP_KEY, raw) {
+        SAVE_BLOCKED.with(|b| b.set(true));
     }
 }
 
@@ -180,12 +196,12 @@ impl Lib {
         let parsed = raw.as_deref().and_then(parse_lib);
         if let (Some((_, true)), Some(r)) = (&parsed, &raw) {
             // Some stored profiles or settings could not be read; keep the original before the next save drops them.
-            write(BACKUP_KEY, r);
+            back_up(r);
         }
         let mut l = parsed.map(|(l, _)| l).unwrap_or_else(|| {
             // Keep whatever was stored but could not be read, so the next save does not destroy it.
             if let Some(r) = &raw {
-                write(BACKUP_KEY, r);
+                back_up(r);
             }
             Lib {
                 profiles: starters(),
@@ -211,6 +227,9 @@ impl Lib {
     }
 
     pub fn save(&self) {
+        if saving_blocked() {
+            return;
+        }
         if let Ok(s) = serde_json::to_string(self) {
             write(KEY, &s);
         }

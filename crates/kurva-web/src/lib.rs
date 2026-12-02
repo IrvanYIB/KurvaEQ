@@ -16,4 +16,7 @@ pub fn start() {
     theme::apply(&theme::current());
     leptos::mount::mount_to_body(app::app);
     actions::watch_hid();
+    if store::saving_blocked() {
+        state::toast("Some saved profiles could not be read and storage is too full to back them up, so changes will not be saved this session. Free up site storage, then reload.");
+    }
 }
