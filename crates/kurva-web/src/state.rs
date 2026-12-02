@@ -332,7 +332,8 @@ pub fn target_dev_untracked() -> &'static Device {
 /// `reconcile_on_dac` checks it). A FiiO read covers only the active slot, so a record for another slot stays hidden.
 pub fn is_on_dac(p: &Profile, on: &Option<OnDac>, c: &ConnView) -> bool {
     let (Some(on), Some(d), Some(state)) = (on, c.dev, c.state.as_ref()) else { return false };
-    on.dev_id == d.id
+    !on.pending
+        && on.dev_id == d.id
         && on.profile_id == p.id
         && on.hash == hash_of(p)
         && (d.family != Family::Fiio || (on.slot == c.slot && on.slot == Some(state.slot())))
@@ -358,11 +359,14 @@ mod tests {
     fn on_dac_badge_needs_a_read_of_that_slot_on_this_connection() {
         let p = Profile::new("p");
         let v = fiio_view(Some(3), 3);
-        let on = Some(OnDac { dev_id: v.dev.unwrap().id.into(), profile_id: p.id.clone(), hash: hash_of(&p), slot: Some(3) });
+        let on = Some(OnDac { dev_id: v.dev.unwrap().id.into(), profile_id: p.id.clone(), hash: hash_of(&p), slot: Some(3), pending: false });
         assert!(is_on_dac(&p, &on, &v), "read and verified on this connection");
         assert!(!is_on_dac(&p, &on, &fiio_view(None, 3)), "the read failed, so nothing was checked");
         let mut other = on.clone();
         other.as_mut().unwrap().slot = Some(4);
         assert!(!is_on_dac(&p, &other, &fiio_view(Some(3), 4)), "slot 4 was never read on this connection");
+        let mut sent = on.clone();
+        sent.as_mut().unwrap().pending = true;
+        assert!(!is_on_dac(&p, &sent, &v), "a JA11 send is not verified until the DAC is read again");
     }
 }

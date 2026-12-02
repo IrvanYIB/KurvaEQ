@@ -17,6 +17,9 @@ pub struct OnDac {
     pub hash: i64,
     #[serde(default)]
     pub slot: Option<u8>,
+    /// Sent but not read back yet (a JA11 disconnects after saving); hidden until a read on reconnect confirms it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub pending: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]

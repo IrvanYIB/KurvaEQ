@@ -452,17 +452,24 @@ fn reconcile_on_dac(dev: &'static Device, state: &DacState) {
     if on.dev_id != dev.id {
         return;
     }
-    let holds = s.lib.with_untracked(|l| l.profiles.iter().find(|p| p.id == on.profile_id).cloned()).is_some_and(|p| match state {
-        DacState::Wp(w) => wp::plan(dev, &p).is_ok_and(|pl| wp::mismatches(dev, &pl, w).is_empty()),
-        DacState::Fi(f) => on.slot.is_some_and(|sl| {
-            // Only the active slot was read; a record for another slot cannot be checked, so keep it.
-            sl != f.slot || fiio::plan(dev, &p, sl).is_ok_and(|pl| fiio::matches(&pl, f))
-        }),
-    });
-    if !holds {
-        s.lib.update(|l| l.on_dac = None);
-        save_soon();
+    let p = s.lib.with_untracked(|l| l.profiles.iter().find(|p| p.id == on.profile_id).cloned());
+    // Some(true/false) when this read covers the record; None when it cannot be checked.
+    let checked = match (p, state) {
+        (None, _) => Some(false),
+        (Some(p), DacState::Wp(w)) => Some(wp::plan(dev, &p).is_ok_and(|pl| wp::mismatches(dev, &pl, w).is_empty())),
+        (Some(p), DacState::Fi(f)) => match on.slot {
+            None => Some(false),
+            // Only the active slot was read; a record for another slot cannot be checked, so keep it as it is.
+            Some(sl) if sl != f.slot => None,
+            Some(sl) => Some(fiio::plan(dev, &p, sl).is_ok_and(|pl| fiio::matches(&pl, f))),
+        },
+    };
+    match checked {
+        Some(false) => s.lib.update(|l| l.on_dac = None),
+        Some(true) if on.pending => s.lib.update(|l| l.on_dac.iter_mut().for_each(|o| o.pending = false)),
+        _ => return,
     }
+    save_soon();
 }
 
 pub fn detach(msg: Option<&str>) {
@@ -598,7 +605,7 @@ pub fn send_now() {
                     s.conn.update(|v| v.state = Some(st8));
                 }
                 if ok {
-                    s.lib.update(|l| l.on_dac = Some(OnDac { dev_id: dev.id.into(), profile_id: p.id.clone(), hash: hash_of(&p), slot }));
+                    s.lib.update(|l| l.on_dac = Some(OnDac { dev_id: dev.id.into(), profile_id: p.id.clone(), hash: hash_of(&p), slot, pending }));
                     save_soon();
                     // The EQ write is verified; an unplug during the slot rename below must not drop this badge.
                     s.send.set(SendUi::default());
@@ -668,7 +675,7 @@ pub fn import_from_dac(slots: Vec<u8>, progress: RwSignal<Option<f64>>) {
                     let n = p.bands.len();
                     let id = add_profile(p);
                     let p = s.lib.with_untracked(|l| l.cur().clone());
-                    s.lib.update(|l| l.on_dac = Some(OnDac { dev_id: dev.id.into(), profile_id: id, hash: hash_of(&p), slot: None }));
+                    s.lib.update(|l| l.on_dac = Some(OnDac { dev_id: dev.id.into(), profile_id: id, hash: hash_of(&p), slot: None, pending: false }));
                     s.conn.update(|v| v.state = Some(DacState::Wp(state)));
                     toast(format!("Imported the DAC's EQ ({n} bands)"));
                 }
@@ -697,7 +704,7 @@ pub fn import_from_dac(slots: Vec<u8>, progress: RwSignal<Option<f64>>) {
                         let id = add_profile(p);
                         if Some(slot) == active {
                             let p = s.lib.with_untracked(|l| l.cur().clone());
-                            s.lib.update(|l| l.on_dac = Some(OnDac { dev_id: dev.id.into(), profile_id: id.clone(), hash: hash_of(&p), slot: Some(slot) }));
+                            s.lib.update(|l| l.on_dac = Some(OnDac { dev_id: dev.id.into(), profile_id: id.clone(), hash: hash_of(&p), slot: Some(slot), pending: false }));
                             s.conn.update(|v| v.slot = Some(slot));
                         }
                         last = Some(id);
