@@ -373,10 +373,16 @@ pub fn copy_text(text: String, ok: &'static str) {
 // ---- DAC -------------------------------------------------------------------------------------------------------
 
 /// Run a DAC job with the busy state set; errors become a toast and a log line.
-pub async fn with_busy<F: std::future::Future<Output = Result<(), Error>>>(f: F) {
+/// Run a DAC job for connection `c`. If the DAC was unplugged (or replaced) meanwhile, the job's outcome and the
+/// busy flag belong to the new connection, so they are left alone.
+pub async fn with_busy<F: std::future::Future<Output = Result<(), Error>>>(c: &Rc<Conn>, f: F) {
     let s = st();
     s.busy.set(true);
-    if let Err(e) = f.await {
+    let r = f.await;
+    if !owns(c) {
+        return;
+    }
+    if let Err(e) = r {
         note(&format!("error: {e}"));
         toast_with(e.to_string(), None, 7000);
     }
@@ -571,7 +577,11 @@ pub fn send_now() {
                     save_soon();
                     if let (Session::Fi(f), Some(sl)) = (&c.session, slot) {
                         if dev.slots.names != SlotNames::None && !pending {
-                            match f.rename(sl, &p.name).await {
+                            let r = f.rename(sl, &p.name).await;
+                            if !owns(&c) {
+                                return;
+                            }
+                            match r {
                                 Ok(nm) => s.conn.update(|v| {
                                     if let Some(DacState::Fi(st8)) = v.state.as_mut() {
                                         st8.names.insert(sl, nm);
@@ -623,10 +633,13 @@ pub fn import_from_dac(slots: Vec<u8>, progress: RwSignal<Option<f64>>) {
     let dev = c.session_dev();
     spawn_local(async move {
         progress.set(Some(0.3));
-        with_busy(async {
+        with_busy(&c, async {
             match &c.session {
                 Session::Wp(w) => {
                     let state = w.read().await?;
+                    if !owns(&c) {
+                        return Ok(());
+                    }
                     progress.set(Some(1.0));
                     let mut p = wp::to_profile(dev, &state);
                     p.name = format!("{} EQ", dev.name);
@@ -645,6 +658,9 @@ pub fn import_from_dac(slots: Vec<u8>, progress: RwSignal<Option<f64>>) {
                     }
                     let prog = |a: usize, b: usize, _: &str| progress.set(Some(if b == 0 { 1.0 } else { a as f64 / b as f64 }));
                     let got = f.read_slots(&slots, &prog).await?;
+                    if !owns(&c) {
+                        return Ok(());
+                    }
                     let active = s.conn.with_untracked(|v| v.state.as_ref().map(|x| x.slot()));
                     let mut last = None;
                     let count = got.len();
@@ -681,7 +697,11 @@ pub fn rename_slot(slot: u8, name: String) {
     let Some(c) = conn() else { return };
     spawn_local(async move {
         let Session::Fi(f) = &c.session else { return };
-        match f.rename(slot, &name).await {
+        let r = f.rename(slot, &name).await;
+        if !owns(&c) {
+            return;
+        }
+        match r {
             Ok(n) => {
                 s.conn.update(|v| {
                     if let Some(DacState::Fi(st8)) = v.state.as_mut() {
