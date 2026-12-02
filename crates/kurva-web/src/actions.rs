@@ -459,6 +459,13 @@ fn reconcile_on_dac(dev: &'static Device, state: &DacState) {
 pub fn detach(msg: Option<&str>) {
     let s = st();
     if let Some(c) = conn() {
+        // Unplugged in the middle of a send: the DAC may be partly updated, so its badge cannot be trusted. This
+        // runs while the connection is still the current one, so it cannot touch a badge written by a later one.
+        let dev_id = c.session_dev().id;
+        if s.send.with_untracked(|u| u.progress.is_some()) && s.lib.with_untracked(|l| l.on_dac.as_ref().is_some_and(|o| o.dev_id == dev_id)) {
+            s.lib.update(|l| l.on_dac = None);
+            save_soon();
+        }
         spawn_local(async move { c.link.close().await });
     }
     set_conn(None);
@@ -566,12 +573,10 @@ pub fn send_now() {
             })
         }
         .await;
-        // Unless the DAC confirmed it holds this profile, the badge's old profile may have been partly
-        // overwritten, so drop it even if the DAC was unplugged meanwhile.
-        // If another DAC of this model is connected now, its own read on connect already checked the badge against
-        // what it holds, so a late failure from the unplugged one must not touch it.
-        let replaced = !owns(&c) && conn().is_some_and(|x| x.session_dev().id == dev.id);
-        if !matches!(result, Ok((true, ..))) && !replaced && badge_before.is_some() && s.lib.with_untracked(|l| l.on_dac == badge_before) {
+        // Unless the DAC confirmed it holds this profile, the badge's old profile may have been partly overwritten.
+        // Only the send that still owns the connection may drop it: once the DAC is gone, another connection may
+        // have written the badge since, and the next connect of this model re-checks it against the DAC anyway.
+        if owns(&c) && !matches!(result, Ok((true, ..))) && badge_before.is_some() && s.lib.with_untracked(|l| l.on_dac == badge_before) {
             s.lib.update(|l| l.on_dac = None);
             save_soon();
         }
