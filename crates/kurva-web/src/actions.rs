@@ -542,6 +542,8 @@ pub fn send_now() {
         return;
     }
     let slot = s.conn.with_untracked(|v| v.slot);
+    // The record this send may invalidate; one written later (e.g. by a newer connection) is not ours to drop.
+    let badge_before = s.lib.with_untracked(|l| l.on_dac.clone()).filter(|o| o.dev_id == dev.id);
     s.busy.set(true);
     s.send.set(SendUi { holding: false, progress: Some(0.0), verifying: false });
     spawn_local(async move {
@@ -566,7 +568,7 @@ pub fn send_now() {
         .await;
         // Unless the DAC confirmed it holds this profile, the badge's old profile may have been partly
         // overwritten, so drop it even if the DAC was unplugged meanwhile.
-        if !matches!(result, Ok((true, ..))) && s.lib.with_untracked(|l| l.on_dac.as_ref().is_some_and(|o| o.dev_id == dev.id)) {
+        if !matches!(result, Ok((true, ..))) && badge_before.is_some() && s.lib.with_untracked(|l| l.on_dac == badge_before) {
             s.lib.update(|l| l.on_dac = None);
             save_soon();
         }
