@@ -564,6 +564,12 @@ pub fn send_now() {
             })
         }
         .await;
+        // Unless the DAC confirmed it holds this profile, the badge's old profile may have been partly
+        // overwritten, so drop it even if the DAC was unplugged meanwhile.
+        if !matches!(result, Ok((true, ..))) && s.lib.with_untracked(|l| l.on_dac.as_ref().is_some_and(|o| o.dev_id == dev.id)) {
+            s.lib.update(|l| l.on_dac = None);
+            save_soon();
+        }
         if !owns(&c) {
             return; // unplugged mid-send; the disconnect already reset the UI
         }
@@ -603,12 +609,6 @@ pub fn send_now() {
             }
             Err(e) => {
                 note(&format!("send error: {e}"));
-                // Some writes may have landed before the error, so the DAC no longer reliably holds the profile
-                // the badge names.
-                if s.lib.with_untracked(|l| l.on_dac.as_ref().is_some_and(|o| o.dev_id == dev.id)) {
-                    s.lib.update(|l| l.on_dac = None);
-                    save_soon();
-                }
                 toast_with(format!("Send failed: {e}. The DAC may be partly updated; hold to send again."), None, 7000);
             }
         }

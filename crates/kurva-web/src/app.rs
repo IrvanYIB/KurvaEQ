@@ -391,6 +391,8 @@ fn target_points(t: &crate::store::Tune) -> Curve {
 #[derive(Default)]
 struct Drag {
     i: Option<usize>,
+    /// The pointer that grabbed band `i`; only it drags, and lifting it ends the gesture.
+    owner: Option<i32>,
     moved: bool,
     pinch: Option<(f64, f64)>,
     pointers: HashMap<i32, (f64, f64)>,
@@ -474,8 +476,8 @@ fn graph_events(canvas: &web_sys::HtmlCanvasElement) {
                 }
                 let (mx, my) = g.local(p.0, p.1);
                 if let Some(i) = g.hit(&bands(), mx, my) {
-                    let _ = c2.set_pointer_capture(e.pointer_id());
                     d.i = Some(i);
+                    d.owner = Some(e.pointer_id());
                     d.moved = false;
                     drop(d);
                     s.selected.set(i);
@@ -505,6 +507,9 @@ fn graph_events(canvas: &web_sys::HtmlCanvasElement) {
                     let dist = (v[0].0 - v[1].0).hypot(v[0].1 - v[1].1).max(10.0);
                     return Some((i, None, Some(q0 * d0 / dist)));
                 }
+                if d.owner != Some(e.pointer_id()) {
+                    return Some((i, None, None));
+                }
                 d.moved = true;
                 let (mx, my) = g.local(p.0, p.1);
                 Some((i, Some((g.fx(mx), g.dy(my))), None))
@@ -527,9 +532,11 @@ fn graph_events(canvas: &web_sys::HtmlCanvasElement) {
         DRAG.with(|d| {
             let mut d = d.borrow_mut();
             d.pointers.remove(&e.pointer_id());
-            if d.pointers.is_empty() {
+            // A pinch needs both fingers; the drag ends when the finger that grabbed the band lifts.
+            d.pinch = None;
+            if d.pointers.is_empty() || d.owner == Some(e.pointer_id()) {
                 d.i = None;
-                d.pinch = None;
+                d.owner = None;
             }
         });
     };
