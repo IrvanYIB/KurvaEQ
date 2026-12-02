@@ -128,3 +128,27 @@ test('readSlots imports every requested USER slot and restores the active one', 
     assert.equal(t.fi.active, b, `${id}: active slot restored`);
   }
 });
+
+test('readSlots refuses to label data when the DAC changes slot mid-read', async () => {
+  const d = dev('fiio-ka15');
+  const t = new SimTransport(d), link = new Link(t);
+  const s = new FI.FiioSession(d, link);
+  const [a, b, c] = d.slots.user;
+  const prof = g => ({ preampMode: 'manual', preamp: -6, bands: [{ type: 'PK', freq: 1000, gain: g, q: 1, enabled: true }] });
+  await s.write(prof(-2), a); await s.write(prof(-4), b); await s.write(prof(-6), c);
+  await s.select(b);
+  // Someone presses the DAC's EQ button: right after the app selects slot c, the first band
+  // query lands while the DAC has already moved on to slot a.
+  const send = t.send.bind(t);
+  let armed = false;
+  t.send = async (id, f) => {
+    if (f[0] === 0xAA && f[4] === FI.SLOT && f[6] === c) armed = true;
+    else if (armed && f[0] === 0xBB && f[4] === FI.BAND) { armed = false; t.fi.active = a; }
+    return send(id, f);
+  };
+  let got = null, err = null;
+  try { got = await s.readSlots([c]); } catch (e) { err = e; }
+  assert.equal(got, null, `imported ${JSON.stringify(got?.map(x => [x.slot, FI.toProfile(d, x.state).bands[0]?.gain]))} instead of stopping`);
+  assert.match(err.message, /slot/i);
+  assert.equal(t.fi.active, b, 'original slot restored');
+});

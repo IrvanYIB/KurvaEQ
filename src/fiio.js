@@ -135,8 +135,22 @@ export class FiioSession {
     return out;
   }
 
-  async readBody(slotKnown) {
-    const slot = slotKnown ?? (await this.q(SLOT))[6];
+  /**
+   * Read the active bank. With [expectedSlot], the DAC's own answer for the active slot is checked
+   * before and after the bands are read, so data is never labelled with a slot it did not come from.
+   */
+  async readBody(expectedSlot) {
+    const slot = (await this.q(SLOT))[6];
+    if (expectedSlot !== undefined && slot !== expectedSlot) throw new Error(`The DAC is on slot ${slot}, not ${expectedSlot}; was a button pressed on the DAC? Try again.`);
+    const st = await this.readBank(slot);
+    if (expectedSlot !== undefined) {
+      const closing = (await this.q(SLOT))[6];
+      if (closing !== slot) throw new Error(`The DAC switched from slot ${slot} to ${closing} while it was being read; was a button pressed on the DAC? Try again.`);
+    }
+    return st;
+  }
+
+  async readBank(slot) {
     const count = (await this.q(COUNT))[6];
     let preamp10 = 0, bands = [];
     let pd;
