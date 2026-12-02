@@ -122,12 +122,18 @@ pub fn quick_start(name: &str, bands: &[Band]) {
 
 // ---- profiles -------------------------------------------------------------------------------------------------
 
-pub fn pick_profile(id: &str) {
+/// An "Undo" toast belongs to the profile it came from; it must not undo an edit on the next one. Every path
+/// that changes the current profile calls this first.
+fn drop_undo_toast() {
     let s = st();
-    // An "Undo" toast belongs to the profile it came from; it must not undo an edit on the next one.
     if s.toast.with_untracked(|t| t.as_ref().is_some_and(|t| matches!(t.action, Some((_, ToastAction::Undo))))) {
         s.toast.set(None);
     }
+}
+
+pub fn pick_profile(id: &str) {
+    let s = st();
+    drop_undo_toast();
     s.lib.update(|l| l.current_id = Some(id.to_string()));
     s.selected.set(0);
     s.lib_open.set(false);
@@ -136,6 +142,7 @@ pub fn pick_profile(id: &str) {
 
 pub fn add_profile(p: Profile) -> String {
     let s = st();
+    drop_undo_toast();
     let mut id = String::new();
     s.lib.update(|l| id = l.add(p));
     s.selected.set(0);
@@ -154,6 +161,7 @@ pub fn new_profile() {
 
 pub fn duplicate() {
     let s = st();
+    drop_undo_toast();
     s.lib.update(|l| {
         let p = l.cur().clone();
         let i = l.profiles.iter().position(|x| x.id == p.id).unwrap_or(0);
@@ -174,6 +182,7 @@ pub fn archive_or_delete(delete: bool) {
         let p = l.cur().clone();
         (p.clone(), l.profiles.iter().position(|x| x.id == p.id).unwrap_or(0))
     });
+    drop_undo_toast();
     s.lib.update(|l| {
         if delete {
             l.profiles.remove(index);
@@ -591,6 +600,8 @@ pub fn send_now() {
                 if ok {
                     s.lib.update(|l| l.on_dac = Some(OnDac { dev_id: dev.id.into(), profile_id: p.id.clone(), hash: hash_of(&p), slot }));
                     save_soon();
+                    // The EQ write is verified; an unplug during the slot rename below must not drop this badge.
+                    s.send.set(SendUi::default());
                     if let (Session::Fi(f), Some(sl)) = (&c.session, slot) {
                         if dev.slots.names != SlotNames::None && !pending {
                             let r = f.rename(sl, &p.name).await;
