@@ -10,7 +10,14 @@ fn main() {
     let out = root.join("target/web");
     let wasm_in = root.join("target/wasm32-unknown-unknown/release/kurva_web.wasm");
 
-    run(Command::new(env::var("CARGO").unwrap_or("cargo".into())).current_dir(&root).args([
+    // Panic messages embed source paths. Map the machine-specific registry path to a fixed one so every machine
+    // builds the same bytes (CI checks the committed page against its own build) and no home path ships.
+    let cargo_home = env::var_os("CARGO_HOME").map(PathBuf::from).or_else(|| env::var_os("HOME").map(|h| Path::new(&h).join(".cargo")));
+    let mut build = Command::new(env::var("CARGO").unwrap_or("cargo".into()));
+    if let Some(h) = cargo_home {
+        build.env("CARGO_ENCODED_RUSTFLAGS", format!("--remap-path-prefix={}=/cargo", h.display()));
+    }
+    run(build.current_dir(&root).args([
         "build",
         "-p",
         "kurva-web",
@@ -29,7 +36,7 @@ fn main() {
         eprintln!("note: wasm-opt not found, skipping size optimisation");
     }
 
-    let bytes = fs::read(&wasm).unwrap();
+    let bytes = stable_markers(fs::read(&wasm).unwrap());
     let glue = fs::read_to_string(out.join("kurva_web.js")).unwrap();
     let js = format!(
         "{glue}\n(function(){{const s=atob(\"{}\");const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);wasm_bindgen.initSync({{module:b}});}})();",
@@ -44,6 +51,27 @@ fn main() {
     fs::create_dir_all(&dist).unwrap();
     fs::write(dist.join("index.html"), &html).unwrap();
     println!("dist/index.html: {} KB (wasm {} KB)", html.len() / 1024, bytes.len() / 1024);
+}
+
+/// `wasm_split` names a zero-sized export after a hash of its crate's absolute manifest path, which differs per
+/// machine. Nothing imports it, so give each one a fixed name of the same length (the section stays valid).
+fn stable_markers(mut wasm: Vec<u8>) -> Vec<u8> {
+    const TAG: &[u8] = b"_WASM_SPLIT_MARKER_";
+    let mut seen: Vec<Vec<u8>> = Vec::new();
+    let mut i = 0;
+    while let Some(at) = wasm[i..].windows(TAG.len()).position(|w| w == TAG).map(|p| p + i) {
+        let h = at + TAG.len();
+        if wasm.len() >= h + 16 && wasm[h..h + 16].iter().all(u8::is_ascii_hexdigit) {
+            let old = wasm[h..h + 16].to_vec();
+            let n = seen.iter().position(|s| *s == old).unwrap_or_else(|| {
+                seen.push(old);
+                seen.len() - 1
+            });
+            wasm[h..h + 16].copy_from_slice(format!("{n:016x}").as_bytes());
+        }
+        i = h;
+    }
+    wasm
 }
 
 /// A strict Content-Security-Policy: only the page's own inline scripts (pinned by hash) may run, plus the
