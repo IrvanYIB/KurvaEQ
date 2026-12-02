@@ -32,7 +32,7 @@ export const DEVICES = [
   walkplay({
     id: 'crinear-protocol-micro', name: 'CrinEar Protocol Micro', pid: 0xC20F, bands: 8, gain: [-10, 10],
     types: { PK: 2, LS: 1, HS: 1, LP: 4, HP: 5 }, emulation: 'micro-hs-as-ls', shelfForm: 'slope', coefRate: 93750,
-    note: 'HIGH SHELF dikirim sebagai LOW SHELF terbalik + preamp (cara Contour).',
+    note: 'High shelf is sent as an inverted low shelf plus preamp (as Contour does).',
   }),
   walkplay({
     id: 'crinear-protocol-max', name: 'CrinEar Protocol Max', pid: 0x43CC, bands: 10, gain: [-12, 12],
@@ -41,7 +41,7 @@ export const DEVICES = [
   walkplay({
     id: 'trn-black-pearl', name: 'TRN Black Pearl', pid: 0x43E8, productNames: ['TE-C'], bands: 10, gain: [-10, 10],
     types: { PK: 2, LS: 1, HS: 3 }, shelfQScale: SQRT2, shelfForm: 'q', writeSequence: 'trn', bandLen: 0x21,
-    note: 'Hanya terdeteksi saat headphone tercolok.',
+    note: 'Only detected while headphones are plugged in.',
   }),
   walkplay({
     id: 'tanchjim-space-ii', name: 'TANCHJIM SPACE II', pid: 0x4381, bands: 10, gain: [-12, 12],
@@ -51,7 +51,7 @@ export const DEVICES = [
     id: 'epz-tp65', name: 'EPZ TP65', pid: 0x4325, bands: 10, gain: [-10, 10],
     types: { PK: 2, LS: 1, HS: 3 }, shelfForm: 'q', writeSequence: 'tp65',
     preamp: { min: 0, max: 0, whole: true, offset: 0, writable: false },
-    note: 'Preamp tidak ditulis (hanya band + apply RAM yang terbukti di unit ini).', experimental: true,
+    note: 'Preamp is not written (only bands + RAM apply are proven on this unit).', experimental: true,
   }),
   walkplay({
     id: 'moondrop-echo-a', name: 'Moondrop Echo-A', pid: 0x12C5, bands: 8, gain: [-10, 10],
@@ -65,7 +65,7 @@ export const DEVICES = [
     preamp: { min: -24, max: 0, whole: true, offset: 12, writable: true },
     slots: { user: [7, 8, 9], labels: { ...FIIO_LABELS, 7: 'USER1', 8: 'USER2', 9: 'USER3', 10: 'Close EQ' }, bypass: 10, picker: true, names: 'index', nameLength: 7 },
     consumeEchoes: true, checksum: true, needsAudioStream: true, afterSaveMs: 2000,
-    note: 'Di Android, KA15 hanya menjawab saat ada stream audio (aplikasi memutar audio hening otomatis).',
+    note: 'On Android the KA15 only answers while audio streams (the app plays silence automatically).', noteScope: 'android',
   }),
   fiio({
     id: 'fiio-k13-r2r', name: 'FiiO K13 R2R', pid: 0x0120, gain: [-24, 12],
@@ -108,7 +108,7 @@ export const DEVICES = [
     preamp: { min: -24, max: 0, whole: false, offset: 12, writable: true },
     slots: { user: [3], labels: { 0: 'Vocal', 1: 'Classic', 2: 'Bass', 3: 'USER1', 4: 'Close EQ' }, bypass: 4, picker: false, names: 'none' },
     writeGapMs: 200, disconnectOnSave: true,
-    note: 'JA11 lepas dari USB setelah SAVE; colok ulang lalu BACA DAC untuk verifikasi.',
+    note: 'The JA11 drops off USB after saving; plug it back in and read the DAC to verify.',
   }),
 ];
 
@@ -149,14 +149,14 @@ export function hidFilters() {
 export function profileIssues(dev, profile) {
   const out = [];
   const bands = profile.bands.filter(b => b.enabled !== false);
-  if (bands.length > dev.bands) out.push(`${dev.name} punya ${dev.bands} band; profil ini memakai ${bands.length} band aktif.`);
+  if (bands.length > dev.bands) out.push(`${dev.name} has ${dev.bands} bands; this profile uses ${bands.length}.`);
   bands.forEach((b, i) => {
     const n = `Band ${i + 1}`;
-    if (!(b.type in dev.types)) out.push(`${n}: ${TYPE_NAMES[b.type]} tidak didukung ${dev.name}.`);
-    if (b.freq < dev.freq[0] || b.freq > dev.freq[1]) out.push(`${n}: frekuensi di luar ${dev.freq[0]}–${dev.freq[1]} Hz.`);
-    if (!isPass(b.type) && (b.gain < dev.gain[0] || b.gain > dev.gain[1])) out.push(`${n}: gain di luar ${dev.gain[0]}…${dev.gain[1]} dB.`);
+    if (!(b.type in dev.types)) out.push(`${n}: ${TYPE_NAMES[b.type]} is not supported by ${dev.name}.`);
+    if (b.freq < dev.freq[0] || b.freq > dev.freq[1]) out.push(`${n}: frequency outside ${dev.freq[0]}–${dev.freq[1]} Hz.`);
+    if (!isPass(b.type) && (b.gain < dev.gain[0] || b.gain > dev.gain[1])) out.push(`${n}: gain outside ${dev.gain[0]} to +${dev.gain[1]} dB.`);
     const [qa, qb] = qRange(dev, b.type);
-    if (b.q < qa - 1e-9 || b.q > qb + 1e-9) out.push(`${n}: Q di luar ${qa}–${qb}.`);
+    if (b.q < qa - 1e-9 || b.q > qb + 1e-9) out.push(`${n}: Q outside ${qa}–${qb}.`);
   });
   return out;
 }

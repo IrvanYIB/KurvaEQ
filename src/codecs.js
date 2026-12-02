@@ -26,7 +26,7 @@ export function parseApo(text) {
     let qv = q ? parseFloat(q[1]) : (type === 'LS' || type === 'HS' ? 0.707 : 0.707);
     out.bands.push({ type, freq: parseFloat(fc[1]), gain: g ? parseFloat(g[1]) : 0, q: qv, enabled: f[1].toUpperCase() === 'ON' });
   }
-  if (!out.bands.length) throw new Error('Tidak ada baris "Filter N: ON PK Fc … Hz Gain … dB Q …" yang dikenali.');
+  if (!out.bands.length) throw new Error('No "Filter N: ON PK Fc … Hz Gain … dB Q …" lines found.');
   return out;
 }
 
@@ -44,7 +44,7 @@ export function toApo(profile, preampDb) {
 export function parseJsonEq(text) {
   const j = JSON.parse(text);
   const list = j.filters || j.bands || j.eq || j.peq || (Array.isArray(j) ? j : null);
-  if (!list) throw new Error('JSON tidak berisi "filters".');
+  if (!list) throw new Error('The JSON has no "filters" list.');
   const map = { PK: 'PK', PEAK: 'PK', PEAKING: 'PK', LSQ: 'LS', LS: 'LS', LOWSHELF: 'LS', LOW_SHELF: 'LS', HSQ: 'HS', HS: 'HS', HIGHSHELF: 'HS', HIGH_SHELF: 'HS', LP: 'LP', LOWPASS: 'LP', HP: 'HP', HIGHPASS: 'HP' };
   const bands = list.map(f => ({
     type: map[String(f.type || f.filterType || 'PK').toUpperCase().replace(/\s/g, '')] || 'PK',
@@ -70,6 +70,6 @@ export function parseFr(text) {
     if (f > 0 && Number.isFinite(v)) pts.push([f, v]);
   }
   pts.sort((a, b) => a[0] - b[0]);
-  if (pts.length < 10) throw new Error('File respons frekuensi perlu minimal 10 baris "frekuensi, dB".');
+  if (pts.length < 10) throw new Error('A frequency-response file needs at least 10 "frequency, dB" lines.');
   return pts;
 }

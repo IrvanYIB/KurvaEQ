@@ -1,0 +1,590 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T12:32:15+00:00",
+  "title": "Design System: KurvaEQ",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Bench Grey",
+        "canonical": "light-dark(#f4f5f7, #0f1113)",
+        "tonalRamp": [
+          "#0f1113",
+          "#171a1d",
+          "#2a2f35",
+          "#5a626c",
+          "#9aa3ad",
+          "#c3c8d0",
+          "#dde0e5",
+          "#f4f5f7"
+        ],
+        "darkPair": "ground-dark"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Panel White",
+        "canonical": "light-dark(#ffffff, #171a1d)",
+        "tonalRamp": [
+          "#0f1113",
+          "#171a1d",
+          "#2a2f35",
+          "#5a626c",
+          "#9aa3ad",
+          "#c3c8d0",
+          "#dde0e5",
+          "#f4f5f7"
+        ],
+        "darkPair": "surface-dark"
+      },
+      "surface-sunken": {
+        "role": "neutral",
+        "displayName": "Sunken Grey",
+        "canonical": "light-dark(#f1f2f5, #1e2226)",
+        "tonalRamp": [
+          "#0f1113",
+          "#171a1d",
+          "#2a2f35",
+          "#5a626c",
+          "#9aa3ad",
+          "#c3c8d0",
+          "#dde0e5",
+          "#f4f5f7"
+        ],
+        "darkPair": "surface-sunken-dark"
+      },
+      "hover": {
+        "role": "neutral",
+        "displayName": "Hover Grey",
+        "canonical": "light-dark(#eceef2, #23282d)",
+        "tonalRamp": [
+          "#0f1113",
+          "#171a1d",
+          "#2a2f35",
+          "#5a626c",
+          "#9aa3ad",
+          "#c3c8d0",
+          "#dde0e5",
+          "#f4f5f7"
+        ],
+        "darkPair": "hover-dark"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "light-dark(#dde0e5, #2a2f35)",
+        "tonalRamp": [
+          "#0f1113",
+          "#171a1d",
+          "#2a2f35",
+          "#5a626c",
+          "#9aa3ad",
+          "#c3c8d0",
+          "#dde0e5",
+          "#f4f5f7"
+        ],
+        "darkPair": "hairline-dark"
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "light-dark(#c3c8d0, #3b424a)",
+        "tonalRamp": [
+          "#0f1113",
+          "#171a1d",
+          "#2a2f35",
+          "#5a626c",
+          "#9aa3ad",
+          "#c3c8d0",
+          "#dde0e5",
+          "#f4f5f7"
+        ],
+        "darkPair": "hairline-strong-dark"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "light-dark(#15181c, #e8ebee)",
+        "tonalRamp": [
+          "#0f1113",
+          "#171a1d",
+          "#2a2f35",
+          "#5a626c",
+          "#9aa3ad",
+          "#c3c8d0",
+          "#dde0e5",
+          "#f4f5f7"
+        ],
+        "darkPair": "ink-dark"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Slate",
+        "canonical": "light-dark(#5a626c, #9aa3ad)",
+        "tonalRamp": [
+          "#0f1113",
+          "#171a1d",
+          "#2a2f35",
+          "#5a626c",
+          "#9aa3ad",
+          "#c3c8d0",
+          "#dde0e5",
+          "#f4f5f7"
+        ],
+        "darkPair": "muted-dark"
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Instrument Blue",
+        "canonical": "light-dark(#2459d6, #6e9dff)",
+        "tonalRamp": [
+          "#0a1430",
+          "#13286e",
+          "#1d4bb8",
+          "#2459d6",
+          "#4a7cf0",
+          "#6e9dff",
+          "#a9c4ff",
+          "#e6eeff"
+        ],
+        "darkPair": "accent-dark"
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Pressed Blue",
+        "canonical": "light-dark(#1d4bb8, #8cb2ff)",
+        "tonalRamp": [
+          "#0a1430",
+          "#13286e",
+          "#1d4bb8",
+          "#2459d6",
+          "#4a7cf0",
+          "#6e9dff",
+          "#a9c4ff",
+          "#e6eeff"
+        ],
+        "darkPair": "accent-hover-dark"
+      },
+      "accent-ink": {
+        "role": "primary",
+        "displayName": "Accent Ink",
+        "canonical": "light-dark(#ffffff, #0a1430)",
+        "tonalRamp": [
+          "#0a1430",
+          "#13286e",
+          "#1d4bb8",
+          "#2459d6",
+          "#4a7cf0",
+          "#6e9dff",
+          "#a9c4ff",
+          "#e6eeff"
+        ],
+        "darkPair": "accent-ink-dark"
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Blue Wash",
+        "canonical": "light-dark(rgb(36 89 214 / .10), rgb(110 157 255 / .14))",
+        "tonalRamp": [
+          "#0a1430",
+          "#13286e",
+          "#1d4bb8",
+          "#2459d6",
+          "#4a7cf0",
+          "#6e9dff",
+          "#a9c4ff",
+          "#e6eeff"
+        ],
+        "darkPair": "accent-soft-dark"
+      },
+      "ok": {
+        "role": "state",
+        "displayName": "Verified Green",
+        "canonical": "light-dark(#18794a, #4cc38a)",
+        "tonalRamp": [
+          "#0b3220",
+          "#11573a",
+          "#18794a",
+          "#2a9d66",
+          "#4cc38a",
+          "#86dbb0",
+          "#c2eed7",
+          "#eaf8f0"
+        ],
+        "darkPair": "ok-dark"
+      },
+      "warn": {
+        "role": "state",
+        "displayName": "Amber",
+        "canonical": "light-dark(#8f5600, #e8b84a)",
+        "tonalRamp": [
+          "#3a2400",
+          "#6b4100",
+          "#8f5600",
+          "#b06a00",
+          "#e8b84a",
+          "#f0cf80",
+          "#f7e4b8",
+          "#fdf6e6"
+        ],
+        "darkPair": "warn-dark"
+      },
+      "bad": {
+        "role": "state",
+        "displayName": "Signal Red",
+        "canonical": "light-dark(#b3261e, #ff8a7a)",
+        "tonalRamp": [
+          "#4a0f0b",
+          "#7d1a14",
+          "#b3261e",
+          "#d9463a",
+          "#ff8a7a",
+          "#ffb3a8",
+          "#ffd9d3",
+          "#fff1ef"
+        ],
+        "darkPair": "bad-dark"
+      },
+      "graph-grid": {
+        "role": "neutral",
+        "displayName": "Graph Grid",
+        "canonical": "light-dark(#e7e9ed, #24292e)",
+        "tonalRamp": [
+          "#0f1113",
+          "#171a1d",
+          "#2a2f35",
+          "#5a626c",
+          "#9aa3ad",
+          "#c3c8d0",
+          "#dde0e5",
+          "#f4f5f7"
+        ],
+        "darkPair": "graph-grid-dark"
+      },
+      "graph-node": {
+        "role": "neutral",
+        "displayName": "Graph Node",
+        "canonical": "light-dark(#ffffff, #2a3036)",
+        "tonalRamp": [
+          "#0f1113",
+          "#171a1d",
+          "#2a2f35",
+          "#5a626c",
+          "#9aa3ad",
+          "#c3c8d0",
+          "#dde0e5",
+          "#f4f5f7"
+        ],
+        "darkPair": "graph-node-dark"
+      },
+      "series-measurement": {
+        "role": "data",
+        "displayName": "Measurement Grey",
+        "canonical": "light-dark(#8b939d, #7c8590)",
+        "tonalRamp": [
+          "#0f1113",
+          "#171a1d",
+          "#2a2f35",
+          "#5a626c",
+          "#9aa3ad",
+          "#c3c8d0",
+          "#dde0e5",
+          "#f4f5f7"
+        ],
+        "darkPair": "series-measurement-dark"
+      },
+      "series-target": {
+        "role": "data",
+        "displayName": "Target Orange",
+        "canonical": "light-dark(#c25e10, #f0a35e)",
+        "tonalRamp": [
+          "#3d1d05",
+          "#6e340a",
+          "#c25e10",
+          "#dc7a2c",
+          "#f0a35e",
+          "#f5c08f",
+          "#fadcc0",
+          "#fdf1e6"
+        ],
+        "darkPair": "series-target-dark"
+      },
+      "series-result": {
+        "role": "data",
+        "displayName": "Result Teal",
+        "canonical": "light-dark(#0f766e, #3fd2bd)",
+        "tonalRamp": [
+          "#06302d",
+          "#0b524c",
+          "#0f766e",
+          "#1fa597",
+          "#3fd2bd",
+          "#82e3d5",
+          "#c1f1ea",
+          "#ebfbf8"
+        ],
+        "darkPair": "series-result-dark"
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "Editable profile name; the largest type in the app (18px under 640px)."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Sheet titles and the device name card; the wordmark uses 700."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Panel headings such as Bands."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text; tabular numerals body-wide."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Buttons, menu items, inputs (13px when small)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Sub-section heads in sheets and the measurement panel, muted."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Hints, units, legends, sub-lines, fine print, muted."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Badges, slot markers, graph axis labels and node numbers."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Pasted EQ text and the device log only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "rest",
+        "value": "light-dark(0 1px 2px rgb(16 24 40 / .06), 0 1px 2px rgb(0 0 0 / .4))",
+        "purpose": "Panels and the checked segmented option."
+      },
+      {
+        "name": "pop",
+        "value": "light-dark(0 8px 24px rgb(16 24 40 / .14), 0 10px 30px rgb(0 0 0 / .5))",
+        "purpose": "Menus, sheets, toast and the mobile library drawer only."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 3px var(--accent-soft)",
+        "purpose": "Focused inputs and selects; bad-soft on an invalid field."
+      },
+      {
+        "name": "focus-outline",
+        "value": "outline: 2px solid var(--accent); outline-offset: 2px",
+        "purpose": "Keyboard focus on every other control."
+      },
+      {
+        "name": "scrim",
+        "value": "rgb(10 12 16 / .38)",
+        "purpose": "Behind sheets and the mobile drawer."
+      },
+      {
+        "name": "sendbar-frost",
+        "value": "background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px)",
+        "purpose": "Pinned send bar over scrolling content."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-color",
+        "value": "150ms",
+        "purpose": "Background, border and colour changes on buttons, inputs and pills (120ms on library and band rows)."
+      },
+      {
+        "name": "ease-panel",
+        "value": "cubic-bezier(.2, .8, .2, 1) 220ms",
+        "purpose": "Sheet slide-in (24px + fade) and mobile library drawer."
+      },
+      {
+        "name": "hold-fill",
+        "value": "width 700ms linear",
+        "purpose": "Hold to send confirmation sweep; release cancels."
+      },
+      {
+        "name": "progress",
+        "value": "width 250ms ease-out",
+        "purpose": "Send/verify progress and slot import progress bar."
+      },
+      {
+        "name": "busy-pulse",
+        "value": "opacity 1s ease-in-out infinite",
+        "purpose": "Amber DAC dot while busy."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "All transitions and animations off; hold fill shown full."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "measure-stack",
+        "value": "1080px"
+      },
+      {
+        "name": "drawer",
+        "value": "860px"
+      },
+      {
+        "name": "band-reflow",
+        "value": "640px"
+      }
+    ],
+    "theming": {
+      "mechanism": "color-scheme: light dark on :root with light-dark() tokens; :root[data-theme=light|dark] forces a scheme; no attribute follows the system.",
+      "canvas": "graph.js resolves tokens at draw time via cssColor(name), a hidden probe element's computed colour."
+    }
+  },
+  "components": [
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Outlined neutral button; the default for every action that is not the region's primary.",
+      "html": "<button class=\"ds-btn\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg>Add band</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 7px; background: var(--surface, #ffffff); color: var(--text, #15181c); border: 1px solid var(--line-strong, #c3c8d0); font: 550 14px system-ui, sans-serif; cursor: pointer; transition: background-color .15s, border-color .15s; } .ds-btn:hover { background: var(--hover, #eceef2); } .ds-btn:focus-visible { outline: 2px solid var(--accent, #2459d6); outline-offset: 2px; } .ds-btn:disabled { opacity: .5; cursor: default; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid blue; one per region (AutoEQ create, a sheet's confirming action).",
+      "html": "<button class=\"ds-btn-primary\">Create profile from AutoEQ</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 7px; background: var(--accent, #2459d6); color: var(--accent-ink, #ffffff); border: 1px solid var(--accent, #2459d6); font: 550 14px system-ui, sans-serif; cursor: pointer; transition: background-color .15s, border-color .15s; } .ds-btn-primary:hover { background: var(--accent-hover, #1d4bb8); border-color: var(--accent-hover, #1d4bb8); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #2459d6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Borderless muted button for secondary toggles; expanded state takes the blue wash.",
+      "html": "<button class=\"ds-btn-ghost\" aria-expanded=\"false\">Measurement &amp; AutoEQ</button>",
+      "css": ".ds-btn-ghost { height: 32px; padding: 0 11px; border-radius: 7px; background: transparent; border: 1px solid transparent; color: var(--muted, #5a626c); font: 550 13px system-ui, sans-serif; cursor: pointer; transition: background-color .15s; } .ds-btn-ghost:hover { background: var(--hover, #eceef2); color: var(--text, #15181c); } .ds-btn-ghost[aria-expanded=true] { background: var(--accent-soft, rgb(36 89 214 / .10)); color: var(--accent, #2459d6); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--accent, #2459d6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Number Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Right-aligned number input with its unit inside; blue border and wash halo on focus, red on invalid.",
+      "html": "<label class=\"ds-num\"><input class=\"ds-input\" type=\"text\" inputmode=\"decimal\" value=\"3000\" aria-label=\"Frequency\"><span class=\"ds-unit\">Hz</span></label>",
+      "css": ".ds-num { position: relative; display: inline-block; width: 140px; } .ds-input { width: 100%; height: 34px; padding: 0 34px 0 9px; text-align: right; border: 1px solid var(--line-strong, #c3c8d0); border-radius: 7px; background: var(--surface, #ffffff); color: var(--text, #15181c); font: 14px system-ui, sans-serif; caret-color: var(--accent, #2459d6); transition: border-color .15s, box-shadow .15s; box-sizing: border-box; } .ds-input:hover { border-color: var(--muted, #5a626c); } .ds-input:focus { outline: none; border-color: var(--accent, #2459d6); box-shadow: 0 0 0 3px var(--accent-soft, rgb(36 89 214 / .10)); } .ds-unit { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); font: 12px system-ui, sans-serif; color: var(--muted, #5a626c); pointer-events: none; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segmented",
+      "description": "Sunken trough of options; the checked one lifts to the surface with the rest shadow.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\" aria-label=\"Preamp mode\"><button role=\"radio\" aria-checked=\"true\">Auto</button><button role=\"radio\" aria-checked=\"false\">Manual</button></div>",
+      "css": ".ds-seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-2, #f1f2f5); border: 1px solid var(--line, #dde0e5); border-radius: 7px; } .ds-seg button { height: 28px; padding: 0 12px; border: 0; border-radius: 5px; background: none; font: 550 13px system-ui, sans-serif; color: var(--muted, #5a626c); cursor: pointer; } .ds-seg button:hover { color: var(--text, #15181c); } .ds-seg button[aria-checked=true] { background: var(--surface, #ffffff); color: var(--text, #15181c); box-shadow: 0 1px 2px rgb(16 24 40 / .06); } .ds-seg button:focus-visible { outline: 2px solid var(--accent, #2459d6); outline-offset: 2px; }"
+    },
+    {
+      "name": "DAC Status",
+      "kind": "nav",
+      "refersTo": "dac-status",
+      "description": "Top-bar pill: status dot plus device and slot; opens the DAC sheet.",
+      "html": "<button class=\"ds-dac\"><span class=\"ds-dot\"></span><span>SnowSky Melody · USER1</span></button>",
+      "css": ".ds-dac { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong, #c3c8d0); background: var(--surface, #ffffff); color: var(--text, #15181c); font: 600 13.5px system-ui, sans-serif; cursor: pointer; transition: background-color .15s; } .ds-dac:hover { background: var(--hover, #eceef2); } .ds-dac:focus-visible { outline: 2px solid var(--accent, #2459d6); outline-offset: 2px; } .ds-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok, #18794a); }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Hairline-bordered surface at 10px with the rest shadow; sections inside divided by hairlines.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-panel-head\"><h2>Bands <span>2 of 10</span></h2></div><div class=\"ds-panel-row\">Preamp</div></section>",
+      "css": ".ds-panel { width: 320px; background: var(--surface, #ffffff); border: 1px solid var(--line, #dde0e5); border-radius: 10px; box-shadow: 0 1px 2px rgb(16 24 40 / .06); font: 14px/1.45 system-ui, sans-serif; color: var(--text, #15181c); } .ds-panel-head { padding: 12px 14px 10px 16px; } .ds-panel-head h2 { margin: 0; font-size: 15px; font-weight: 650; } .ds-panel-head span { color: var(--muted, #5a626c); font-size: 13px; font-weight: 500; margin-left: 4px; } .ds-panel-row { padding: 12px 14px 12px 16px; border-top: 1px solid var(--line, #dde0e5); font-weight: 600; }"
+    },
+    {
+      "name": "Hold to Send",
+      "kind": "custom",
+      "refersTo": "send-button",
+      "description": "The only DAC write: press and hold 700ms while a fill sweeps across; release cancels.",
+      "html": "<button class=\"ds-send\"><span class=\"ds-fill\"></span><span class=\"ds-txt\">Hold to send</span></button>",
+      "css": ".ds-send { position: relative; overflow: hidden; min-width: 200px; height: 44px; padding: 0 22px; border: 0; border-radius: 10px; background: var(--accent, #2459d6); color: var(--accent-ink, #ffffff); font: 650 15px system-ui, sans-serif; cursor: pointer; user-select: none; transition: background-color .15s; } .ds-send:hover { background: var(--accent-hover, #1d4bb8); } .ds-send:focus-visible { outline: 2px solid var(--accent, #2459d6); outline-offset: 2px; } .ds-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: rgb(255 255 255 / .28); } .ds-send:active .ds-fill { width: 100%; transition: width .7s linear; } .ds-txt { position: relative; }"
+    },
+    {
+      "name": "Band Row",
+      "kind": "custom",
+      "refersTo": "band-index-selected",
+      "description": "Selected band row: circular blue index chip, blue-wash row, typed values with units.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-idx\">1</span><span class=\"ds-cell\">Peak</span><span class=\"ds-cell r\">3000 <i>Hz</i></span><span class=\"ds-cell r\">&minus;3.0 <i>dB</i></span><span class=\"ds-cell r\">1.20</span></div>",
+      "css": ".ds-row { display: grid; grid-template-columns: 34px 1.3fr 1fr 1fr 1fr; gap: 8px; align-items: center; width: 460px; padding: 6px 14px 6px 12px; background: var(--accent-soft, rgb(36 89 214 / .10)); border-top: 1px solid var(--line, #dde0e5); font: 14px system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--text, #15181c); } .ds-idx { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 650; background: var(--accent, #2459d6); color: var(--accent-ink, #ffffff); } .ds-cell { height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid var(--line-strong, #c3c8d0); border-radius: 7px; background: var(--surface, #ffffff); } .ds-cell.r { justify-content: flex-end; } .ds-cell i { font-style: normal; font-size: 12px; color: var(--muted, #5a626c); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Bench Instrument",
+    "overview": "KurvaEQ looks like the tools its users already trust: squig.link and Graphworks EQ, played straight. One working screen holds everything. A white graph panel sits on a cool grey ground, every band is a row of plain inputs beneath it, and the DAC is a status pill in the top bar. Nothing is ornamental; the curve is the picture, and the numbers that make it are always in view and always editable by typing.\n\nThe system is a category standard by deliberate choice. Neutral greys carry the structure, a single blue marks what is selected, what has focus and the one primary action, and green, amber and red appear only when the DAC, a send or a value has something to say. Density is that of a desktop tool (36 px controls, 13 to 15 px text) and holds on a phone by stacking, not by shrinking.\n\nLight, dark and system-matched themes are one set of paired tokens, not two designs. Every colour is a `light-dark()` pair on `:root`, switched by `color-scheme` and a `data-theme` override, and the canvas graph reads the same tokens at draw time.",
+    "keyCharacteristics": [
+      "Graph-led single screen: library, graph, band table, preamp, pinned send bar.",
+      "Neutral grey grounds, one blue accent, state colours reserved for state.",
+      "System UI sans with tabular numerals; sentence case throughout; no display type.",
+      "Hairline-bordered panels with near-flat shadows; floating layers get the only real shadow.",
+      "Two radii doing almost all the work: 10 px containers, 7 px controls.",
+      "Writes are physical: the primary action is a hold, with a visible fill."
+    ],
+    "rules": [
+      {
+        "name": "The One Blue Rule",
+        "body": "Blue means \"selected, focused, or the primary action\". One solid-blue button per region at most; everything else is a neutral button.",
+        "section": "colors"
+      },
+      {
+        "name": "The State-Only Rule",
+        "body": "Green, amber and red appear in UI chrome only to report DAC, send or validation state. The orange and teal graph series are data colours and stay inside the graph and its legend.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paired Token Rule",
+        "body": "Every colour is a `light-dark()` pair on `:root`. Canvas code resolves tokens through the probe element (`cssColor('--token')`); no hex literals in JS or in component CSS.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Numerals are tabular body-wide (`font-variant-numeric: tabular-nums` on `body`) so band values, slot lists and readouts line up. Number fields are right-aligned with the unit (Hz, dB) set inside the field at the right edge in caption size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence-Case Rule",
+        "body": "Every heading, label and button is sentence case at normal tracking. Emphasis is weight, not capitals or letter-spacing.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline-First Rule",
+        "body": "Separate with a 1 px hairline before reaching for shadow. Pop shadow is for layers above the page only; nothing at rest on the page gets it.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Two-Radius Rule",
+        "body": "10 px holds things, 7 px is something you press or type into. Pills mean status; circles mean a band.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** take every colour from the paired `:root` tokens, and read them in canvas code through `cssColor()` so all three themes stay correct.",
+      "**Do** keep blue for selection, focus, the curve and the single primary action in a region (Hold to send, Create profile from AutoEQ, a sheet's confirming action such as Connect DAC, Import or Save to DAC).",
+      "**Do** separate regions with 1 px hairlines inside 10 px panels; reserve the pop shadow for menus, sheets, the toast and the mobile drawer.",
+      "**Do** use 7 px radius for anything pressed or typed into, 10 px for containers, pills only for status and circles only for bands.",
+      "**Do** put units inside number fields at the right edge and right-align the value.",
+      "**Do** use the inline SVG symbol set (24 px viewBox, 1.8 px round strokes, 16 to 18 px rendered) for every icon.",
+      "**Do** respect `prefers-reduced-motion`: transitions and animations off, the hold fill shown full."
+    ],
+    "donts": [
+      "**Don't** add a second UI accent hue; the orange and teal graph series stay on the graph and its legend.",
+      "**Don't** use green, amber or red for decoration or emphasis; they report DAC, send or validation state only.",
+      "**Don't** set uppercase or letter-spaced labels, kickers or eyebrows; headings are sentence case and get their weight from 600 to 700.",
+      "**Don't** hardcode hex colours in JS or component CSS.",
+      "**Don't** use emoji or text glyphs as icons; legacy emoji profile icons map to SVG symbols.",
+      "**Don't** give a write to the DAC a single-click button; it is a hold with a visible fill.",
+      "**Don't** put a pop shadow on anything resting on the page, or use hard offset shadows."
+    ]
+  }
+}

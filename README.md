@@ -11,13 +11,10 @@ KurvaEQ edits parametric EQ profiles and writes them **into USB DAC/amp dongles*
 lives in the dongle, so it keeps working after you unplug it and applies on any phone or computer you
 plug it into. The app does not process audio and needs no internet connection.
 
-> The interface is in Indonesian. Key labels: **HUBUNGKAN DAC** = connect DAC, **BACA DAC** = read DAC,
-> **TAHAN UNTUK KIRIM** = hold to send, **Pustaka** = library, **Grafik** = graph.
-
 ## Quick start
 
 Open https://kurvaeq.vercel.app, or download `dist/index.html` and open it in **desktop Chrome or Edge**
-(Windows, macOS, Linux, ChromeOS). Plug in the DAC → **DAC** tab → **HUBUNGKAN DAC**. Mobile browsers
+(Windows, macOS, Linux, ChromeOS). Plug in the DAC → **Connect DAC** (top right). Mobile browsers
 (Chrome for Android, Safari) do not support WebHID.
 
 On Linux, give your user access to the DAC's hidraw device, e.g. `/etc/udev/rules.d/70-kurvaeq.rules`:
@@ -33,9 +30,12 @@ KERNEL=="hidraw*", ATTRS{idVendor}=="0a12", MODE="0666"
 - Graph editor: drag nodes, scroll/pinch for Q, double-click to add/remove a band, FREQ/GAIN/Q sliders, undo/redo
 - Manual or AUTO preamp (anti-clipping, always rounded down)
 - **Hold to send** (0.7 s): write → read back → compare every register → save to the DAC's memory
-- **Read DAC** into a new profile; FiiO/SnowSky USER slots (pick the target slot, rename it)
+- **Import profiles from the DAC**: bring the EQ already on the DAC into the library. On FiiO/SnowSky
+  DACs, tick any of the USER slots; each one is read and the slot that was active is switched back afterwards
+- FiiO/SnowSky USER slots: pick the slot to send to, rename slots on the DAC
 - Import/export Equalizer APO / AutoEQ / squig.link text and JSON
 - **Graph & AutoEQ**: load a frequency-response measurement and a target, and fit bands within the DAC's limits
+- Light, dark, or match-the-system theme
 - Demo mode (simulated DAC) and an HID log
 
 ## Supported DACs

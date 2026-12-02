@@ -1,289 +1,474 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1b1a19">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f5f7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1113">
 <title>KurvaEQ</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ef7a3a'/%3E%3Cpath d='M10 38c8 0 10-14 18-14s8 18 16 18 8-10 10-10' stroke='%23fff' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232459d6'/%3E%3Cpath d='M10 38c8 0 10-14 18-14s8 18 16 18 8-10 10-10' stroke='%23fff' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try { const t = localStorage.getItem('kurvaeq.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}</script>
 <style>[hidden] { display: none !important; }
+
 :root {
-  --bg: #1b1a19; --panel: #2a2826; --panel2: #34312e; --line: #3d3a36; --text: #f2eee9; --muted: #9a948d;
-  --accent: #ef7a3a; --accent-soft: rgba(239,122,58,.16); --ok: #4cc38a; --warn: #e8b84a; --bad: #e5604f;
-  --grid: #4a4641; --curve: #f6f2ec; --node: #dcd7d0; --node-text: #26231f; --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --r: 18px;
+  color-scheme: light dark;
+  --bg: light-dark(#f4f5f7, #0f1113);
+  --surface: light-dark(#ffffff, #171a1d);
+  --surface-2: light-dark(#f1f2f5, #1e2226);
+  --hover: light-dark(#eceef2, #23282d);
+  --line: light-dark(#dde0e5, #2a2f35);
+  --line-strong: light-dark(#c3c8d0, #3b424a);
+  --text: light-dark(#15181c, #e8ebee);
+  --muted: light-dark(#5a626c, #9aa3ad);
+  --accent: light-dark(#2459d6, #6e9dff);
+  --accent-hover: light-dark(#1d4bb8, #8cb2ff);
+  --accent-ink: light-dark(#ffffff, #0a1430);
+  --accent-soft: light-dark(rgb(36 89 214 / .10), rgb(110 157 255 / .14));
+  --ok: light-dark(#18794a, #4cc38a);
+  --ok-soft: light-dark(rgb(24 121 74 / .10), rgb(76 195 138 / .14));
+  --warn: light-dark(#8f5600, #e8b84a);
+  --warn-soft: light-dark(rgb(176 106 0 / .10), rgb(232 184 74 / .12));
+  --bad: light-dark(#b3261e, #ff8a7a);
+  --bad-soft: light-dark(rgb(179 38 30 / .08), rgb(255 138 122 / .12));
+  --grid: light-dark(#e7e9ed, #24292e);
+  --curve: var(--accent);
+  --node: light-dark(#ffffff, #2a3036);
+  --node-text: light-dark(#15181c, #e8ebee);
+  --meas: light-dark(#8b939d, #7c8590);
+  --target: light-dark(#c25e10, #f0a35e);
+  --result: light-dark(#0f766e, #3fd2bd);
+  --shadow: light-dark(0 1px 2px rgb(16 24 40 / .06), 0 1px 2px rgb(0 0 0 / .4));
+  --shadow-pop: light-dark(0 8px 24px rgb(16 24 40 / .14), 0 10px 30px rgb(0 0 0 / .5));
+  --r: 10px;
+  --r-sm: 7px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
 }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); }
-button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
-input, select, textarea { font: inherit; color: var(--text); }
-svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
 
-#app { display: grid; grid-template-columns: 210px 1fr; min-height: 100%; }
-.rail { position: sticky; top: 0; height: 100vh; padding: 22px 14px; display: flex; flex-direction: column; gap: 22px; border-right: 1px solid var(--line); }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .04em; font-size: 19px; }
-.logo { width: 30px; height: 30px; border-radius: 9px; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10 38c8 0 10-14 18-14s8 18 16 18 8-10 10-10' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/80% no-repeat; }
-.tabs { display: flex; flex-direction: column; gap: 6px; }
-.tabs button { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 14px; font-weight: 700; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; font-size: 14px; }
-.tabs button.on { background: var(--accent); color: #fff; }
-.tabs button:not(.on):hover { background: var(--panel); }
-.conn { margin-top: auto; display: flex; align-items: center; gap: 8px; background: var(--panel); border-radius: 14px; padding: 12px 14px; font-size: 11px; letter-spacing: .08em; color: var(--muted); font-weight: 600; text-align: left; }
-.conn i { width: 8px; height: 8px; border-radius: 50%; background: #666; flex: none; }
-.conn.on i { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
-.conn.busy i { background: var(--warn); }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-nums; }
+::selection { background: var(--accent-soft); color: var(--text); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+h2, h3 { margin: 0; }
+.muted { color: var(--muted); }
 
-main { padding: 22px clamp(14px, 3vw, 40px) 120px; max-width: 980px; width: 100%; }
-.view { display: none; flex-direction: column; gap: 12px; }
-.view.on { display: flex; }
-.top { display: flex; align-items: center; gap: 8px; min-height: 52px; }
-.top h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: .02em; flex: 1; outline: none; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 8px; padding: 2px 4px; }
-.top h1[contenteditable]:focus { background: var(--panel); }
-.icon-btn { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: var(--muted); flex: none; }
-.icon-btn:hover { background: var(--panel); color: var(--text); }
-.icon-btn:disabled { opacity: .3; }
-#profIcon { color: var(--accent); font-size: 22px; }
-.pill { padding: 11px 18px; border-radius: 14px; background: var(--panel2); font-weight: 700; letter-spacing: .06em; font-size: 13px; text-transform: uppercase; }
-.pill:hover { filter: brightness(1.12); }
-.pill.accent { background: var(--accent); color: #fff; }
-.pill.ghost { background: transparent; border: 1px solid var(--line); }
-.pill:disabled { opacity: .4; cursor: default; }
+/* ---- controls ---- */
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--line-strong); font-weight: 550; font-size: 14px; white-space: nowrap; transition: background-color .15s, border-color .15s; }
+.btn:hover { background: var(--hover); }
+.btn:disabled { opacity: .5; cursor: default; background: var(--surface); }
+.btn.small { height: 32px; padding: 0 11px; font-size: 13px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn.ghost:hover { background: var(--hover); color: var(--text); }
+.btn.danger { color: var(--bad); }
+.btn svg { width: 16px; height: 16px; }
+.icon-btn { width: 36px; height: 36px; border-radius: var(--r-sm); display: inline-grid; place-items: center; color: var(--muted); transition: background-color .15s, color .15s; }
+.icon-btn:hover { background: var(--hover); color: var(--text); }
+.icon-btn:disabled { opacity: .35; cursor: default; background: none; }
+.link { color: var(--accent); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.link:hover { text-decoration-color: currentColor; }
 
-.graph-wrap { position: relative; background: var(--panel); border-radius: var(--r); height: clamp(220px, 34vh, 340px); overflow: hidden; }
-.graph-wrap.tall { height: clamp(260px, 42vh, 420px); }
+input[type=number], input[type=text], select, textarea {
+  height: 34px; border: 1px solid var(--line-strong); background: var(--surface); border-radius: var(--r-sm); padding: 0 9px;
+  font-size: 14px; transition: border-color .15s, box-shadow .15s; caret-color: var(--accent);
+}
+textarea { height: auto; padding: 9px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; width: 100%; min-height: 190px; resize: vertical; }
+input:hover, select:hover { border-color: var(--muted); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+input:disabled, select:disabled { background: var(--surface-2); color: var(--muted); border-color: var(--line); }
+input[type=number] { -moz-appearance: textfield; text-align: right; font-variant-numeric: normal; }
+input[type=number]::-webkit-inner-spin-button { display: none; }
+input[type=range] { width: 100%; accent-color: var(--accent); height: 22px; margin: 0; }
+input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+select { padding-right: 26px; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: right 13px top 15px, right 8px top 15px; background-size: 5px 5px; background-repeat: no-repeat; }
+
+.seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); }
+.seg button { height: 28px; padding: 0 12px; border-radius: 5px; font-size: 13px; font-weight: 550; color: var(--muted); white-space: nowrap; }
+.seg button:hover { color: var(--text); }
+.seg button[aria-checked=true] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.seg.small button { height: 26px; padding: 0 10px; font-size: 12.5px; }
+
+.field { display: grid; gap: 2px; font-size: 13px; color: var(--muted); }
+.field output { color: var(--text); font-weight: 600; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+
+/* ---- menus ---- */
+.menu-wrap { position: relative; }
+.menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; min-width: 200px; padding: 5px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow-pop); display: grid; }
+.menu button { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 6px; font-size: 14px; text-align: left; }
+.menu button:hover, .menu button:focus-visible { background: var(--hover); outline: none; }
+.menu button[aria-checked=true] { color: var(--accent); font-weight: 600; }
+.menu button.danger { color: var(--bad); }
+.menu svg { color: var(--muted); }
+.menu button[aria-checked=true] svg, .menu button.danger svg { color: currentColor; }
+
+/* ---- shell ---- */
+.topbar { position: sticky; top: 0; z-index: 20; height: 56px; padding: 0 16px; padding-top: env(safe-area-inset-top); display: flex; align-items: center; gap: 8px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 16px; letter-spacing: -.01em; }
+.logo { width: 26px; height: 26px; border-radius: 7px; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10 38c8 0 10-14 18-14s8 18 16 18 8-10 10-10' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/78% no-repeat; }
+.spacer { flex: 1; }
+.dac-btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); font-size: 13.5px; font-weight: 600; max-width: 46vw; transition: background-color .15s; }
+.dac-btn:hover { background: var(--hover); }
+.dac-btn span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); flex: none; }
+.dot.on { background: var(--ok); }
+.dot.busy { background: var(--warn); animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+
+.shell { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: calc(100dvh - 56px); }
+.library { border-right: 1px solid var(--line); background: var(--surface); padding: 16px 12px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 56px; height: calc(100dvh - 56px); overflow-y: auto; }
+.lib-head { display: flex; align-items: center; justify-content: space-between; padding: 0 6px; }
+.lib-head h2 { font-size: 14px; font-weight: 650; }
+.lib-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.lib-actions .btn { justify-content: center; }
+.lib-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.lib-item { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px; border-radius: var(--r-sm); cursor: pointer; transition: background-color .12s; }
+.lib-item:hover { background: var(--hover); }
+.lib-item[aria-current=true] { background: var(--accent-soft); }
+.lib-item .pic { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); }
+.lib-item[aria-current=true] .pic { color: var(--accent); background: var(--surface); }
+.lib-item .nm { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-item .sub { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-item canvas { width: 54px; height: 22px; color: var(--muted); }
+.lib-item[aria-current=true] canvas { color: var(--accent); }
+.badge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 650; color: var(--ok); background: var(--ok-soft); border-radius: 999px; padding: 1px 7px 1px 5px; vertical-align: 1px; }
+.badge svg { width: 11px; height: 11px; stroke-width: 2.6; }
+.lib-archive summary { font-size: 13px; color: var(--muted); padding: 4px 8px; cursor: pointer; }
+.lib-foot { margin-top: auto; display: flex; gap: 14px; padding: 8px 6px 0; border-top: 1px solid var(--line); }
+
+/* ---- editor ---- */
+.editor { padding: 16px 20px 0; display: flex; flex-direction: column; gap: 14px; max-width: 1180px; width: 100%; min-height: calc(100dvh - 56px); }
+.profile-row { display: flex; align-items: center; gap: 6px; }
+.prof-icon { width: 42px; height: 42px; color: var(--accent); background: var(--accent-soft); border-radius: var(--r); }
+.prof-icon svg { width: 22px; height: 22px; }
+.prof-names { flex: 1; display: grid; margin-left: 6px; }
+.prof-name, .prof-sub { border: 1px solid transparent !important; background: transparent !important; height: auto !important; padding: 1px 6px !important; margin-left: -6px; border-radius: 6px; box-shadow: none; }
+.prof-name { font-size: 20px; font-weight: 700; letter-spacing: -.015em; }
+.prof-sub { font-size: 13px; color: var(--muted); }
+.prof-name:hover, .prof-sub:hover { border-color: var(--line) !important; }
+.prof-name:focus, .prof-sub:focus { border-color: var(--accent) !important; background: var(--surface) !important; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+.graph-wrap { height: clamp(220px, 38vh, 380px); padding: 6px 6px 0; }
 .graph-wrap canvas { width: 100%; height: 100%; display: block; touch-action: none; }
-.graph-hint { position: absolute; right: 12px; top: 8px; font-size: 11px; color: var(--muted); pointer-events: none; }
+.graph-foot { display: flex; align-items: center; gap: 14px; padding: 6px 10px 8px 14px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.legend { display: flex; gap: 14px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+.legend span::before { content: ""; display: inline-block; width: 16px; height: 0; border-top: 2.5px solid var(--c); margin-right: 6px; vertical-align: middle; }
+.legend span.dash::before { border-top-style: dashed; }
+.hint { font-size: 12.5px; color: var(--muted); margin-left: auto; }
+#measToggle { margin-left: auto; }
+.hint + #measToggle { margin-left: 0; }
+#measToggle[aria-expanded=true] { color: var(--accent); background: var(--accent-soft); }
+.meas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.meas-col { padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
+.meas-col + .meas-col { border-left: 1px solid var(--line); }
+.meas-col h3 { font-size: 13px; font-weight: 650; }
+.meas-col p { margin: 0; font-size: 13px; }
+.row-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
-.chips { display: flex; gap: 8px; flex-wrap: wrap; }
-.chips button { width: 52px; height: 52px; border-radius: 14px; background: var(--panel2); font-size: 18px; font-weight: 700; position: relative; }
-.chips button.on { background: var(--accent); color: #fff; }
-.chips button.off { opacity: .45; text-decoration: line-through; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 10px 16px; }
+.panel-head h2 { font-size: 15px; font-weight: 650; }
+.count { color: var(--muted); font-weight: 500; font-size: 13px; margin-left: 4px; }
 
-.seg { display: flex; background: var(--panel); border-radius: var(--r); padding: 4px; gap: 4px; flex-wrap: wrap; }
-.seg button { flex: 1; padding: 14px 8px; border-radius: 14px; font-weight: 700; letter-spacing: .06em; font-size: 13px; color: var(--text); white-space: nowrap; }
-.seg button.on { background: var(--accent); color: #fff; }
-.seg button:disabled { opacity: .3; }
-.seg.small button { padding: 9px 6px; font-size: 12px; }
+.band-table { display: grid; }
+.bt-row { display: grid; grid-template-columns: 34px 30px minmax(120px, 1.3fr) repeat(3, minmax(86px, 1fr)) 36px; gap: 8px; align-items: center; padding: 6px 14px 6px 12px; border-top: 1px solid var(--line); transition: background-color .12s; }
+.bt-row.head { font-size: 12px; font-weight: 600; color: var(--muted); border-top: 0; padding-top: 0; padding-bottom: 6px; }
+.bt-row.head span.r { text-align: right; padding-right: 34px; }
+.bt-row:not(.head):hover { background: var(--surface-2); }
+.bt-row.sel { background: var(--accent-soft) !important; }
+.bt-row.off .num input, .bt-row.off select { color: var(--muted); }
+.bt-row .idx { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 650; background: var(--surface-2); border: 1px solid var(--line-strong); cursor: pointer; }
+.bt-row.sel .idx { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.bt-row select { width: 100%; }
+.num { position: relative; display: block; }
+.num input { width: 100%; padding-right: 34px; }
+.num .unit { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); pointer-events: none; }
+.num input.bad { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
+.bt-lbl { display: none; }
+.empty { padding: 22px 16px 24px; border-top: 1px solid var(--line); display: grid; gap: 12px; justify-items: start; }
+.empty p { margin: 0; color: var(--muted); font-size: 14px; max-width: 60ch; }
 
-.row { display: flex; align-items: stretch; background: var(--panel); border-radius: var(--r); padding: 6px; gap: 6px; }
-.lbl { width: 120px; flex: none; padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; }
-.lbl small { font-size: 10px; letter-spacing: .1em; color: var(--muted); font-weight: 600; }
-.lbl b { font-size: 20px; font-weight: 700; cursor: text; }
-.lbl b em { font-style: normal; font-size: 10px; color: var(--muted); margin-left: 3px; }
-.lbl input.edit { width: 90px; background: var(--panel2); border: 1px solid var(--accent); border-radius: 8px; padding: 2px 6px; font-size: 18px; font-weight: 700; }
-.track { flex: 1; position: relative; background: var(--panel2); border-radius: 14px; min-height: 56px; touch-action: none; cursor: ew-resize; overflow: hidden; }
-.track .bar { position: absolute; inset: 6px auto 6px 6px; background: #ddd8d1; border-radius: 11px; min-width: 20px; }
-.track.center .bar { background: #ddd8d1; }
-.row.preamp .seg { flex: 1; background: var(--panel2); }
-.slider-row { padding: 12px 16px; }
-input[type=range] { width: 100%; accent-color: var(--accent); }
-#bandEditor { display: flex; flex-direction: column; gap: 8px; }
-.status .big.on::first-letter { color: var(--ok); }
-.band-actions { display: flex; gap: 8px; }
-.band-actions .pill { flex: 1; }
+.preamp { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 16px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.pre-label { font-weight: 600; font-size: 14px; }
+.preamp .num { width: 108px; }
+.pre-hint { font-size: 12.5px; }
 
-.slots { display: flex; gap: 8px; }
-.slots button { flex: 1; background: var(--panel); border-radius: 14px; padding: 9px 6px; border: 2px solid transparent; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.slots button small { font-size: 9px; color: var(--muted); letter-spacing: .1em; }
-.slots button b { font-size: 14px; letter-spacing: .05em; }
-.slots button.on { border-color: var(--accent); }
-.slots button.active b::after { content: " ●"; color: var(--ok); font-size: 9px; vertical-align: middle; }
+.notice { margin: 0 14px 14px; padding: 10px 12px; border-radius: var(--r-sm); font-size: 13.5px; display: grid; grid-template-columns: 18px 1fr; gap: 4px 10px; background: var(--bad-soft); color: var(--bad); border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent); }
+.notice.warn { background: var(--warn-soft); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 30%, transparent); }
+.notice svg { margin-top: 1px; }
+.notice ul { margin: 0; padding-left: 16px; }
+.notice p { margin: 0; }
 
-.issues:empty { display: none; }
-.issues { background: rgba(229,96,79,.12); border: 1px solid rgba(229,96,79,.4); color: #f4b3a9; border-radius: 14px; padding: 10px 14px; font-size: 13px; line-height: 1.5; }
-.issues.warn { background: rgba(232,184,74,.1); border-color: rgba(232,184,74,.35); color: #ecd39a; }
+.sendbar { position: sticky; bottom: 0; z-index: 10; margin: auto -20px 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 14px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
+.send-target { flex: 1; display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--muted); flex-wrap: wrap; }
+.send-target b { color: var(--text); font-weight: 600; }
+.send-target select { height: 32px; font-size: 13.5px; }
+.send-target .ok { color: var(--ok); display: inline-flex; gap: 5px; align-items: center; font-weight: 600; }
+.send-btn { position: relative; overflow: hidden; min-width: 200px; height: 44px; padding: 0 22px; border-radius: var(--r); background: var(--accent); color: var(--accent-ink); font-weight: 650; font-size: 15px; user-select: none; -webkit-user-select: none; touch-action: none; transition: background-color .15s; }
+.send-btn:hover { background: var(--accent-hover); }
+.send-btn .fill { position: absolute; inset: 0 auto 0 0; width: 0; background: light-dark(rgb(255 255 255 / .28), rgb(0 0 0 / .2)); }
+.send-btn.holding .fill { width: 100%; transition: width .7s linear; }
+.send-btn.busy { pointer-events: none; }
+.send-btn.busy .fill { transition: width .25s ease-out; }
+.send-btn .txt { position: relative; display: inline-flex; align-items: center; gap: 8px; }
+.send-btn.idle { background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); }
+.send-btn.idle:hover { background: var(--hover); }
+.send-btn.done { background: var(--ok-soft); color: var(--ok); border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); }
 
-.send { position: relative; overflow: hidden; height: 64px; border-radius: var(--r); background: var(--panel2); font-weight: 800; font-size: 17px; letter-spacing: .1em; user-select: none; touch-action: none; }
-.send .fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); }
-.send.holding .fill { width: 100%; transition: width .7s linear; }
-.send .txt { position: relative; }
-.send.ondac { background: transparent; border: 2px solid var(--panel2); color: var(--ok); }
-.send.busy { pointer-events: none; }
-.send.busy .fill { transition: width .2s; }
+/* ---- sheets ---- */
+.sheet { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(440px, 100vw); padding: 0; border: 0; border-left: 1px solid var(--line); background: var(--surface); color: var(--text); box-shadow: var(--shadow-pop); }
+.sheet::backdrop { background: rgb(10 12 16 / .38); }
+.sheet[open] { display: flex; flex-direction: column; animation: slide .22s cubic-bezier(.2, .8, .2, 1); }
+@keyframes slide { from { transform: translateX(24px); opacity: 0; } }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 12px 20px; border-bottom: 1px solid var(--line); }
+.sheet-head h2 { font-size: 16px; font-weight: 650; }
+.sheet-body { padding: 18px 20px 28px; overflow-y: auto; display: grid; gap: 22px; align-content: start; }
+.sec { display: grid; gap: 10px; }
+.sec h3 { font-size: 13px; font-weight: 650; color: var(--muted); }
+.sec p { margin: 0; font-size: 14px; }
+.devcard { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r); }
+.devcard .name { font-size: 16px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+.kv { display: grid; grid-template-columns: 110px 1fr; gap: 4px 12px; font-size: 13px; margin-top: 6px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+.slot-list { display: grid; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.slot-row { display: grid; grid-template-columns: 20px 64px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 12px; font-size: 14px; }
+.slot-row + .slot-row { border-top: 1px solid var(--line); }
+.slot-row .lbl { color: var(--muted); font-size: 12.5px; }
+.slot-row .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot-row .act { font-size: 11.5px; font-weight: 650; color: var(--ok); }
+.progress { height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s ease-out; }
+.icons { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.icons button { height: 42px; border-radius: var(--r-sm); display: grid; place-items: center; border: 1px solid var(--line); color: var(--muted); }
+.icons button:hover { background: var(--hover); color: var(--text); }
+.icons button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+table.devs { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.devs th, table.devs td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.devs th { color: var(--muted); font-weight: 600; font-size: 12px; }
+table.devs td.n { text-align: right; }
+pre.log { margin: 0; max-height: 260px; overflow: auto; font-size: 11.5px; line-height: 1.5; background: var(--surface-2); border: 1px solid var(--line); padding: 10px; border-radius: var(--r-sm); white-space: pre-wrap; word-break: break-all; color: var(--muted); }
+details.more summary { cursor: pointer; font-size: 13px; font-weight: 650; color: var(--muted); }
+details.more[open] summary { margin-bottom: 10px; }
+.fine { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.sheet-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-.lib { display: flex; flex-direction: column; gap: 10px; }
-.card-p { display: grid; grid-template-columns: 46px 1fr 110px auto; align-items: center; gap: 10px; background: var(--panel); border-radius: var(--r); padding: 14px 12px 14px 16px; position: relative; cursor: pointer; }
-.card-p.cur::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 4px; background: var(--accent); }
-.card-p .ic { font-size: 24px; color: var(--muted); text-align: center; }
-.card-p.cur .ic { color: var(--accent); }
-.card-p .nm b { display: block; font-size: 17px; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; }
-.card-p .nm small { color: var(--muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
-.card-p canvas { width: 110px; height: 30px; color: #cfc9c1; }
-.card-p .tag { position: absolute; right: 56px; bottom: 6px; color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .1em; }
-.card-p .acts { display: grid; grid-template-columns: repeat(2, 30px); gap: 2px; }
-.card-p .acts button { width: 30px; height: 26px; color: var(--muted); border-radius: 8px; font-size: 14px; }
-.card-p .acts button:hover { background: var(--panel2); color: var(--text); }
-.add-card { height: 64px; border-radius: var(--r); background: var(--panel2); font-size: 30px; color: var(--muted); }
-details.archived summary, details.card summary { cursor: pointer; color: var(--muted); padding: 6px 2px; }
-details.card summary { color: var(--text); }
+.toast { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 14px; max-width: min(560px, 92vw); padding: 11px 14px 11px 16px; border-radius: var(--r); background: var(--text); color: var(--bg); font-size: 14px; box-shadow: var(--shadow-pop); }
+.toast button { color: color-mix(in srgb, var(--accent) 55%, var(--bg)); font-weight: 700; }
 
-.help { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 0; }
-.help.small { font-size: 12px; }
-.legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
-.lg::before { content: ""; display: inline-block; width: 18px; height: 3px; margin-right: 6px; vertical-align: middle; border-radius: 2px; }
-.lg.meas::before { background: #8e8781; } .lg.tgt::before { background: repeating-linear-gradient(90deg, #6fb6ff 0 5px, transparent 5px 8px); } .lg.res::before { background: var(--accent); }
-.cards2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
-.card { background: var(--panel); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-.card h3 { margin: 0; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.btns { display: flex; gap: 8px; flex-wrap: wrap; }
-.btns.end { justify-content: flex-end; }
-.muted { color: var(--muted); font-size: 13px; line-height: 1.5; }
-label.mini { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
-label.mini b { color: var(--text); }
-label.check { font-size: 13px; display: flex; gap: 8px; align-items: center; }
-select { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 11px; width: 100%; }
-.status .big { font-size: 20px; font-weight: 800; }
-.status .kv { display: grid; grid-template-columns: 120px 1fr; gap: 4px 12px; font-size: 13px; }
-.status .kv span:nth-child(odd) { color: var(--muted); }
-pre#log { max-height: 280px; overflow: auto; font-size: 11px; background: #121110; padding: 10px; border-radius: 10px; color: #bdb6ad; white-space: pre-wrap; word-break: break-all; }
-table.dev { width: 100%; border-collapse: collapse; font-size: 12px; }
-table.dev td, table.dev th { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
-table.dev th { color: var(--muted); font-weight: 600; }
-.slotline { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.slotline b { flex: 1; }
+.scrim { position: fixed; inset: 56px 0 0; background: rgb(10 12 16 / .38); z-index: 14; }
+.only-narrow { display: none !important; }
 
-.modal { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: grid; place-items: center; z-index: 20; padding: 16px; }
-.sheet { background: var(--panel); border-radius: 22px; padding: 20px; width: min(560px, 100%); display: flex; flex-direction: column; gap: 14px; max-height: 90vh; overflow: auto; }
-.sheet h3 { margin: 0; }
-.sheet textarea { width: 100%; min-height: 200px; background: #121110; border: 1px solid var(--line); border-radius: 12px; padding: 10px; font-family: ui-monospace, monospace; font-size: 12px; }
-.sheet input[type=text] { width: 100%; background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 11px; }
-.icons { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
-.icons button { font-size: 22px; padding: 8px; border-radius: 10px; background: var(--panel2); }
-.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #f2eee9; color: #1b1a19; padding: 12px 18px; border-radius: 14px; font-weight: 600; font-size: 14px; z-index: 30; display: flex; gap: 14px; align-items: center; max-width: 92vw; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
-.toast button { color: var(--accent); font-weight: 800; }
-
-@media (max-width: 760px) {
-  #app { grid-template-columns: 1fr; }
-  .rail { position: fixed; bottom: 0; top: auto; left: 0; right: 0; height: auto; flex-direction: row; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border: 0; background: var(--bg); z-index: 10; gap: 8px; }
-  .brand { display: none; }
-  .tabs { flex-direction: row; flex: 1; background: var(--panel); border-radius: 18px; padding: 4px; gap: 4px; }
-  .tabs button { flex: 1; justify-content: center; padding: 12px 4px; font-size: 11px; gap: 6px; }
-  .tabs button span { display: none; }
-  .tabs button.on span { display: inline; }
-  .conn { margin: 0; padding: 0 12px; }
-  .conn span { display: none; }
-  main { padding: calc(10px + env(safe-area-inset-top)) 12px 110px; }
-  .top h1 { font-size: 22px; }
-  .lbl { width: 96px; }
-  .lbl b { font-size: 17px; }
-  .card-p { grid-template-columns: 34px 1fr 70px auto; padding-left: 12px; }
-  .card-p canvas { width: 70px; }
-  .card-p canvas { width: 80px; }
-  .graph-hint { display: none; }
-  .seg button { font-size: 11px; padding: 12px 4px; }
+/* ---- narrow ---- */
+@media (max-width: 1080px) {
+  .meas { grid-template-columns: 1fr; }
+  .meas-col + .meas-col { border-left: 0; border-top: 1px solid var(--line); }
 }
-@media (max-width: 760px) {
-  .slotline { flex-wrap: wrap; gap: 6px; }
-  .slotline .pill { padding: 8px 10px; font-size: 11px; }
-  .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
+@media (max-width: 860px) {
+  .only-wide { display: none !important; }
+  .only-narrow { display: inline-grid !important; }
+  .scrim.only-narrow { display: block !important; }
+  .scrim[hidden] { display: none !important; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .library { position: fixed; z-index: 15; top: 56px; left: 0; bottom: 0; height: auto; width: min(320px, 86vw); transform: translateX(-102%); transition: transform .22s cubic-bezier(.2, .8, .2, 1); box-shadow: var(--shadow-pop); }
+  .library.open { transform: none; }
+  .editor { padding: 12px 12px 0; gap: 12px; }
+  .sendbar { margin: auto -12px 0; padding-left: 12px; padding-right: 12px; }
+  .brand { font-size: 15px; }
+  .topbar { padding: 0 8px; gap: 4px; }
+}
+@media (max-width: 640px) {
+  .bt-row.head { display: none; }
+  .bt-row { grid-template-columns: 30px 26px minmax(0, 1fr) 36px; grid-template-areas: "i o t x" "f f f f"; row-gap: 8px; padding: 10px 10px 12px; }
+  .bt-row .c-i { grid-area: i; } .bt-row .c-o { grid-area: o; } .bt-row .c-t { grid-area: t; } .bt-row .c-x { grid-area: x; }
+  .bt-row .c-f { grid-area: f; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .bt-lbl { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+  .num:has(.bt-lbl) .unit { top: auto; bottom: 9px; transform: none; }
+  .send-btn { min-width: 0; flex: none; padding: 0 18px; }
+  .sendbar { gap: 10px; }
+  .send-target { font-size: 12.5px; }
+  .prof-name { font-size: 18px; }
+  .graph-wrap { height: 240px; }
+  .preamp { gap: 10px; }
+  .pre-hint { flex-basis: 100%; }
+}
+@media (min-width: 641px) {
+  .bt-row .c-f { display: contents; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .send-btn.holding .fill { width: 100%; }
 }
 </style>
 </head>
 <body>
-<div id="app">
-  <aside class="rail">
-    <div class="brand"><span class="logo"></span>KurvaEQ</div>
-    <nav class="tabs" id="tabs">
-      <button data-view="eq" class="on"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg><span>EQ</span></button>
-      <button data-view="library"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="13" height="13" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8"/></svg><span>Pustaka</span></button>
-      <button data-view="tune"><svg viewBox="0 0 24 24"><path d="M3 17c3 0 4-8 7-8s3 6 6 6 3-4 5-4"/><path d="M3 21h18" opacity=".5"/></svg><span>Grafik</span></button>
-      <button data-view="dac"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="13" rx="2"/><path d="M12 16v5M9 21h6"/></svg><span>DAC</span></button>
-    </nav>
-    <button class="conn" id="connChip"><i></i><span>TIDAK ADA DAC</span></button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-usb" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="8" rx="1"/><path d="M6 10h12v4a6 6 0 0 1-12 0z"/><path d="M12 20v2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18v.01"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <!-- profile icons -->
+    <symbol id="p-headphones" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></symbol>
+    <symbol id="p-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+    <symbol id="p-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="p-speaker" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></symbol>
+    <symbol id="p-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="p-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="p-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <button class="icon-btn only-narrow" id="openLibrary" aria-label="Profiles"><svg><use href="#i-menu"/></svg></button>
+  <div class="brand"><span class="logo" aria-hidden="true"></span>KurvaEQ</div>
+  <div class="spacer"></div>
+  <button class="dac-btn" id="dacBtn" aria-haspopup="dialog"><span class="dot" id="dacDot"></span><span id="dacLabel">Connect DAC</span></button>
+  <div class="menu-wrap">
+    <button class="icon-btn" id="themeBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Theme"><svg><use href="#i-monitor" id="themeIcon"/></svg></button>
+    <div class="menu" id="themeMenu" role="menu" hidden>
+      <button role="menuitemradio" data-theme="system"><svg><use href="#i-monitor"/></svg>Match system</button>
+      <button role="menuitemradio" data-theme="light"><svg><use href="#i-sun"/></svg>Light</button>
+      <button role="menuitemradio" data-theme="dark"><svg><use href="#i-moon"/></svg>Dark</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="library" id="library" aria-label="Profiles">
+    <div class="lib-head">
+      <h2>Profiles</h2>
+      <button class="icon-btn only-narrow" id="closeLibrary" aria-label="Close profiles"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="lib-actions">
+      <button class="btn" id="newProfile"><svg><use href="#i-plus"/></svg>New</button>
+      <button class="btn" id="importText"><svg><use href="#i-upload"/></svg>Import</button>
+    </div>
+    <ul class="lib-list" id="libList"></ul>
+    <details class="lib-archive" id="archWrap"><summary>Archived</summary><ul class="lib-list" id="archList"></ul></details>
+    <div class="lib-foot">
+      <button class="link" id="backupBtn">Back up library</button>
+      <button class="link" id="restoreBtn">Restore</button>
+    </div>
   </aside>
+  <div class="scrim only-narrow" id="scrim" hidden></div>
 
-  <main>
-    <!-- EQ -->
-    <section class="view on" id="view-eq">
-      <header class="top">
-        <button class="icon-btn" id="profIcon" title="Ganti ikon"></button>
-        <h1 id="profName" contenteditable="true" spellcheck="false"></h1>
-        <button class="icon-btn" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 7H4V2"/><path d="M4 7a9 9 0 1 1-1 7"/></svg></button>
-        <button class="icon-btn" id="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 7h5V2"/><path d="M20 7a9 9 0 1 0 1 7"/></svg></button>
-        <button class="pill accent" id="clearEq">CLEAR EQ</button>
-      </header>
-      <div class="graph-wrap"><canvas id="graph"></canvas><div class="graph-hint">Seret titik • scroll/pinch = Q • klik-ganda = tambah/hapus</div></div>
-      <div class="chips" id="bandChips"></div>
-      <div id="bandEditor"></div>
-      <div class="row preamp">
-        <div class="lbl"><small>PREAMP</small><b id="preVal">0.0<em>dB</em></b></div>
-        <div class="seg" id="preMode"><button data-m="manual">MANUAL</button><button data-m="auto">AUTO</button></div>
+  <main class="editor" id="editor">
+    <div class="profile-row">
+      <button class="icon-btn prof-icon" id="profIcon" aria-label="Change icon"><svg><use href="#p-headphones"/></svg></button>
+      <div class="prof-names">
+        <input id="profName" class="prof-name" aria-label="Profile name" maxlength="40" spellcheck="false">
+        <input id="profSub" class="prof-sub" aria-label="Notes" maxlength="60" placeholder="Add a note, e.g. the IEM it is for">
       </div>
-      <div class="row slider-row" id="preSliderRow"><input type="range" id="preSlider" min="-30" max="0" step="0.5"></div>
-      <div class="slots" id="slotPicker"></div>
-      <div class="issues" id="issues"></div>
-      <button class="send" id="sendBtn"><span class="fill"></span><span class="txt">TAHAN UNTUK KIRIM</span></button>
-    </section>
-
-    <!-- LIBRARY -->
-    <section class="view" id="view-library">
-      <header class="top"><h1 class="title">PUSTAKA</h1>
-        <button class="pill" id="importBtn">IMPOR</button>
-        <button class="pill" id="libMenuBtn">⋯</button>
-      </header>
-      <div class="lib" id="libList"></div>
-      <button class="add-card" id="newProfile">+</button>
-      <details class="archived"><summary>Arsip</summary><div class="lib" id="archList"></div></details>
-    </section>
-
-    <!-- TUNE (graph tools) -->
-    <section class="view" id="view-tune">
-      <header class="top"><h1 class="title">GRAFIK &amp; AUTOEQ</h1></header>
-      <p class="help">Muat pengukuran respons frekuensi IEM/headphone (CSV/TXT “frekuensi, dB” dari squig.link, REW, AutoEQ), pilih target, lalu biarkan AutoEQ menyusun band sesuai batas DAC.</p>
-      <div class="graph-wrap tall"><canvas id="tuneGraph"></canvas></div>
-      <div class="legend"><span class="lg meas">Pengukuran</span><span class="lg tgt">Target</span><span class="lg res">Pengukuran + EQ</span></div>
-      <div class="cards2">
-        <div class="card">
-          <h3>Pengukuran</h3>
-          <div class="btns"><button class="pill" id="loadMeas">Muat file…</button><button class="pill" id="pasteMeas">Tempel teks</button><button class="pill ghost" id="clearMeas">Hapus</button></div>
-          <div class="muted" id="measInfo">Belum ada.</div>
+      <button class="icon-btn" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)"><svg><use href="#i-undo"/></svg></button>
+      <button class="icon-btn" id="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><svg><use href="#i-redo"/></svg></button>
+      <div class="menu-wrap">
+        <button class="icon-btn" id="profMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Profile actions"><svg><use href="#i-more"/></svg></button>
+        <div class="menu right" id="profMenu" role="menu" hidden>
+          <button role="menuitem" data-act="duplicate"><svg><use href="#i-copy"/></svg>Duplicate</button>
+          <button role="menuitem" data-act="copyApo"><svg><use href="#i-copy"/></svg>Copy as APO text</button>
+          <button role="menuitem" data-act="exportApo"><svg><use href="#i-download"/></svg>Download APO text</button>
+          <button role="menuitem" data-act="archive"><svg><use href="#i-archive"/></svg>Archive</button>
+          <button role="menuitem" data-act="delete" class="danger"><svg><use href="#i-trash"/></svg>Delete</button>
         </div>
-        <div class="card">
+      </div>
+    </div>
+
+    <section class="panel graph-panel" aria-label="Frequency response">
+      <div class="graph-wrap"><canvas id="graph" aria-label="EQ curve. Drag a point to change frequency and gain; scroll or pinch to change Q; double-click to add or remove a band."></canvas></div>
+      <div class="graph-foot">
+        <div class="legend" id="legend"></div>
+        <span class="hint only-wide">Drag a point · scroll for Q · double-click to add or remove</span>
+        <button class="btn ghost small" id="measToggle" aria-expanded="false" aria-controls="measPanel">Measurement &amp; AutoEQ</button>
+      </div>
+      <div class="meas" id="measPanel" hidden>
+        <div class="meas-col">
+          <h3>Measurement</h3>
+          <p class="muted" id="measInfo"></p>
+          <div class="row-btns">
+            <button class="btn small" id="loadMeas">Load file…</button>
+            <button class="btn small" id="pasteMeas">Paste</button>
+            <button class="btn ghost small" id="clearMeas">Remove</button>
+          </div>
+        </div>
+        <div class="meas-col">
           <h3>Target</h3>
-          <div class="seg small" id="tgtKind"><button data-k="flat">DATAR</button><button data-k="custom">KUSTOM</button><button data-k="file">FILE</button></div>
-          <label class="mini"><span>Bass shelf <b id="bassVal">0</b> dB</span><input type="range" id="tgtBass" min="0" max="12" step="0.5" value="6"></label>
-          <label class="mini"><span>Kemiringan <b id="tiltVal">0</b> dB/okt</span><input type="range" id="tgtTilt" min="-1.5" max="0.5" step="0.1" value="-0.6"></label>
-          <div class="btns"><button class="pill" id="loadTgt">Muat target…</button></div>
-          <div class="muted" id="tgtInfo"></div>
+          <div class="seg small" id="tgtKind" role="radiogroup" aria-label="Target">
+            <button role="radio" data-k="custom">Tilt + bass</button><button role="radio" data-k="flat">Flat</button><button role="radio" data-k="file">File</button>
+          </div>
+          <label class="field" id="bassField"><span>Bass shelf <output id="bassVal"></output> dB</span><input type="range" id="tgtBass" min="0" max="12" step="0.5"></label>
+          <label class="field" id="tiltField"><span>Tilt <output id="tiltVal"></output> dB/octave</span><input type="range" id="tgtTilt" min="-1.5" max="0.5" step="0.1"></label>
+          <div class="row-btns" id="tgtFileRow"><button class="btn small" id="loadTgt">Load target…</button><span class="muted" id="tgtInfo"></span></div>
         </div>
-        <div class="card">
+        <div class="meas-col">
           <h3>AutoEQ</h3>
-          <label class="mini"><span>Jumlah band <b id="aeBandsVal"></b></span><input type="range" id="aeBands" min="1" max="10" step="1"></label>
-          <label class="mini"><span>Boost maks <b id="aeBoostVal"></b> dB</span><input type="range" id="aeBoost" min="0" max="12" step="0.5" value="6"></label>
-          <label class="check"><input type="checkbox" id="aeShelves" checked> Pakai shelf (105 Hz / 10 kHz)</label>
-          <div class="btns"><button class="pill accent" id="runAe">Jalankan AutoEQ</button></div>
-          <div class="muted" id="aeInfo">Batas mengikuti DAC target di tab DAC.</div>
+          <label class="field"><span>Bands <output id="aeBandsVal"></output></span><input type="range" id="aeBands" min="1" max="10" step="1"></label>
+          <label class="field"><span>Max boost <output id="aeBoostVal"></output> dB</span><input type="range" id="aeBoost" min="0" max="12" step="0.5"></label>
+          <label class="check"><input type="checkbox" id="aeShelves"> Start with a low and a high shelf</label>
+          <button class="btn primary small" id="runAe">Create profile from AutoEQ</button>
+          <p class="muted" id="aeInfo"></p>
         </div>
       </div>
     </section>
 
-    <!-- DAC -->
-    <section class="view" id="view-dac">
-      <header class="top"><h1 class="title">DAC</h1></header>
-      <div class="card status" id="dacStatus"></div>
-      <div class="btns wrap">
-        <button class="pill accent" id="connectBtn">HUBUNGKAN DAC</button>
-        <button class="pill" id="readBtn">BACA DAC</button>
-        <button class="pill" id="disconnectBtn">PUTUSKAN</button>
+    <section class="panel bands-panel" aria-labelledby="bandsTitle">
+      <div class="panel-head">
+        <h2 id="bandsTitle">Bands <span class="count" id="bandCount"></span></h2>
+        <button class="btn small" id="addBand"><svg><use href="#i-plus"/></svg>Add band</button>
       </div>
-      <div class="card">
-        <h3>DAC target (batas editor)</h3>
-        <select id="targetDev"></select>
-        <div class="muted" id="targetInfo"></div>
-        <div class="btns"><button class="pill ghost" id="demoBtn">Coba mode demo (DAC simulasi)</button></div>
+      <div class="band-table" id="bandTable" role="table" aria-label="Bands"></div>
+      <div class="preamp" id="preampRow">
+        <span class="pre-label">Preamp</span>
+        <div class="seg small" id="preMode" role="radiogroup" aria-label="Preamp mode">
+          <button role="radio" data-m="auto">Auto</button><button role="radio" data-m="manual">Manual</button>
+        </div>
+        <label class="num"><input id="preVal" type="number" step="0.5" inputmode="decimal" aria-label="Preamp in dB"><span class="unit">dB</span></label>
+        <span class="muted pre-hint" id="preHint"></span>
       </div>
-      <div class="card" id="slotCard" hidden>
-        <h3>Slot USER di DAC</h3>
-        <div id="slotList"></div>
-      </div>
-      <details class="card"><summary><h3 style="display:inline">Perangkat yang didukung</h3></summary><div id="devTable"></div></details>
-      <details class="card"><summary><h3 style="display:inline">Log HID</h3></summary><pre id="log"></pre><button class="pill ghost" id="copyLog">Salin log</button></details>
-      <p class="help small">Aplikasi tidak resmi; tidak berafiliasi dengan CrinEar, FiiO, SnowSky, TRN, TANCHJIM, EPZ atau Moondrop. Protokol berdasarkan proyek open-source Contour (Apache-2.0) dan devicePEQ (0BSD). Semua tulisan ke DAC hanya terjadi saat Anda menahan tombol KIRIM, lalu dibaca ulang untuk verifikasi.</p>
+      <div class="notice" id="issues" role="status" hidden></div>
     </section>
+
+    <div class="sendbar" id="sendbar">
+      <div class="send-target" id="sendTarget"></div>
+      <button class="send-btn" id="sendBtn"><span class="fill"></span><span class="txt" id="sendTxt">Hold to send</span></button>
+    </div>
   </main>
 </div>
 
-<div class="modal" id="modal" hidden><div class="sheet"><h3 id="modalTitle"></h3><div id="modalBody"></div><div class="btns end" id="modalBtns"></div></div></div>
-<div class="toast" id="toast" hidden></div>
+<dialog class="sheet" id="dacSheet" aria-labelledby="dacTitle">
+  <div class="sheet-head"><h2 id="dacTitle">DAC</h2><button class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body" id="dacBody"></div>
+</dialog>
+
+<dialog class="sheet" id="textSheet" aria-labelledby="textTitle">
+  <div class="sheet-head"><h2 id="textTitle"></h2><button class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body" id="textBody"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
 <input type="file" id="fileIn" hidden>
 <script>(() => {
   // src/devices.js
@@ -343,7 +528,7 @@ table.dev th { color: var(--muted); font-weight: 600; }
       emulation: "micro-hs-as-ls",
       shelfForm: "slope",
       coefRate: 93750,
-      note: "HIGH SHELF dikirim sebagai LOW SHELF terbalik + preamp (cara Contour)."
+      note: "High shelf is sent as an inverted low shelf plus preamp (as Contour does)."
     }),
     walkplay({
       id: "crinear-protocol-max",
@@ -368,7 +553,7 @@ table.dev th { color: var(--muted); font-weight: 600; }
       shelfForm: "q",
       writeSequence: "trn",
       bandLen: 33,
-      note: "Hanya terdeteksi saat headphone tercolok."
+      note: "Only detected while headphones are plugged in."
     }),
     walkplay({
       id: "tanchjim-space-ii",
@@ -389,7 +574,7 @@ table.dev th { color: var(--muted); font-weight: 600; }
       shelfForm: "q",
       writeSequence: "tp65",
       preamp: { min: 0, max: 0, whole: true, offset: 0, writable: false },
-      note: "Preamp tidak ditulis (hanya band + apply RAM yang terbukti di unit ini).",
+      note: "Preamp is not written (only bands + RAM apply are proven on this unit).",
       experimental: true
     }),
     walkplay({
@@ -419,7 +604,8 @@ table.dev th { color: var(--muted); font-weight: 600; }
       checksum: true,
       needsAudioStream: true,
       afterSaveMs: 2e3,
-      note: "Di Android, KA15 hanya menjawab saat ada stream audio (aplikasi memutar audio hening otomatis)."
+      note: "On Android the KA15 only answers while audio streams (the app plays silence automatically).",
+      noteScope: "android"
     }),
     fiio({
       id: "fiio-k13-r2r",
@@ -493,7 +679,7 @@ table.dev th { color: var(--muted); font-weight: 600; }
       slots: { user: [3], labels: { 0: "Vocal", 1: "Classic", 2: "Bass", 3: "USER1", 4: "Close EQ" }, bypass: 4, picker: false, names: "none" },
       writeGapMs: 200,
       disconnectOnSave: true,
-      note: "JA11 lepas dari USB setelah SAVE; colok ulang lalu BACA DAC untuk verifikasi."
+      note: "The JA11 drops off USB after saving; plug it back in and read the DAC to verify."
     })
   ];
   var TYPE_NAMES = { PK: "PEAK", LS: "LOW SHELF", HS: "HIGH SHELF", LP: "LOW PASS", HP: "HIGH PASS", BP: "BAND PASS", AP: "ALL PASS" };
@@ -526,14 +712,14 @@ table.dev th { color: var(--muted); font-weight: 600; }
   function profileIssues(dev, profile) {
     const out = [];
     const bands = profile.bands.filter((b) => b.enabled !== false);
-    if (bands.length > dev.bands) out.push(`${dev.name} punya ${dev.bands} band; profil ini memakai ${bands.length} band aktif.`);
+    if (bands.length > dev.bands) out.push(`${dev.name} has ${dev.bands} bands; this profile uses ${bands.length}.`);
     bands.forEach((b, i) => {
       const n = `Band ${i + 1}`;
-      if (!(b.type in dev.types)) out.push(`${n}: ${TYPE_NAMES[b.type]} tidak didukung ${dev.name}.`);
-      if (b.freq < dev.freq[0] || b.freq > dev.freq[1]) out.push(`${n}: frekuensi di luar ${dev.freq[0]}\u2013${dev.freq[1]} Hz.`);
-      if (!isPass(b.type) && (b.gain < dev.gain[0] || b.gain > dev.gain[1])) out.push(`${n}: gain di luar ${dev.gain[0]}\u2026${dev.gain[1]} dB.`);
+      if (!(b.type in dev.types)) out.push(`${n}: ${TYPE_NAMES[b.type]} is not supported by ${dev.name}.`);
+      if (b.freq < dev.freq[0] || b.freq > dev.freq[1]) out.push(`${n}: frequency outside ${dev.freq[0]}\u2013${dev.freq[1]} Hz.`);
+      if (!isPass(b.type) && (b.gain < dev.gain[0] || b.gain > dev.gain[1])) out.push(`${n}: gain outside ${dev.gain[0]} to +${dev.gain[1]} dB.`);
       const [qa, qb] = qRange(dev, b.type);
-      if (b.q < qa - 1e-9 || b.q > qb + 1e-9) out.push(`${n}: Q di luar ${qa}\u2013${qb}.`);
+      if (b.q < qa - 1e-9 || b.q > qb + 1e-9) out.push(`${n}: Q outside ${qa}\u2013${qb}.`);
     });
     return out;
   }
@@ -706,7 +892,7 @@ table.dev th { color: var(--muted); font-weight: 600; }
       return { w: r.width, h: r.height, dpr };
     }
     pad() {
-      return { l: 30, r: 10, t: 10, b: 22 };
+      return { l: 30, r: 10, t: 20, b: 22 };
     }
     x(f) {
       const { w } = this.size(), p = this.pad();
@@ -740,17 +926,16 @@ table.dev th { color: var(--muted); font-weight: 600; }
       if (!w) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      const css = getComputedStyle(this.c);
-      const col = (n) => css.getPropertyValue(n).trim();
+      const col = cssColor;
       const d = this.data;
       let lo = -12, hi = 12;
-      const overlays = d.overlays || [];
+      const overlays2 = d.overlays || [];
       const curve = eqCurve(d.bands, this.grid, d.shelfForm);
       for (const v of curve) {
         lo = Math.min(lo, v - 2);
         hi = Math.max(hi, v + 2);
       }
-      for (const o of overlays) for (const f of this.grid) {
+      for (const o of overlays2) for (const f of this.grid) {
         const v = o.fn(f);
         if (Number.isFinite(v)) {
           lo = Math.min(lo, v - 2);
@@ -762,7 +947,7 @@ table.dev th { color: var(--muted); font-weight: 600; }
       ctx.lineWidth = 1;
       ctx.strokeStyle = col("--grid");
       ctx.fillStyle = col("--muted");
-      ctx.font = "10px " + col("--font");
+      ctx.font = "11px " + cssFont();
       for (const f of [20, 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1e3, 2e3, 3e3, 4e3, 5e3, 6e3, 7e3, 8e3, 9e3, 1e4, 2e4]) {
         const X = Math.round(this.x(f)) + 0.5;
         ctx.globalAlpha = [100, 1e3, 1e4].includes(f) ? 0.9 : 0.35;
@@ -772,10 +957,13 @@ table.dev th { color: var(--muted); font-weight: 600; }
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
-      for (const [f, t] of [[100, "100"], [1e3, "1K"], [1e4, "10K"]]) {
-        ctx.textAlign = "center";
-        ctx.fillText(t, this.x(f), h - 6);
+      const ticks = w < 520 ? [[100, "100"], [1e3, "1K"], [1e4, "10K"]] : [[20, "20"], [50, "50"], [100, "100"], [200, "200"], [500, "500"], [1e3, "1K"], [2e3, "2K"], [5e3, "5K"], [1e4, "10K"], [2e4, "20K"]];
+      for (const [f, t] of ticks) {
+        ctx.textAlign = f === 20 ? "left" : f === 2e4 ? "right" : "center";
+        ctx.fillText(t + (f === 2e4 ? " Hz" : ""), this.x(f), h - 6);
       }
+      ctx.textAlign = "right";
+      ctx.fillText("dB", p.l - 4, 11);
       const step = this.range[1] - this.range[0] > 30 ? 12 : 6;
       for (let db = this.range[0]; db <= this.range[1]; db += step) {
         const Y = Math.round(this.y(db)) + 0.5;
@@ -786,9 +974,9 @@ table.dev th { color: var(--muted); font-weight: 600; }
         ctx.stroke();
         ctx.globalAlpha = 1;
         ctx.textAlign = "right";
-        ctx.fillText((db > 0 ? "+" : "") + db, p.l - 4, Y + 3);
+        ctx.fillText((db > 0 ? "+" : db < 0 ? "\u2212" : "") + Math.abs(db), p.l - 4, Y + 3);
       }
-      for (const o of overlays) {
+      for (const o of overlays2) {
         ctx.strokeStyle = o.color;
         ctx.lineWidth = o.width || 1.5;
         ctx.setLineDash(o.dash || []);
@@ -833,11 +1021,11 @@ table.dev th { color: var(--muted); font-weight: 600; }
           ctx.beginPath();
           ctx.arc(X, Y, sel ? 11 : 9.5, 0, Math.PI * 2);
           ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = col("--bg");
+          ctx.lineWidth = sel ? 2 : 1.75;
+          ctx.strokeStyle = sel ? col("--surface") : col("--curve");
           ctx.stroke();
-          ctx.fillStyle = sel ? "#fff" : col("--node-text");
-          ctx.font = "600 11px " + col("--font");
+          ctx.fillStyle = sel ? col("--accent-ink") : col("--node-text");
+          ctx.font = "600 11px " + cssFont();
           ctx.textAlign = "center";
           ctx.fillText(String(i + 1), X, Y + 4);
           ctx.globalAlpha = 1;
@@ -911,6 +1099,17 @@ table.dev th { color: var(--muted); font-weight: 600; }
       this.h.q && this.h.q(sel, b.q * Math.pow(1.1, e.deltaY > 0 ? -1 : 1));
     }
   };
+  var probe;
+  function cssColor(name) {
+    if (!probe) {
+      probe = document.createElement("i");
+      probe.style.display = "none";
+      document.body.append(probe);
+    }
+    probe.style.color = `var(${name})`;
+    return getComputedStyle(probe).color;
+  }
+  var cssFont = () => getComputedStyle(document.body).fontFamily;
   function miniCurve(canvas, bands, shelfForm) {
     const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth || 90, h = canvas.clientHeight || 28;
     canvas.width = w * dpr;
@@ -984,7 +1183,7 @@ table.dev th { color: var(--muted); font-weight: 600; }
         } };
         const timer = setTimeout(() => {
           w.done = true;
-          reject(new Error("Request timeout: DAC tidak menjawab"));
+          reject(new Error("Request timeout: the DAC did not answer"));
         }, timeout);
         this.waiters.push(w);
         this.send(id, data).catch((e) => {
@@ -1096,7 +1295,7 @@ table.dev th { color: var(--muted); font-weight: 600; }
         window[cb] = (res) => {
           delete window[cb];
           const r = JSON.parse(res);
-          if (!r.ok) return reject(new Error(r.error || "Izin USB ditolak"));
+          if (!r.ok) return reject(new Error(r.error || "USB permission denied"));
           const dev = findDevice(r.vid, r.pid, r.productName);
           const t = new _AndroidTransport(r, dev);
           resolve({ transport: t, dev });
@@ -1187,26 +1386,26 @@ table.dev th { color: var(--muted); font-weight: 600; }
   }
   function plan(dev, profile, targetSlot) {
     const active = profile.bands.filter((b) => b.enabled !== false);
-    if (active.length > dev.bands) throw new Error(`Maksimal ${dev.bands} band untuk ${dev.name}.`);
+    if (active.length > dev.bands) throw new Error(`${dev.name} takes at most ${dev.bands} bands.`);
     const list = [...active];
     if (dev.fixedBandCount) while (list.length < dev.bands) list.push({ type: "PK", freq: 100, gain: 0, q: 1 });
     const bands = list.map((b, i) => {
       const code = dev.types[b.type];
-      if (code === void 0) throw new Error(`Band ${i + 1}: tipe ${b.type} tidak didukung ${dev.name}.`);
+      if (code === void 0) throw new Error(`Band ${i + 1}: filter type ${b.type} is not supported by ${dev.name}.`);
       const gain10 = isPass(b.type) ? 0 : tenthsDown(b.gain);
       const qn = b.q * qScale(dev, b.type);
-      if (qn < dev.qReg[0] - 1e-9 || qn > dev.qReg[1] + 1e-9) throw new Error(`Band ${i + 1}: Q ${b.q} di luar jangkauan DAC.`);
+      if (qn < dev.qReg[0] - 1e-9 || qn > dev.qReg[1] + 1e-9) throw new Error(`Band ${i + 1}: Q ${b.q} is outside the DAC's range.`);
       return { index: i, gain10, freq: Math.round(b.freq), q100: Math.floor(qn * 100 + 0.5), type: code };
     });
     const warnings = [];
     let pre = effectivePreamp(profile, dev.shelfForm);
     pre = dev.preamp.whole ? Math.floor(pre + 1e-6) : Math.floor(pre * 10 + 1e-6) / 10;
     if (pre > dev.preamp.max) {
-      warnings.push(`Preamp dibatasi ke ${dev.preamp.max} dB.`);
+      warnings.push(`Preamp limited to ${dev.preamp.max} dB.`);
       pre = dev.preamp.max;
     }
     if (pre < dev.preamp.min) {
-      warnings.push(`Preamp dibatasi ke ${dev.preamp.min} dB.`);
+      warnings.push(`Preamp limited to ${dev.preamp.min} dB.`);
       pre = dev.preamp.min;
     }
     const preamp10 = Math.round(pre * 10) + Math.round(dev.preamp.offset * 10);
@@ -1311,24 +1510,49 @@ table.dev th { color: var(--muted); font-weight: 600; }
       const st = await this.retry(() => this.readBody());
       if (!this.dev.snowsky && !st.bypass) {
         const closing = (await this.q(SLOT))[6];
-        if (closing !== st.slot) throw new Error("Slot aktif berubah saat membaca; coba lagi.");
+        if (closing !== st.slot) throw new Error("The active slot changed while reading; try again.");
       }
       st.names = early ? names : await this.readNames();
       return st;
     }
     async select(slot) {
-      if (!this.dev.slots.user.includes(slot)) throw new Error("Bukan slot USER yang bisa ditulis.");
+      if (!this.dev.slots.user.includes(slot)) throw new Error("Not a writable USER slot.");
       await this.setFrame(SLOT, [slot], this.dev.snowsky);
       await this.link.sleep(300);
       const got = (await this.retry(() => this.q(SLOT)))[6];
-      if (got !== slot) throw new Error(`DAC melaporkan slot ${got}, bukan ${slot}.`);
+      if (got !== slot) throw new Error(`The DAC reports slot ${got}, not ${slot}.`);
       return got;
+    }
+    /**
+     * Read several USER slots. The DAC only reports its active slot, so each slot is selected in turn
+     * (sound changes briefly), then the slot that was active before is selected again and checked.
+     * Returns [{slot, name, state}] in the order asked.
+     */
+    async readSlots(slots, onProgress = () => {
+    }) {
+      const before = await this.read();
+      const out = [];
+      try {
+        for (let i = 0; i < slots.length; i++) {
+          onProgress(i, slots.length, slots[i]);
+          await this.select(slots[i]);
+          const state = await this.retry(() => this.readBody(slots[i]));
+          out.push({ slot: slots[i], name: before.names?.[slots[i]] || "", state });
+        }
+      } finally {
+        await this.setFrame(SLOT, [before.slot], this.dev.snowsky);
+        await this.link.sleep(300);
+        const got = (await this.retry(() => this.q(SLOT)))[6];
+        if (got !== before.slot) throw new Error(`Could not switch the DAC back to its original slot (it reports ${got}, expected ${before.slot}).`);
+      }
+      onProgress(slots.length, slots.length);
+      return out;
     }
     async rename(slot, name) {
       const s = this.dev.slots;
-      if (s.names === "none") throw new Error("Nama slot tidak disimpan di DAC ini.");
+      if (s.names === "none") throw new Error("This DAC does not store slot names.");
       const clean = name.normalize("NFD").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, s.nameLength);
-      if (!clean) throw new Error("Nama hanya boleh A\u2013Z dan 0\u20139.");
+      if (!clean) throw new Error("Names can only use A\u2013Z and 0\u20139.");
       const sorted = [...s.user].sort((a, b) => a - b);
       const idx = s.names === "slot" ? slot : sorted.indexOf(slot);
       const data = s.names === "slot" ? [idx, ...[...clean].map((c) => c.charCodeAt(0)), ...Array(s.nameLength - clean.length).fill(0)] : [idx, ...[...clean].map((c) => c.charCodeAt(0)), ...Array(s.nameLength - clean.length).fill(0)];
@@ -1364,7 +1588,7 @@ table.dev th { color: var(--muted); font-weight: 600; }
           await this.link.send(this.rid, saveFrame);
         } catch {
         }
-        return { ok: true, pending: true, warnings: [...p.warnings, "DAC akan terputus setelah SAVE. Colok ulang lalu BACA DAC untuk verifikasi."], plan: p };
+        return { ok: true, pending: true, warnings: [...p.warnings, "The DAC disconnects after saving. Plug it back in and read it to verify."], plan: p };
       }
       if (dev.consumeEchoes) {
         try {
@@ -1377,13 +1601,13 @@ table.dev th { color: var(--muted); font-weight: 600; }
       let after;
       if (dev.snowsky) {
         const s = (await this.retry(() => this.q(SLOT)))[6];
-        if (s !== slot) throw new Error(`Setelah SAVE DAC di slot ${s}, bukan ${slot}.`);
+        if (s !== slot) throw new Error(`After saving, the DAC is on slot ${s}, not ${slot}.`);
         after = await this.retry(() => this.readBody(s));
         after.names = before.names;
       } else after = await this.retry(() => this.read());
       tick("verifikasi");
       const ok = matches(p, after);
-      return { ok, problems: ok ? [] : ["register berbeda setelah dibaca ulang"], warnings: p.warnings, state: after, plan: p };
+      return { ok, problems: ok ? [] : ["values read back differ from what was sent"], warnings: p.warnings, state: after, plan: p };
     }
   };
 
@@ -1474,11 +1698,11 @@ table.dev th { color: var(--muted); font-weight: 600; }
   }
   function computeIir(freq, gain, q, code, rate = 96e3, wrap = false) {
     const v = scaled(freq, gain, q, code, rate);
-    if (!v.every(Number.isFinite)) throw new Error(`Filter ${freq} Hz Q ${q} tidak punya biquad yang valid (Q shelf terlalu tinggi untuk gain ini).`);
+    if (!v.every(Number.isFinite)) throw new Error(`The ${freq} Hz filter has no valid biquad at Q ${q} (shelf Q too high for this gain).`);
     const out = new Uint8Array(20);
     v.forEach((x, i) => {
       const k = i < 3 ? jsRound(x) : -jsRound(-x);
-      if (!wrap && (k > 2147483647 || k < -2147483648)) throw new Error(`Koefisien filter ${freq} Hz melebihi Q30; kurangi gain atau ubah Q.`);
+      if (!wrap && (k > 2147483647 || k < -2147483648)) throw new Error(`The ${freq} Hz filter overflows the DAC's coefficient range; lower the gain or change Q.`);
       const n = toInt32(k);
       out[i * 4] = n & 255;
       out[i * 4 + 1] = n >> 8 & 255;
@@ -1535,7 +1759,7 @@ table.dev th { color: var(--muted); font-weight: 600; }
   }
   function plan2(dev, profile) {
     const active = profile.bands.filter((b) => b.enabled !== false);
-    if (active.length > dev.bands) throw new Error(`Maksimal ${dev.bands} band untuk ${dev.name}.`);
+    if (active.length > dev.bands) throw new Error(`${dev.name} takes at most ${dev.bands} bands.`);
     let hsOffset = 0;
     const warnings = [];
     const bands = [];
@@ -1546,7 +1770,7 @@ table.dev th { color: var(--muted); font-weight: 600; }
         bands.push({ index: i, freq: f.freq, gain: 0, q: f.q, code: 2, qScale: 1, rate: dev.coefRate, wrap: dev.wrapQ30 });
         continue;
       }
-      if (!(b.type in dev.types)) throw new Error(`Band ${i + 1}: tipe ${b.type} tidak didukung ${dev.name}.`);
+      if (!(b.type in dev.types)) throw new Error(`Band ${i + 1}: filter type ${b.type} is not supported by ${dev.name}.`);
       let type = b.type, gain = isPass(b.type) ? 0 : b.gain;
       if (dev.emulation === "micro-hs-as-ls" && type === "HS") {
         type = "LS";
@@ -1559,11 +1783,11 @@ table.dev th { color: var(--muted); font-weight: 600; }
     pre = Math.floor(pre + 1e-6);
     if (!dev.preamp.writable) pre = 0;
     if (pre > dev.preamp.max) {
-      warnings.push(`Preamp dibatasi ke ${dev.preamp.max} dB (kurva akan sedikit lebih pelan).`);
+      warnings.push(`Preamp limited to ${dev.preamp.max} dB (the curve plays slightly quieter).`);
       pre = dev.preamp.max;
     }
     if (pre < dev.preamp.min) {
-      warnings.push(`Preamp dibatasi ke ${dev.preamp.min} dB.`);
+      warnings.push(`Preamp limited to ${dev.preamp.min} dB.`);
       pre = dev.preamp.min;
     }
     bands.forEach((b) => computeIir(b.freq, b.gain, b.q, b.code, b.rate, b.wrap));
@@ -1781,7 +2005,7 @@ table.dev th { color: var(--muted); font-weight: 600; }
       let qv = q ? parseFloat(q[1]) : type === "LS" || type === "HS" ? 0.707 : 0.707;
       out.bands.push({ type, freq: parseFloat(fc[1]), gain: g ? parseFloat(g[1]) : 0, q: qv, enabled: f[1].toUpperCase() === "ON" });
     }
-    if (!out.bands.length) throw new Error('Tidak ada baris "Filter N: ON PK Fc \u2026 Hz Gain \u2026 dB Q \u2026" yang dikenali.');
+    if (!out.bands.length) throw new Error('No "Filter N: ON PK Fc \u2026 Hz Gain \u2026 dB Q \u2026" lines found.');
     return out;
   }
   function toApo(profile, preampDb) {
@@ -1796,7 +2020,7 @@ table.dev th { color: var(--muted); font-weight: 600; }
   function parseJsonEq(text) {
     const j = JSON.parse(text);
     const list = j.filters || j.bands || j.eq || j.peq || (Array.isArray(j) ? j : null);
-    if (!list) throw new Error('JSON tidak berisi "filters".');
+    if (!list) throw new Error('The JSON has no "filters" list.');
     const map = { PK: "PK", PEAK: "PK", PEAKING: "PK", LSQ: "LS", LS: "LS", LOWSHELF: "LS", LOW_SHELF: "LS", HSQ: "HS", HS: "HS", HIGHSHELF: "HS", HIGH_SHELF: "HS", LP: "LP", LOWPASS: "LP", HP: "HP", HIGHPASS: "HP" };
     const bands = list.map((f) => ({
       type: map[String(f.type || f.filterType || "PK").toUpperCase().replace(/\s/g, "")] || "PK",
@@ -1821,7 +2045,7 @@ table.dev th { color: var(--muted); font-weight: 600; }
       if (f > 0 && Number.isFinite(v)) pts.push([f, v]);
     }
     pts.sort((a, b) => a[0] - b[0]);
-    if (pts.length < 10) throw new Error('File respons frekuensi perlu minimal 10 baris "frekuensi, dB".');
+    if (pts.length < 10) throw new Error('A frequency-response file needs at least 10 "frequency, dB" lines.');
     return pts;
   }
 
@@ -1952,31 +2176,45 @@ table.dev th { color: var(--muted); font-weight: 600; }
       if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
       else if (k === "class") e.className = v;
       else if (k === "html") e.innerHTML = v;
-      else if (v !== void 0 && v !== false) e.setAttribute(k, v === true ? "" : v);
+      else if (v !== void 0 && v !== false && v !== null) e.setAttribute(k, v === true ? "" : v);
     }
-    for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(k));
+    for (const k of kids.flat()) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(k));
     return e;
+  };
+  var icon = (id, cls) => {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    if (cls) s.setAttribute("class", cls);
+    const u = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    u.setAttribute("href", "#" + id);
+    s.append(u);
+    return s;
   };
   var uid = () => Math.random().toString(36).slice(2, 10);
   var clamp = (v, a, b) => Math.min(Math.max(v, a), b);
-  var ICONS = ["\u{1F3A7}", "\u{1F319}", "\u{1F343}", "\u2B50", "\u2600\uFE0F", "\u26F0\uFE0F", "\u{1F3B5}", "\u{1F50A}", "\u2764\uFE0F", "\u26A1", "\u{1F30A}", "\u{1F525}", "\u{1F3B8}", "\u{1F3BB}", "\u{1F941}", "\u{1F3A4}"];
+  var r1 = (v) => Math.round(v * 10) / 10;
+  var fmtG = (g) => (g > 0 ? "+" : g < 0 ? "\u2212" : "") + Math.abs(g).toFixed(1);
+  var PROFILE_ICONS = ["headphones", "music", "mic", "speaker", "bolt", "moon", "star"];
+  var EMOJI_ICON = { "\u{1F3A7}": "headphones", "\u{1F50A}": "speaker", "\u{1F3A4}": "mic", "\u26A1": "bolt", "\u{1F319}": "moon", "\u2B50": "star", "\u{1F3B5}": "music", "\u{1F3B8}": "music", "\u{1F3BB}": "music", "\u{1F941}": "music" };
+  var iconOf = (p) => PROFILE_ICONS.includes(p.icon) ? p.icon : EMOJI_ICON[p.icon] || "headphones";
   var KEY = "kurvaeq.v1";
   var starter = () => [
-    { id: uid(), name: "BASS BOOST", sub: "contoh", icon: "\u{1F50A}", preampMode: "auto", preamp: 0, bands: [{ type: "LS", freq: 105, gain: 6, q: 0.7, enabled: true }] },
-    { id: uid(), name: "VOKAL LEMBUT", sub: "contoh", icon: "\u{1F3A4}", preampMode: "auto", preamp: 0, bands: [{ type: "PK", freq: 3e3, gain: -3, q: 1.2, enabled: true }, { type: "PK", freq: 6500, gain: -2, q: 2, enabled: true }] },
-    { id: uid(), name: "TREBLE BOOST", sub: "contoh", icon: "\u26A1", preampMode: "auto", preamp: 0, bands: [{ type: "HS", freq: 8e3, gain: 4, q: 0.7, enabled: true }] },
-    { id: uid(), name: "FLAT", sub: "tanpa EQ", icon: "\u{1F3A7}", preampMode: "auto", preamp: 0, bands: [] }
+    { id: uid(), name: "Bass boost", sub: "Starter", icon: "speaker", preampMode: "auto", preamp: 0, bands: [{ type: "LS", freq: 105, gain: 6, q: 0.7, enabled: true }] },
+    { id: uid(), name: "Softer vocals", sub: "Starter", icon: "mic", preampMode: "auto", preamp: 0, bands: [{ type: "PK", freq: 3e3, gain: -3, q: 1.2, enabled: true }, { type: "PK", freq: 6500, gain: -2, q: 2, enabled: true }] },
+    { id: uid(), name: "Treble boost", sub: "Starter", icon: "bolt", preampMode: "auto", preamp: 0, bands: [{ type: "HS", freq: 8e3, gain: 4, q: 0.7, enabled: true }] },
+    { id: uid(), name: "Flat", sub: "No EQ", icon: "headphones", preampMode: "auto", preamp: 0, bands: [] }
   ];
+  var QUICK_STARTS = { "Bass boost": [{ type: "LS", freq: 105, gain: 6, q: 0.7 }], "Softer vocals": [{ type: "PK", freq: 3e3, gain: -3, q: 1.2 }, { type: "PK", freq: 6500, gain: -2, q: 2 }], "Treble boost": [{ type: "HS", freq: 8e3, gain: 4, q: 0.7 }] };
   var S;
   try {
     S = JSON.parse(localStorage.getItem(KEY));
   } catch {
     S = null;
   }
-  if (!S || !Array.isArray(S.profiles)) S = { profiles: starter(), currentId: null, targetDevId: DEVICES[0].id, onDac: null, tune: { tgtKind: "custom", bass: 6, tilt: -0.6 }, ae: { boost: 6 } };
-  if (!S.currentId || !S.profiles.find((p) => p.id === S.currentId)) S.currentId = S.profiles[0]?.id;
-  S.tune || (S.tune = { tgtKind: "custom", bass: 6, tilt: -0.6 });
-  S.ae || (S.ae = { boost: 6 });
+  if (!S || !Array.isArray(S.profiles)) S = { profiles: starter(), currentId: null, targetDevId: DEVICES[0].id, onDac: null, tune: {}, ae: {} };
+  S.tune = { tgtKind: "custom", bass: 6, tilt: -0.6, ...S.tune || {} };
+  S.ae = { boost: 6, shelves: true, ...S.ae || {} };
+  if (!S.profiles.some((p) => !p.archived)) S.profiles.unshift(starter()[3]);
+  if (!S.currentId || !S.profiles.find((p) => p.id === S.currentId && !p.archived)) S.currentId = S.profiles.find((p) => !p.archived).id;
   var hist = {};
   var selected = 0;
   var saveTimer;
@@ -1999,6 +2237,9 @@ table.dev th { color: var(--muted); font-weight: 600; }
     for (let i = 0; i < s.length; i++) h = h * 31 + s.charCodeAt(i) | 0;
     return h;
   };
+  var isOnDac = (p) => !!(S.onDac && conn.dev && S.onDac.devId === conn.dev.id && S.onDac.profileId === p.id && S.onDac.hash === hashOf(p) && (conn.dev.family !== "fiio" || S.onDac.slot === conn.slot));
+  var slotLabel = (s) => conn.dev?.slots?.labels?.[s] || `Slot ${s}`;
+  var slotName = (s) => conn.state?.names?.[s] || slotLabel(s);
   var lastKey = null;
   var lastAt = 0;
   function mutate(fn, key) {
@@ -2015,7 +2256,8 @@ table.dev th { color: var(--muted); font-weight: 600; }
     lastAt = now;
     fn(p);
     save();
-    renderEq();
+    renderEditor();
+    renderLibrary();
   }
   function undo(dir) {
     const p = cur(), h = hist[p.id];
@@ -2030,14 +2272,14 @@ table.dev th { color: var(--muted); font-weight: 600; }
     lastKey = null;
     selected = clamp(selected, 0, Math.max(0, p.bands.length - 1));
     save();
-    renderEq();
+    renderEditor();
+    renderLibrary();
   }
   var toastTimer;
-  function toast(msg, action, ms = 3500) {
+  function toast(msg, action, ms = 4e3) {
     const t = $("#toast");
     t.hidden = false;
-    t.innerHTML = "";
-    t.append(el("span", {}, msg));
+    t.replaceChildren(el("span", {}, msg));
     if (action) t.append(el("button", { onclick: () => {
       t.hidden = true;
       action.fn();
@@ -2047,25 +2289,60 @@ table.dev th { color: var(--muted); font-weight: 600; }
       t.hidden = true;
     }, ms);
   }
-  function modal(title, body, buttons) {
-    const m = $("#modal");
-    m.hidden = false;
-    $("#modalTitle").textContent = title;
-    const b = $("#modalBody");
-    b.innerHTML = "";
-    b.append(...[].concat(body));
-    const bt = $("#modalBtns");
-    bt.innerHTML = "";
+  document.querySelectorAll("dialog").forEach((d) => {
+    d.addEventListener("click", (e) => {
+      if (e.target === d || e.target.closest("[data-close]")) d.close();
+    });
+  });
+  function textSheet(title, body, actions = []) {
+    const d = $("#textSheet");
+    $("#textTitle").textContent = title;
+    const foot = el("div", { class: "sheet-actions" }, actions.map((a) => el("button", {
+      class: "btn " + (a.primary ? "primary" : ""),
+      onclick: async () => {
+        if (await a.fn?.() !== false) d.close();
+      }
+    }, a.label)));
+    $("#textBody").replaceChildren(...[].concat(body), actions.length ? foot : "");
+    d.showModal();
+    return d;
+  }
+  function menu(btn, box) {
     const close = () => {
-      m.hidden = true;
+      box.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
     };
-    for (const x of buttons) bt.append(el("button", { class: "pill " + (x.cls || ""), onclick: async () => {
-      if (await x.fn?.() !== false) close();
-    } }, x.label));
-    m.onclick = (e) => {
-      if (e.target === m) close();
-    };
-    return close;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = box.hidden;
+      document.querySelectorAll(".menu").forEach((m) => {
+        m.hidden = true;
+      });
+      box.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      if (open) box.querySelector("button")?.focus();
+    });
+    box.addEventListener("click", (e) => {
+      if (e.target.closest("button")) close();
+    });
+    box.addEventListener("keydown", (e) => {
+      const items = [...box.querySelectorAll("button")], i = items.indexOf(document.activeElement);
+      if (e.key === "Escape") {
+        close();
+        btn.focus();
+      }
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        items[(i + 1) % items.length].focus();
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        items[(i - 1 + items.length) % items.length].focus();
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (!box.hidden && !box.contains(e.target)) close();
+    });
   }
   function download(name, text, type = "text/plain") {
     if (window.ContourAndroid && window.ContourAndroid.saveFile) {
@@ -2093,40 +2370,244 @@ table.dev th { color: var(--muted); font-weight: 600; }
       f.click();
     });
   }
-  var fmtG = (g) => (g > 0 ? "+" : "") + g.toFixed(1);
-  var logLines = [];
-  function log(dir, id, d) {
-    const line = `${(/* @__PURE__ */ new Date()).toISOString().slice(11, 23)} ${dir} ${id.toString(16).padStart(2, "0")} ${hex(d).replace(/( 00)+$/, "")}`;
-    logLines.push(line);
-    if (logLines.length > 400) logLines.shift();
-    if ($("#view-dac").classList.contains("on")) {
-      const pre = $("#log");
-      pre.textContent = logLines.join("\n");
+  var themeIcon = { system: "i-monitor", light: "i-sun", dark: "i-moon" };
+  function currentTheme() {
+    try {
+      return localStorage.getItem("kurvaeq.theme") || "system";
+    } catch {
+      return "system";
     }
   }
+  function applyTheme(t) {
+    if (t === "system") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    try {
+      localStorage.setItem("kurvaeq.theme", t);
+    } catch {
+    }
+    document.querySelectorAll("#themeMenu button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.theme === t)));
+    $("#themeIcon").setAttribute("href", "#" + themeIcon[t]);
+    $("#themeBtn").setAttribute("aria-label", `Theme: ${t === "system" ? "match system" : t}`);
+    redrawAll();
+  }
+  menu($("#themeBtn"), $("#themeMenu"));
+  document.querySelectorAll("#themeMenu button").forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.theme)));
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => redrawAll());
+  function redrawAll() {
+    try {
+      drawGraph();
+      renderLibrary();
+    } catch {
+    }
+  }
+  var logLines = [];
+  var stamp = () => (/* @__PURE__ */ new Date()).toISOString().slice(11, 23);
+  function log(dir, id, d) {
+    logLines.push(`${stamp()} ${dir} ${id.toString(16).padStart(2, "0")} ${hex(d).replace(/( 00)+$/, "")}`);
+    if (logLines.length > 400) logLines.shift();
+    const pre = document.querySelector("#logPre");
+    if (pre) pre.textContent = logLines.join("\n");
+  }
   var note = (msg) => {
-    logLines.push(`${(/* @__PURE__ */ new Date()).toISOString().slice(11, 23)} -- ${msg}`);
+    logLines.push(`${stamp()} -- ${msg}`);
     if (logLines.length > 400) logLines.shift();
   };
-  document.querySelectorAll("#tabs button").forEach((b) => b.onclick = () => show(b.dataset.view));
-  function show(v) {
-    document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.view === v));
-    document.querySelectorAll(".view").forEach((s) => s.classList.toggle("on", s.id === "view-" + v));
-    if (v === "eq") renderEq();
-    if (v === "library") renderLibrary();
-    if (v === "tune") renderTune();
-    if (v === "dac") renderDac();
+  var lib = $("#library");
+  var scrim = $("#scrim");
+  var openLib = (open) => {
+    lib.classList.toggle("open", open);
+    scrim.hidden = !open;
+  };
+  $("#openLibrary").onclick = () => openLib(true);
+  $("#closeLibrary").onclick = () => openLib(false);
+  scrim.onclick = () => openLib(false);
+  function libItem(p) {
+    const c = el("canvas", { "aria-hidden": "true" });
+    const pick = () => {
+      S.currentId = p.id;
+      selected = 0;
+      save();
+      openLib(false);
+      renderAll();
+    };
+    const li = el("li", {}, el(
+      "div",
+      {
+        class: "lib-item",
+        role: "button",
+        tabindex: "0",
+        "aria-current": String(p.id === S.currentId),
+        onclick: pick,
+        onkeydown: (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            pick();
+          }
+        }
+      },
+      el("span", { class: "pic" }, icon("p-" + iconOf(p))),
+      el(
+        "span",
+        {},
+        el("div", { class: "nm" }, p.name || "Untitled"),
+        el("div", { class: "sub" }, isOnDac(p) ? el("span", { class: "badge" }, icon("i-check"), "On DAC") : p.sub || `${p.bands.filter((b) => b.enabled !== false).length} bands`)
+      ),
+      c
+    ));
+    requestAnimationFrame(() => miniCurve(c, p.bands, targetDev().shelfForm));
+    return li;
   }
-  $("#connChip").onclick = () => show("dac");
+  function renderLibrary() {
+    const active = S.profiles.filter((p) => !p.archived), arch = S.profiles.filter((p) => p.archived);
+    $("#libList").replaceChildren(...active.map(libItem));
+    $("#archList").replaceChildren(...arch.map((p) => {
+      const li = libItem(p);
+      li.firstChild.append(el("button", { class: "btn ghost small", onclick: (e) => {
+        e.stopPropagation();
+        p.archived = false;
+        save();
+        renderLibrary();
+      } }, "Restore"));
+      return li;
+    }));
+    $("#archWrap").hidden = !arch.length;
+  }
+  function addProfile(p) {
+    const n = { id: uid(), icon: "headphones", sub: "", preampMode: "auto", preamp: 0, bands: [], ...p };
+    S.profiles.unshift(n);
+    S.currentId = n.id;
+    selected = 0;
+    save();
+    return n;
+  }
+  $("#newProfile").onclick = () => {
+    addProfile({ name: "New profile" });
+    renderAll();
+    openLib(false);
+    $("#profName").focus();
+    $("#profName").select();
+  };
+  $("#importText").onclick = () => {
+    const name = el("input", { type: "text", placeholder: "Profile name, e.g. the IEM it is for" });
+    const ta = el("textarea", { placeholder: "Preamp: -6.2 dB\nFilter 1: ON PK Fc 105 Hz Gain -2.3 dB Q 0.70\n\u2026", "aria-label": "EQ text" });
+    textSheet("Import EQ text", [
+      el("p", { class: "muted" }, "Paste Equalizer APO, AutoEQ or squig.link parametric text, or JSON. Two-channel files use the first channel."),
+      el("label", { class: "field" }, el("span", {}, "Name"), name),
+      ta,
+      el("div", {}, el("button", { class: "btn small", onclick: async () => {
+        const f = await pickFile(".txt,.json,.csv");
+        if (f) {
+          ta.value = f.text;
+          name.value || (name.value = f.name.replace(/\.[^.]+$/, ""));
+        }
+      } }, icon("i-upload"), "Choose file\u2026"))
+    ], [{ label: "Import", primary: true, fn: () => {
+      try {
+        const r = parseEqText(ta.value);
+        const p = addProfile({ name: name.value.trim() || "Imported", sub: r.channels > 1 ? "Imported (first channel)" : "Imported", bands: r.bands, preamp: r.preamp, preampMode: "auto" });
+        const iss = profileIssues(targetDev(), p);
+        renderAll();
+        openLib(false);
+        toast(`Imported ${r.bands.length} bands` + (iss.length ? ` \u2014 check the notes under the bands` : ""));
+      } catch (e) {
+        toast(e.message);
+        return false;
+      }
+    } }]);
+  };
+  $("#backupBtn").onclick = () => download("kurvaeq-library.json", JSON.stringify({ app: "KurvaEQ", version: 1, profiles: S.profiles }, null, 1), "application/json");
+  $("#restoreBtn").onclick = async () => {
+    const f = await pickFile(".json");
+    if (!f) return;
+    try {
+      const j = JSON.parse(f.text);
+      const ps = (j.profiles || []).filter((p) => Array.isArray(p.bands)).map((p) => ({ ...p, id: uid() }));
+      S.profiles.push(...ps);
+      save();
+      renderLibrary();
+      toast(`Added ${ps.length} profiles from the backup`);
+    } catch (e) {
+      toast("That file is not a KurvaEQ backup: " + e.message);
+    }
+  };
+  $("#profName").addEventListener("input", (e) => {
+    cur().name = e.target.value.slice(0, 40);
+    save();
+    renderLibrary();
+  });
+  $("#profName").addEventListener("blur", (e) => {
+    if (!e.target.value.trim()) {
+      cur().name = "Untitled";
+      e.target.value = "Untitled";
+      save();
+      renderLibrary();
+    }
+  });
+  $("#profSub").addEventListener("input", (e) => {
+    cur().sub = e.target.value.slice(0, 60);
+    save();
+    renderLibrary();
+  });
+  [$("#profName"), $("#profSub")].forEach((i) => i.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") e.target.blur();
+  }));
+  $("#profIcon").onclick = () => {
+    const p = cur();
+    const grid = el("div", { class: "icons", role: "group", "aria-label": "Icons" }, PROFILE_ICONS.map((k) => el("button", {
+      "aria-pressed": String(iconOf(p) === k),
+      "aria-label": k,
+      onclick: () => {
+        p.icon = k;
+        save();
+        renderAll();
+        $("#textSheet").close();
+      }
+    }, icon("p-" + k))));
+    textSheet("Profile icon", [grid]);
+  };
+  $("#undo").onclick = () => undo(-1);
+  $("#redo").onclick = () => undo(1);
+  menu($("#profMenuBtn"), $("#profMenu"));
+  $("#profMenu").addEventListener("click", (e) => {
+    const act = e.target.closest("button")?.dataset.act, p = cur();
+    if (!act) return;
+    const apo = () => toApo(p, effectivePreamp(p, targetDev().shelfForm));
+    if (act === "duplicate") {
+      const n = { ...structuredClone(p), id: uid(), name: `${p.name} copy`, archived: false };
+      S.profiles.splice(S.profiles.indexOf(p), 0, n);
+      S.currentId = n.id;
+      save();
+      renderAll();
+    }
+    if (act === "copyApo") navigator.clipboard?.writeText(apo()).then(() => toast("APO text copied"), () => toast("Copy was blocked by the browser"));
+    if (act === "exportApo") download(`${(p.name || "profile").replace(/[^\w-]+/g, "_")}.txt`, apo());
+    if (act === "archive" || act === "delete") {
+      if (S.profiles.filter((x) => !x.archived).length <= 1) return toast("Keep at least one profile. Create another first.");
+      const i = S.profiles.indexOf(p);
+      if (act === "archive") p.archived = true;
+      else S.profiles.splice(i, 1);
+      S.currentId = S.profiles.find((x) => !x.archived).id;
+      selected = 0;
+      save();
+      renderAll();
+      toast(`${act === "archive" ? "Archived" : "Deleted"} \u201C${p.name}\u201D`, { label: "Undo", fn: () => {
+        if (act === "archive") p.archived = false;
+        else S.profiles.splice(i, 0, p);
+        S.currentId = p.id;
+        save();
+        renderAll();
+      } }, 6e3);
+    }
+  });
   var graph = new Graph($("#graph"), {
     select: (i) => {
       selected = i;
-      renderEq();
+      renderEditor();
     },
     drag: (i, f, g) => mutate((p) => {
       const d = targetDev(), b = p.bands[i];
       b.freq = Math.round(clamp(f, d.freq[0], d.freq[1]));
-      if (!isPass(b.type)) b.gain = Math.round(clamp(g, d.gain[0], d.gain[1]) * 10) / 10;
+      if (!isPass(b.type)) b.gain = r1(clamp(g, d.gain[0], d.gain[1]));
     }, "drag" + i),
     q: (i, q) => mutate((p) => {
       const b = p.bands[i];
@@ -2136,271 +2617,302 @@ table.dev th { color: var(--muted); font-weight: 600; }
     add: (f, g) => addBand(f, g),
     remove: (i) => removeBand(i)
   });
+  function targetPts() {
+    const t = S.tune;
+    if (t.tgtKind === "flat") return makeTarget("flat", 0, 0);
+    if (t.tgtKind === "file" && t.tgt) return t.tgt;
+    return makeTarget("custom", t.bass, t.tilt);
+  }
+  function overlays() {
+    const t = S.tune;
+    if (!t.meas) return [];
+    const m = normalise(t.meas), tg = normalise(targetPts());
+    const p = cur(), d = targetDev();
+    const grid = [...Array(200)].map((_, i) => 20 * Math.pow(1e3, i / 199));
+    const eq = eqCurve(p.bands, grid, d.shelfForm);
+    const res = (f) => sampleCurve(m, f) + eq[clamp(Math.round(Math.log(f / 20) / Math.log(1e3) * 199), 0, 199)];
+    return [
+      { fn: (f) => sampleCurve(m, f), color: cssColor("--meas"), width: 1.5 },
+      { fn: (f) => sampleCurve(tg, f), color: cssColor("--target"), width: 1.5, dash: [6, 4] },
+      { fn: res, color: cssColor("--result"), width: 2 }
+    ];
+  }
+  function renderLegend() {
+    const items = [["EQ curve", "--curve"]];
+    if (S.tune.meas) items.push(["Measurement", "--meas"], ["Target", "--target", "dash"], ["Measurement + EQ", "--result"]);
+    $("#legend").replaceChildren(...items.map(([t, c, cls]) => {
+      const s = el("span", { class: cls }, t);
+      s.style.setProperty("--c", `var(${c})`);
+      return s;
+    }));
+  }
   function addBand(f = 1e3, g = 0) {
     const d = targetDev(), p = cur();
-    if (p.bands.length >= d.bands) return toast(`${d.name} punya maksimal ${d.bands} band.`);
+    if (p.bands.length >= d.bands) return toast(`${d.name} has ${d.bands} bands; this profile already uses all of them.`);
     mutate((p2) => {
-      p2.bands.push({ type: "PK", freq: Math.round(clamp(f, d.freq[0], d.freq[1])), gain: Math.round(clamp(g, d.gain[0], d.gain[1]) * 10) / 10, q: 1, enabled: true });
+      p2.bands.push({ type: "PK", freq: Math.round(clamp(f, d.freq[0], d.freq[1])), gain: r1(clamp(g, d.gain[0], d.gain[1])), q: 1, enabled: true });
     });
-    selected = p.bands.length - 1;
-    renderEq();
+    selected = cur().bands.length - 1;
+    renderEditor();
   }
   function removeBand(i) {
     mutate((p) => {
       p.bands.splice(i, 1);
     });
     selected = clamp(selected, 0, Math.max(0, cur().bands.length - 1));
-    renderEq();
-    toast(`Band ${i + 1} dihapus`, { label: "URUNGKAN", fn: () => undo(-1) });
+    renderEditor();
+    toast(`Removed band ${i + 1}`, { label: "Undo", fn: () => undo(-1) });
   }
-  function trackRow(label, value, unit, frac, onFrac, onType) {
-    const bar = el("div", { class: "bar" });
-    bar.style.width = `calc(${(frac * 100).toFixed(2)}% - 12px)`;
-    const track = el("div", { class: "track" }, bar);
-    const setFromX = (e) => {
-      const r = track.getBoundingClientRect();
-      onFrac(clamp((e.clientX - r.left - 6) / (r.width - 12), 0, 1));
-    };
-    track.addEventListener("pointerdown", (e) => {
-      track.setPointerCapture(e.pointerId);
-      setFromX(e);
-      track.onpointermove = setFromX;
-    });
-    track.addEventListener("pointerup", () => {
-      track.onpointermove = null;
-    });
-    const b = el("b", { title: "Klik untuk mengetik" }, value, el("em", {}, unit));
-    b.onclick = () => {
-      const inp = el("input", { class: "edit", value: String(value).replace(/\s/g, "").replace("+", ""), inputmode: "decimal" });
-      b.replaceWith(inp);
-      inp.focus();
-      inp.select();
-      const done = (ok) => {
-        if (ok) {
-          const v = parseFloat(inp.value.replace(",", ".").replace(/k$/i, "e3"));
-          if (Number.isFinite(v)) onType(v);
-        }
-        renderEq();
-      };
-      inp.onkeydown = (e) => {
-        if (e.key === "Enter") done(true);
-        if (e.key === "Escape") done(false);
-      };
-      inp.onblur = () => done(true);
-    };
-    return el("div", { class: "row" }, el("div", { class: "lbl" }, el("small", {}, label), b), track);
-  }
-  function renderEq() {
-    const p = cur(), d = targetDev();
-    if (!p) return;
-    if ($("#profName") !== document.activeElement) $("#profName").textContent = p.name;
-    $("#profIcon").textContent = p.icon || "\u{1F3A7}";
-    const h = hist[p.id];
-    $("#undo").disabled = !h || !h.undo.length;
-    $("#redo").disabled = !h || !h.redo.length;
-    selected = clamp(selected, 0, Math.max(0, p.bands.length - 1));
-    const pre = effectivePreamp(p, d.shelfForm);
-    graph.set({ bands: p.bands, selected: p.bands.length ? selected : -1, shelfForm: d.shelfForm, overlays: tuneOverlays(true) });
-    const chips = $("#bandChips");
-    chips.innerHTML = "";
-    p.bands.forEach((b2, i) => chips.append(el("button", { class: (i === selected ? "on " : "") + (b2.enabled === false ? "off" : ""), onclick: () => {
-      selected = i;
-      renderEq();
-    } }, String(i + 1))));
-    if (p.bands.length < d.bands) chips.append(el("button", { title: "Tambah band", onclick: () => addBand() }, "+"));
-    const ed = $("#bandEditor");
-    ed.innerHTML = "";
-    const b = p.bands[selected];
-    if (b) {
-      const types = Object.keys(TYPE_NAMES).filter((t) => t in d.types || t === b.type);
-      const seg = el("div", { class: "seg" });
-      types.forEach((t) => seg.append(el("button", { class: t === b.type ? "on" : "", disabled: !(t in d.types), onclick: () => mutate((p2) => {
-        const x = p2.bands[selected];
-        x.type = t;
-        const [qa2, qb2] = qRange(d, t);
-        x.q = clamp(x.q, qa2, qb2);
-        if (isPass(t)) x.gain = 0;
-      }) }, TYPE_NAMES[t])));
-      ed.append(seg);
-      const lf = Math.log(d.freq[1] / d.freq[0]);
-      ed.append(trackRow(
-        "FREQ",
-        Math.round(b.freq).toLocaleString("id-ID"),
-        "Hz",
-        Math.log(b.freq / d.freq[0]) / lf,
-        (fr) => mutate((p2) => {
-          p2.bands[selected].freq = Math.round(d.freq[0] * Math.exp(fr * lf));
-        }, "f"),
-        (v) => mutate((p2) => {
-          p2.bands[selected].freq = Math.round(clamp(v, d.freq[0], d.freq[1]));
-        })
-      ));
-      if (!isPass(b.type)) ed.append(trackRow(
-        "GAIN",
-        fmtG(b.gain),
-        "dB",
-        (b.gain - d.gain[0]) / (d.gain[1] - d.gain[0]),
-        (fr) => mutate((p2) => {
-          p2.bands[selected].gain = Math.round((d.gain[0] + fr * (d.gain[1] - d.gain[0])) * 10) / 10;
-        }, "g"),
-        (v) => mutate((p2) => {
-          p2.bands[selected].gain = Math.round(clamp(v, d.gain[0], d.gain[1]) * 10) / 10;
-        })
-      ));
-      const [qa, qb] = qRange(d, b.type), lq = Math.log(qb / qa);
-      ed.append(trackRow(
-        "Q",
-        (+b.q).toFixed(2),
-        "",
-        Math.log(b.q / qa) / lq,
-        (fr) => mutate((p2) => {
-          p2.bands[selected].q = Math.round(qa * Math.exp(fr * lq) * 100) / 100;
-        }, "q"),
-        (v) => mutate((p2) => {
-          p2.bands[selected].q = Math.round(clamp(v, qa, qb) * 1e3) / 1e3;
-        })
-      ));
-      ed.append(el(
-        "div",
-        { class: "band-actions" },
-        el("button", { class: "pill ghost", onclick: () => mutate((p2) => {
-          const x = p2.bands[selected];
-          x.enabled = x.enabled === false;
-        }) }, b.enabled === false ? "AKTIFKAN" : "NONAKTIFKAN"),
-        el("button", { class: "pill ghost", onclick: () => removeBand(selected) }, "HAPUS BAND")
-      ));
-    } else {
-      ed.append(el("div", { class: "muted" }, "Belum ada band. Klik-ganda di grafik atau tekan + untuk menambah."));
+  function setField(i, field, raw) {
+    const d = targetDev(), v = parseFloat(String(raw).replace(",", ".").replace(/k$/i, "e3"));
+    if (!Number.isFinite(v)) {
+      renderEditor();
+      return;
     }
-    $("#preVal").innerHTML = `${fmtG(pre)}<em>dB</em>`;
-    document.querySelectorAll("#preMode button").forEach((x) => x.classList.toggle("on", x.dataset.m === (p.preampMode || "auto")));
-    $("#preSliderRow").hidden = p.preampMode !== "manual";
-    const ps = $("#preSlider");
-    ps.min = Math.max(d.preamp.min, -30);
-    ps.max = Math.max(d.preamp.max, 0);
-    ps.value = p.preamp;
-    const sp = $("#slotPicker");
-    sp.innerHTML = "";
-    if (conn.dev && conn.dev.family === "fiio" && conn.dev.slots.user.length > 1) {
-      const names = conn.state?.names || {};
-      conn.dev.slots.user.forEach((s) => sp.append(el(
-        "button",
-        { class: (s === conn.slot ? "on " : "") + (s === conn.state?.slot ? "active" : ""), onclick: () => {
-          conn.slot = s;
-          renderEq();
-        } },
-        el("small", {}, conn.dev.slots.labels[s] || "USER"),
-        el("b", {}, names[s] || conn.dev.slots.labels[s])
-      )));
-    }
-    const iss = profileIssues(d, p);
-    const box = $("#issues");
-    box.className = "issues";
-    if (iss.length) box.innerHTML = iss.map((x) => "\u2022 " + x).join("<br>");
-    else if (conn.dev && d.note) {
-      box.className = "issues warn";
-      box.textContent = d.note;
-    } else box.innerHTML = "";
-    const send = $("#sendBtn");
-    if (!conn.busy) {
-      const on = S.onDac && conn.dev && S.onDac.devId === conn.dev.id && S.onDac.profileId === p.id && S.onDac.hash === hashOf(p) && (conn.dev.family !== "fiio" || S.onDac.slot === conn.slot);
-      send.classList.toggle("ondac", !!on);
-      send.querySelector(".txt").textContent = !conn.dev ? "HUBUNGKAN DAC UNTUK MENGIRIM" : on ? "\u2713 ADA DI DAC" : "TAHAN UNTUK KIRIM";
-    }
-  }
-  $("#profName").addEventListener("input", () => {
-    cur().name = $("#profName").textContent.trim().slice(0, 40) || "TANPA NAMA";
-    save();
-  });
-  $("#profName").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      e.target.blur();
-    }
-  });
-  $("#profIcon").onclick = () => {
-    const grid = el("div", { class: "icons" });
-    let close;
-    ICONS.forEach((ic) => grid.append(el("button", { onclick: () => {
-      cur().icon = ic;
-      save();
-      renderEq();
-      close();
-    } }, ic)));
-    const sub = el("input", { type: "text", value: cur().sub || "", placeholder: "Keterangan (mis. nama IEM)" });
-    close = modal("Ikon & keterangan", [grid, sub], [{ label: "Simpan", cls: "accent", fn: () => {
-      cur().sub = sub.value;
-      save();
-    } }]);
-  };
-  $("#undo").onclick = () => undo(-1);
-  $("#redo").onclick = () => undo(1);
-  $("#clearEq").onclick = () => {
     mutate((p) => {
-      p.bands = [];
+      const b = p.bands[i];
+      if (field === "freq") b.freq = Math.round(clamp(v, d.freq[0], d.freq[1]));
+      if (field === "gain") b.gain = r1(clamp(v, d.gain[0], d.gain[1]));
+      if (field === "q") {
+        const [a, z] = qRange(d, b.type);
+        b.q = Math.round(clamp(v, a, z) * 1e3) / 1e3;
+      }
     });
-    toast("EQ dikosongkan", { label: "URUNGKAN", fn: () => undo(-1) });
-  };
+  }
+  var tableShape = (p, d) => JSON.stringify([d.id, selected, p.bands.map((b) => [b.type, b.enabled !== false])]);
+  var lastShape = "";
+  function numCell(i, field, value, unit, min, max, step, label2, disabled) {
+    const inp = el("input", { type: "number", inputmode: "decimal", value, min, max, step, "data-k": `${i}.${field}`, "aria-label": `Band ${i + 1} ${label2}`, disabled, title: `${min} to ${max}` });
+    inp.addEventListener("focus", () => {
+      if (selected !== i) {
+        selected = i;
+        syncSelection();
+      }
+    });
+    inp.addEventListener("change", () => setField(i, field, inp.value));
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") inp.blur();
+    });
+    return el("label", { class: "num" }, el("span", { class: "bt-lbl" }, label2), inp, el("span", { class: "unit" }, unit));
+  }
+  function renderBands() {
+    const p = cur(), d = targetDev(), box = $("#bandTable");
+    $("#bandCount").textContent = `${p.bands.length} of ${d.bands}`;
+    $("#addBand").disabled = p.bands.length >= d.bands;
+    const shape = tableShape(p, d);
+    if (shape === lastShape && box.childElementCount) {
+      syncBandValues();
+      return;
+    }
+    lastShape = shape;
+    const focusKey = document.activeElement?.dataset?.k;
+    if (!p.bands.length) {
+      box.replaceChildren(el(
+        "div",
+        { class: "empty" },
+        el("p", {}, "No bands yet. Double-click the graph to place one, add one below, or start from a common shape:"),
+        el("div", { class: "row-btns" }, Object.entries(QUICK_STARTS).map(([n, bands]) => el("button", { class: "btn small", onclick: () => {
+          mutate((p2) => {
+            p2.bands = bands.filter((b) => b.type in d.types).slice(0, d.bands).map((b) => ({ ...b, enabled: true }));
+          });
+          toast(`Added the ${n.toLowerCase()} shape`);
+        } }, n)))
+      ));
+      return;
+    }
+    const head = el(
+      "div",
+      { class: "bt-row head", role: "row" },
+      el("span", { role: "columnheader" }, "#"),
+      el("span", { role: "columnheader", title: "On" }, "On"),
+      el("span", { role: "columnheader" }, "Type"),
+      el("span", { role: "columnheader", class: "r" }, "Frequency"),
+      el("span", { role: "columnheader", class: "r" }, "Gain"),
+      el("span", { role: "columnheader", class: "r" }, "Q"),
+      el("span")
+    );
+    const rows = p.bands.map((b, i) => {
+      const types = Object.keys(TYPE_NAMES).filter((t) => t in d.types || t === b.type);
+      const sel = el("select", { "aria-label": `Band ${i + 1} type`, "data-k": `${i}.type` }, types.map((t) => el("option", { value: t, selected: t === b.type, disabled: !(t in d.types) }, label(t))));
+      sel.addEventListener("focus", () => {
+        if (selected !== i) {
+          selected = i;
+          syncSelection();
+        }
+      });
+      sel.addEventListener("change", () => mutate((p2) => {
+        const x = p2.bands[i];
+        x.type = sel.value;
+        const [qa2, qb2] = qRange(d, x.type);
+        x.q = clamp(x.q, qa2, qb2);
+        if (isPass(x.type)) x.gain = 0;
+      }));
+      const on = el("input", { type: "checkbox", checked: b.enabled !== false, "aria-label": `Band ${i + 1} on`, "data-k": `${i}.on` });
+      on.addEventListener("change", () => mutate((p2) => {
+        p2.bands[i].enabled = on.checked;
+      }));
+      const [qa, qb] = qRange(d, b.type);
+      return el(
+        "div",
+        { class: "bt-row" + (i === selected ? " sel" : "") + (b.enabled === false ? " off" : ""), role: "row", "data-i": i },
+        el("span", { class: "c-i" }, el("button", { class: "idx", "aria-label": `Select band ${i + 1}`, onclick: () => {
+          selected = i;
+          syncSelection();
+        } }, String(i + 1))),
+        el("span", { class: "c-o" }, on),
+        el("span", { class: "c-t" }, sel),
+        el(
+          "span",
+          { class: "c-f" },
+          numCell(i, "freq", Math.round(b.freq), "Hz", d.freq[0], d.freq[1], 1, "Frequency"),
+          numCell(i, "gain", isPass(b.type) ? "" : b.gain.toFixed(1), "dB", d.gain[0], d.gain[1], 0.1, "Gain", isPass(b.type)),
+          numCell(i, "q", (+b.q).toFixed(2), "", qa, qb, 0.01, "Q")
+        ),
+        el("span", { class: "c-x" }, el("button", { class: "icon-btn", "aria-label": `Remove band ${i + 1}`, onclick: () => removeBand(i) }, icon("i-trash")))
+      );
+    });
+    box.replaceChildren(head, ...rows);
+    if (focusKey) box.querySelector(`[data-k="${focusKey}"]`)?.focus();
+  }
+  var label = (t) => ({ PK: "Peak", LS: "Low shelf", HS: "High shelf", LP: "Low pass", HP: "High pass", BP: "Band pass", AP: "All pass" })[t];
+  function syncBandValues() {
+    const p = cur();
+    p.bands.forEach((b, i) => {
+      const set = (f, v) => {
+        const inp = $(`#bandTable [data-k="${i}.${f}"]`);
+        if (inp && inp !== document.activeElement) inp.value = v;
+      };
+      set("freq", Math.round(b.freq));
+      if (!isPass(b.type)) set("gain", b.gain.toFixed(1));
+      set("q", (+b.q).toFixed(2));
+    });
+  }
+  function syncSelection() {
+    document.querySelectorAll("#bandTable .bt-row[data-i]").forEach((r) => r.classList.toggle("sel", +r.dataset.i === selected));
+    lastShape = tableShape(cur(), targetDev());
+    drawGraph();
+  }
+  function renderPreamp() {
+    const p = cur(), d = targetDev(), auto = (p.preampMode || "auto") === "auto";
+    const pre = effectivePreamp(p, d.shelfForm);
+    document.querySelectorAll("#preMode button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.m === (auto ? "auto" : "manual"))));
+    const inp = $("#preVal");
+    inp.disabled = auto;
+    inp.min = Math.max(d.preamp.min, -30);
+    inp.max = Math.max(d.preamp.max, 0);
+    if (inp !== document.activeElement) inp.value = pre.toFixed(1);
+    const whole = d.preamp.whole && Math.floor(pre + 1e-6) !== pre ? ` ${d.name} uses whole dB, so it gets ${fmtG(Math.floor(pre + 1e-6))} dB.` : "";
+    $("#preHint").textContent = !d.preamp.writable ? `${d.name} keeps its own preamp.` : (auto ? pre < 0 ? "Lowered just enough that the biggest boost cannot clip." : "No boost in this curve, so no headroom is needed." : "Set by hand.") + whole;
+  }
   document.querySelectorAll("#preMode button").forEach((b) => b.onclick = () => mutate((p) => {
     if (b.dataset.m === "manual" && p.preampMode !== "manual") p.preamp = Math.floor(autoPreamp(p.bands, targetDev().shelfForm) * 2) / 2;
     p.preampMode = b.dataset.m;
   }));
-  $("#preSlider").oninput = (e) => mutate((p) => {
-    p.preamp = +e.target.value;
-  }, "pre");
-  document.addEventListener("keydown", (e) => {
-    if (e.target.closest("input,textarea,[contenteditable]")) return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
-      e.preventDefault();
-      undo(e.shiftKey ? 1 : -1);
-    }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
-      e.preventDefault();
-      undo(1);
-    }
-    if (e.key === "Delete" && $("#view-eq").classList.contains("on") && cur().bands[selected]) removeBand(selected);
+  $("#preVal").addEventListener("change", (e) => {
+    const v = parseFloat(e.target.value);
+    if (Number.isFinite(v)) mutate((p) => {
+      const d = targetDev();
+      p.preamp = clamp(r1(v), Math.max(d.preamp.min, -30), Math.max(d.preamp.max, 0));
+    });
   });
+  function renderNotice() {
+    const p = cur(), d = targetDev(), box = $("#issues");
+    const iss = profileIssues(d, p);
+    if (iss.length) {
+      box.className = "notice";
+      box.hidden = false;
+      box.replaceChildren(icon("i-alert"), el("div", {}, el("p", {}, `Fix before sending to ${d.name}:`), el("ul", {}, iss.map((x) => el("li", {}, x)))));
+    } else if (conn.dev && d.note && (d.noteScope !== "android" || AndroidTransport.available())) {
+      box.className = "notice warn";
+      box.hidden = false;
+      box.replaceChildren(icon("i-alert"), el("p", {}, d.note));
+    } else box.hidden = true;
+  }
+  function renderSendbar() {
+    const p = cur(), d = conn.dev, tgt = $("#sendTarget"), btn = $("#sendBtn"), txt = $("#sendTxt");
+    if (conn.busy) return;
+    btn.className = "send-btn";
+    if (!d) {
+      tgt.replaceChildren(el("span", {}, `Editing for `, el("b", {}, targetDev().name), ". Connect a DAC to send."));
+      btn.classList.add("idle");
+      txt.replaceChildren(icon("i-usb"), "Connect DAC");
+      return;
+    }
+    const on = isOnDac(p);
+    if (d.family === "fiio" && d.slots.user.length > 1) {
+      const sel = el("select", { "aria-label": "Send to slot" }, d.slots.user.map((s) => el("option", { value: s, selected: s === conn.slot }, `${slotLabel(s)}${slotName(s) !== slotLabel(s) ? ` \xB7 ${slotName(s)}` : ""}${s === conn.state?.slot ? " (active)" : ""}`)));
+      sel.onchange = () => {
+        conn.slot = +sel.value;
+        renderSendbar();
+        renderLibrary();
+      };
+      tgt.replaceChildren(el("span", {}, "Send to"), sel, on ? el("span", { class: "ok" }, icon("i-check"), "On DAC") : "");
+    } else {
+      tgt.replaceChildren(el("span", {}, "Sends to ", el("b", {}, d.name)), on ? el("span", { class: "ok" }, icon("i-check"), "On DAC") : "");
+    }
+    if (on) {
+      btn.classList.add("done");
+      txt.replaceChildren(icon("i-check"), "Sent \xB7 hold to resend");
+    } else txt.replaceChildren("Hold to send");
+  }
   {
     const btn = $("#sendBtn");
-    let t;
+    let t = null, startedAt = 0;
     const cancel = () => {
+      if (t && Date.now() - startedAt < 650) toast("Keep holding to send. The hold keeps a stray tap from writing to the DAC.");
       clearTimeout(t);
+      t = null;
       btn.classList.remove("holding");
     };
-    btn.addEventListener("pointerdown", (e) => {
-      if (conn.busy) return;
-      if (!conn.dev) {
-        show("dac");
-        return;
-      }
-      btn.setPointerCapture(e.pointerId);
+    const start = () => {
+      if (conn.busy || t || !conn.dev) return;
       btn.classList.add("holding");
+      startedAt = Date.now();
       t = setTimeout(() => {
+        t = null;
         btn.classList.remove("holding");
         sendNow();
       }, 700);
+    };
+    btn.addEventListener("pointerdown", (e) => {
+      if (e.button || !conn.dev) return;
+      btn.setPointerCapture(e.pointerId);
+      start();
     });
     btn.addEventListener("pointerup", cancel);
     btn.addEventListener("pointercancel", cancel);
-    btn.addEventListener("pointerleave", cancel);
+    btn.addEventListener("pointerleave", () => {
+      if (t) cancel();
+    });
+    btn.addEventListener("keydown", (e) => {
+      if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+        e.preventDefault();
+        if (!conn.dev) openDacSheet();
+        else start();
+      }
+    });
+    btn.addEventListener("keyup", (e) => {
+      if (e.key === " " || e.key === "Enter") cancel();
+    });
+    btn.addEventListener("click", () => {
+      if (!conn.dev && !conn.busy) openDacSheet();
+    });
   }
   async function sendNow() {
     const p = cur(), d = conn.dev;
     const iss = profileIssues(d, p);
-    if (iss.length) return toast("Profil belum cocok dengan DAC: " + iss[0]);
-    const btn = $("#sendBtn"), fill = btn.querySelector(".fill"), txt = btn.querySelector(".txt");
+    if (iss.length) return toast(`Not sent. ${iss[0]}`);
+    const btn = $("#sendBtn"), fill = btn.querySelector(".fill"), txt = $("#sendTxt");
     conn.busy = true;
-    btn.classList.add("busy");
-    setChip();
-    const prog = (a, b, what) => {
+    btn.className = "send-btn busy";
+    setStatus();
+    const prog = (a, b) => {
       fill.style.width = a / b * 100 + "%";
-      txt.textContent = `MENGIRIM\u2026 ${what || ""}`.toUpperCase();
+      txt.replaceChildren(a >= b - 1 ? "Verifying\u2026" : "Sending\u2026");
     };
-    prog(0, 1, "");
+    prog(0, 1);
     try {
-      let r;
-      if (d.family === "walkplay") r = await conn.session.write(p, prog);
-      else r = await conn.session.write(p, conn.slot, prog);
+      const r = d.family === "walkplay" ? await conn.session.write(p, prog) : await conn.session.write(p, conn.slot, prog);
       conn.state = r.state || conn.state;
       if (r.ok) {
         S.onDac = { devId: d.id, profileId: p.id, hash: hashOf(p), slot: conn.slot };
@@ -2413,249 +2925,96 @@ table.dev th { color: var(--muted); font-weight: 600; }
           }
         }
         save();
-        toast(r.pending ? r.warnings[r.warnings.length - 1] : "\u2713 Terkirim, dibaca ulang & cocok. Aman untuk dicabut." + (r.warnings.length ? " " + r.warnings[0] : ""), null, 5e3);
-      } else toast("Verifikasi gagal: " + r.problems.join(", ") + ". Coba kirim lagi.", null, 6e3);
+        toast(r.pending ? r.warnings[r.warnings.length - 1] : `Sent and verified. Safe to unplug.${r.warnings.length ? " " + r.warnings[0] : ""}`, null, 5e3);
+      } else toast(`Sent, but the read-back did not match (${r.problems.join(", ")}). Hold to send again.`, null, 7e3);
     } catch (e) {
       note("send error: " + e.message);
-      toast("Gagal mengirim: " + e.message, null, 6e3);
+      toast(`Not sent: ${e.message}`, null, 7e3);
     } finally {
       conn.busy = false;
-      btn.classList.remove("busy");
       fill.style.width = "";
-      setChip();
-      renderEq();
+      setStatus();
+      renderAll();
     }
   }
-  function renderLibrary() {
-    const list = $("#libList"), arch = $("#archList");
-    list.innerHTML = "";
-    arch.innerHTML = "";
-    for (const p of S.profiles) {
-      const c = el("canvas");
-      const on = S.onDac && conn.dev && S.onDac.profileId === p.id && S.onDac.devId === conn.dev.id && S.onDac.hash === hashOf(p);
-      const card = el(
-        "div",
-        { class: "card-p" + (p.id === S.currentId ? " cur" : ""), onclick: (e) => {
-          if (e.target.closest(".acts")) return;
-          S.currentId = p.id;
-          selected = 0;
-          save();
-          show("eq");
-        } },
-        el("div", { class: "ic" }, p.icon || "\u{1F3A7}"),
-        el("div", { class: "nm" }, el("b", {}, p.name), el("small", {}, p.sub || `${p.bands.length} band`)),
-        c,
-        on ? el("span", { class: "tag" }, "DI DAC") : null,
-        el(
-          "div",
-          { class: "acts" },
-          el("button", { title: "Duplikat", onclick: () => {
-            const n = { ...structuredClone(p), id: uid(), name: p.name + " 2" };
-            S.profiles.splice(S.profiles.indexOf(p) + 1, 0, n);
-            save();
-            renderLibrary();
-          } }, "\u29C9"),
-          el("button", { title: "Ekspor teks APO", onclick: () => download(p.name.replace(/\W+/g, "_") + ".txt", toApo(p, effectivePreamp(p, targetDev().shelfForm))) }, "\u21E9"),
-          el("button", { title: p.archived ? "Kembalikan" : "Arsipkan", onclick: () => {
-            p.archived = !p.archived;
-            save();
-            renderLibrary();
-          } }, p.archived ? "\u21BA" : "\u{1F5C4}"),
-          el("button", { title: "Hapus", onclick: () => delProfile(p) }, "\u{1F5D1}")
-        )
-      );
-      (p.archived ? arch : list).append(card);
-      requestAnimationFrame(() => miniCurve(c, p.bands, targetDev().shelfForm));
-    }
-  }
-  function delProfile(p) {
-    if (S.profiles.filter((x) => !x.archived).length <= 1 && !p.archived) return toast("Minimal satu profil.");
-    const i = S.profiles.indexOf(p);
-    S.profiles.splice(i, 1);
-    if (S.currentId === p.id) S.currentId = S.profiles.find((x) => !x.archived)?.id;
-    save();
-    renderLibrary();
-    toast(`${p.name} dihapus`, { label: "URUNGKAN", fn: () => {
-      S.profiles.splice(i, 0, p);
-      save();
-      renderLibrary();
-    } }, 6e3);
-  }
-  function addProfile(p) {
-    const n = { id: uid(), icon: "\u{1F3A7}", sub: "", preampMode: "auto", preamp: 0, bands: [], ...p };
-    S.profiles.unshift(n);
-    S.currentId = n.id;
-    selected = 0;
-    save();
-    return n;
-  }
-  $("#newProfile").onclick = () => {
-    addProfile({ name: "PROFIL BARU" });
-    show("eq");
-    $("#profName").focus();
+  $("#measToggle").onclick = () => {
+    const p = $("#measPanel"), open = p.hidden;
+    p.hidden = !open;
+    $("#measToggle").setAttribute("aria-expanded", String(open));
+    renderMeas();
   };
-  $("#importBtn").onclick = () => {
-    const ta = el("textarea", { placeholder: "Tempel teks Equalizer APO / AutoEQ (Preamp: \u2026 / Filter 1: ON PK Fc \u2026 Hz Gain \u2026 dB Q \u2026) atau JSON" });
-    const name = el("input", { type: "text", placeholder: "Nama profil" });
-    modal(
-      "Impor EQ",
-      [name, ta, el("button", { class: "pill ghost", onclick: async () => {
-        const f = await pickFile(".txt,.json,.csv");
-        if (f) {
-          ta.value = f.text;
-          name.value || (name.value = f.name.replace(/\.[^.]+$/, ""));
-        }
-      } }, "Pilih file\u2026")],
-      [{ label: "Batal" }, { label: "Impor", cls: "accent", fn: () => {
-        try {
-          const r = parseEqText(ta.value);
-          const p = addProfile({ name: (name.value || "IMPOR").toUpperCase(), sub: r.channels > 1 ? "kanal pertama" : "impor", bands: r.bands, preamp: r.preamp, preampMode: "auto" });
-          const iss = profileIssues(targetDev(), p);
-          toast(`Diimpor ${r.bands.length} band` + (iss.length ? ` \u2014 perhatian: ${iss[0]}` : ""), null, 5e3);
-          show("eq");
-        } catch (e) {
-          toast(e.message);
-          return false;
-        }
-      } }]
-    );
-  };
-  $("#libMenuBtn").onclick = () => modal("Pustaka", [el("div", { class: "muted" }, "Cadangkan atau pulihkan seluruh pustaka (JSON).")], [
-    { label: "Ekspor semua", fn: () => download("kurvaeq-library.json", JSON.stringify({ app: "KurvaEQ", version: 1, profiles: S.profiles }, null, 1), "application/json") },
-    { label: "Pulihkan\u2026", fn: async () => {
-      const f = await pickFile(".json");
-      if (!f) return;
-      try {
-        const j = JSON.parse(f.text);
-        const ps = (j.profiles || []).map((p) => ({ ...p, id: uid() }));
-        S.profiles.push(...ps);
-        save();
-        renderLibrary();
-        toast(`${ps.length} profil ditambahkan`);
-      } catch (e) {
-        toast("File tidak valid: " + e.message);
-      }
-    } },
-    { label: "Salin APO profil aktif", fn: () => {
-      const p = cur();
-      navigator.clipboard?.writeText(toApo(p, effectivePreamp(p, targetDev().shelfForm))).then(() => toast("Disalin"));
-    } }
-  ]);
-  function targetPts() {
-    const t = S.tune;
-    if (t.tgtKind === "flat") return makeTarget("flat", 0, 0);
-    if (t.tgtKind === "file" && t.tgt) return t.tgt;
-    return makeTarget("custom", t.bass, t.tilt);
-  }
-  function tuneOverlays(small) {
-    const t = S.tune;
-    if (!t.meas) return [];
-    const m = normalise(t.meas), tg = normalise(targetPts());
-    const p = cur(), d = targetDev();
-    const grid = [...Array(200)].map((_, i) => 20 * Math.pow(1e3, i / 199));
-    const eq = eqCurve(p.bands, grid, d.shelfForm);
-    const res = (f) => {
-      let i = Math.round(Math.log(f / 20) / Math.log(1e3) * 199);
-      i = clamp(i, 0, 199);
-      return sampleCurve(m, f) + eq[i];
-    };
-    const o = [
-      { fn: (f) => sampleCurve(m, f), color: "#8e8781", width: 1.5 },
-      { fn: (f) => sampleCurve(tg, f), color: "#6fb6ff", width: 1.5, dash: [6, 4] },
-      { fn: res, color: "#ef7a3a", width: 2.2 }
-    ];
-    return small ? o.map((x) => ({ ...x, width: (x.width || 1.5) * 0.7, color: x.color + "99" })) : o;
-  }
-  var tuneGraph = new Graph($("#tuneGraph"), {
-    select: (i) => {
-      selected = i;
-      renderTune();
-    },
-    drag: (i, f, g) => {
-      mutate((p) => {
-        const d = targetDev(), b = p.bands[i];
-        b.freq = Math.round(clamp(f, d.freq[0], d.freq[1]));
-        if (!isPass(b.type)) b.gain = Math.round(clamp(g, d.gain[0], d.gain[1]) * 10) / 10;
-      }, "drag" + i);
-      renderTune();
-    },
-    q: (i, q) => {
-      mutate((p) => {
-        const b = p.bands[i];
-        const [a, z] = qRange(targetDev(), b.type);
-        b.q = Math.round(clamp(q, a, z) * 100) / 100;
-      }, "q" + i);
-      renderTune();
-    },
-    add: (f, g) => {
-      addBand(f, g);
-      renderTune();
-    },
-    remove: (i) => {
-      removeBand(i);
-      renderTune();
-    }
-  });
-  function renderTune() {
-    const t = S.tune, d = targetDev(), p = cur();
-    tuneGraph.set({ bands: p.bands, selected, shelfForm: d.shelfForm, overlays: tuneOverlays(false) });
-    $("#measInfo").textContent = t.meas ? `${t.measName || "pengukuran"} \u2014 ${t.meas.length} titik` : "Belum ada. Tanpa pengukuran, grafik ini hanya menampilkan kurva EQ.";
-    document.querySelectorAll("#tgtKind button").forEach((b) => b.classList.toggle("on", b.dataset.k === t.tgtKind));
+  function renderMeas() {
+    const t = S.tune, d = targetDev();
+    $("#measInfo").textContent = t.meas ? `${t.measName || "Measurement"} \xB7 ${t.meas.length} points` : "Load a frequency response (CSV or TXT with \u201Cfrequency, dB\u201D lines) from squig.link, REW or AutoEQ to see your IEM against a target.";
+    $("#clearMeas").hidden = !t.meas;
+    document.querySelectorAll("#tgtKind button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.k === t.tgtKind)));
+    $("#bassField").hidden = $("#tiltField").hidden = t.tgtKind !== "custom";
+    $("#tgtFileRow").hidden = t.tgtKind !== "file";
+    $("#tgtInfo").textContent = t.tgt ? t.tgtName : "No target file yet";
     $("#tgtBass").value = t.bass;
+    $("#bassVal").textContent = fmtG(t.bass);
     $("#tgtTilt").value = t.tilt;
-    $("#bassVal").textContent = t.bass;
-    $("#tiltVal").textContent = t.tilt;
-    $("#tgtBass").disabled = $("#tgtTilt").disabled = t.tgtKind !== "custom";
-    $("#tgtInfo").textContent = t.tgtKind === "file" ? t.tgt ? t.tgtName : "Muat file target dulu." : t.tgtKind === "flat" ? "Target datar (0 dB)." : "Bass shelf di 105 Hz + kemiringan per oktaf (titik 1 kHz).";
+    $("#tiltVal").textContent = fmtG(t.tilt);
     const ab = $("#aeBands");
     ab.max = d.bands;
-    if (!S.ae.bands || S.ae.bands > d.bands) S.ae.bands = d.bands;
+    S.ae.bands = clamp(S.ae.bands || d.bands, 1, d.bands);
     ab.value = S.ae.bands;
     $("#aeBandsVal").textContent = S.ae.bands;
     const bo = $("#aeBoost");
     bo.max = d.gain[1];
     bo.value = Math.min(S.ae.boost, d.gain[1]);
-    $("#aeBoostVal").textContent = bo.value;
+    $("#aeBoostVal").textContent = fmtG(+bo.value);
     $("#aeShelves").checked = S.ae.shelves !== false;
+    $("#runAe").disabled = !t.meas;
   }
   async function loadMeas(text, name) {
     try {
       S.tune.meas = parseFr(text);
       S.tune.measName = name;
       save();
-      renderTune();
-      toast("Pengukuran dimuat");
+      renderEditor();
+      renderMeas();
+      toast("Measurement loaded");
     } catch (e) {
       toast(e.message);
+      return false;
     }
   }
   $("#loadMeas").onclick = async () => {
     const f = await pickFile(".csv,.txt");
-    if (f) loadMeas(f.text, f.name);
+    if (f) loadMeas(f.text, f.name.replace(/\.[^.]+$/, ""));
   };
   $("#pasteMeas").onclick = () => {
-    const ta = el("textarea", { placeholder: "20, 95.1\n21, 95.3\n\u2026" });
-    modal("Tempel respons frekuensi", [ta], [{ label: "Batal" }, { label: "Muat", cls: "accent", fn: () => loadMeas(ta.value, "tempelan") }]);
+    const ta = el("textarea", { placeholder: "20, 95.1\n21, 95.3\n\u2026", "aria-label": "Frequency response" });
+    textSheet(
+      "Paste a frequency response",
+      [el("p", { class: "muted" }, "One \u201Cfrequency, dB\u201D pair per line. Headers are skipped."), ta],
+      [{ label: "Load", primary: true, fn: () => loadMeas(ta.value, "Pasted measurement") }]
+    );
   };
   $("#clearMeas").onclick = () => {
     S.tune.meas = null;
     save();
-    renderTune();
+    renderEditor();
+    renderMeas();
   };
   document.querySelectorAll("#tgtKind button").forEach((b) => b.onclick = () => {
     S.tune.tgtKind = b.dataset.k;
     save();
-    renderTune();
+    renderMeas();
+    drawGraph();
   });
   $("#tgtBass").oninput = (e) => {
     S.tune.bass = +e.target.value;
     save();
-    renderTune();
+    renderMeas();
+    drawGraph();
   };
   $("#tgtTilt").oninput = (e) => {
     S.tune.tilt = +e.target.value;
     save();
-    renderTune();
+    renderMeas();
+    drawGraph();
   };
   $("#loadTgt").onclick = async () => {
     const f = await pickFile(".csv,.txt");
@@ -2663,9 +3022,9 @@ table.dev th { color: var(--muted); font-weight: 600; }
     try {
       S.tune.tgt = parseFr(f.text);
       S.tune.tgtName = f.name;
-      S.tune.tgtKind = "file";
       save();
-      renderTune();
+      renderMeas();
+      drawGraph();
     } catch (e) {
       toast(e.message);
     }
@@ -2673,211 +3032,262 @@ table.dev th { color: var(--muted); font-weight: 600; }
   $("#aeBands").oninput = (e) => {
     S.ae.bands = +e.target.value;
     save();
-    renderTune();
+    renderMeas();
   };
   $("#aeBoost").oninput = (e) => {
     S.ae.boost = +e.target.value;
     save();
-    renderTune();
+    renderMeas();
   };
   $("#aeShelves").onchange = (e) => {
     S.ae.shelves = e.target.checked;
     save();
   };
   $("#runAe").onclick = () => {
-    if (!S.tune.meas) return toast("Muat pengukuran dulu.");
+    if (!S.tune.meas) return;
     const d = targetDev();
     const r = autoEq(d, S.tune.meas, targetPts(), { bands: S.ae.bands, maxBoost: S.ae.boost, shelves: S.ae.shelves !== false });
-    const name = (S.tune.measName || "AUTOEQ").replace(/\.[^.]+$/, "").toUpperCase().slice(0, 24);
-    addProfile({ name, sub: "AutoEQ \xB7 " + d.name, bands: r.bands, preampMode: "auto" });
-    $("#aeInfo").textContent = `${r.bands.length} band, sisa error \xB1${r.rms.toFixed(2)} dB (RMS). Profil baru dibuat.`;
-    renderTune();
+    addProfile({ name: (S.tune.measName || "AutoEQ").slice(0, 40), sub: `AutoEQ for ${d.name}`, bands: r.bands, preampMode: "auto" });
+    $("#aeInfo").textContent = `New profile with ${r.bands.length} bands; remaining error \xB1${r.rms.toFixed(2)} dB RMS.`;
+    renderAll();
   };
-  var devSel = $("#targetDev");
-  DEVICES.forEach((d) => devSel.append(el("option", { value: d.id }, d.name + (d.experimental ? " (eksperimental)" : ""))));
-  devSel.onchange = () => {
-    S.targetDevId = devSel.value;
-    save();
-    renderDac();
-  };
-  $("#devTable").append(el(
-    "table",
-    { class: "dev" },
-    el("tr", {}, el("th", {}, "DAC"), el("th", {}, "Band"), el("th", {}, "Filter"), el("th", {}, "Gain"), el("th", {}, "Preamp"), el("th", {}, "USB")),
-    DEVICES.map((d) => el(
-      "tr",
-      {},
-      el("td", {}, d.name),
-      el("td", {}, String(d.bands)),
-      el("td", {}, Object.keys(d.types).join(" ")),
-      el("td", {}, `${d.gain[0]}\u2026+${d.gain[1]}`),
-      el("td", {}, d.preamp.writable ? `${d.preamp.min}\u2026${d.preamp.max}` : "tetap"),
-      el("td", {}, `${d.vid.toString(16).padStart(4, "0")}:${d.pid.toString(16).padStart(4, "0")}`)
-    ))
-  ));
-  function setChip() {
-    const c = $("#connChip");
-    c.classList.toggle("on", !!conn.dev && !conn.busy);
-    c.classList.toggle("busy", conn.busy);
-    c.querySelector("span").textContent = conn.busy ? "SIBUK\u2026" : conn.dev ? conn.dev.name.toUpperCase() : "TIDAK ADA DAC";
+  function setStatus() {
+    const dot = $("#dacDot"), lbl = $("#dacLabel");
+    dot.className = "dot" + (conn.busy ? " busy" : conn.dev ? " on" : "");
+    lbl.textContent = conn.busy ? "Working\u2026" : conn.dev ? conn.dev.name + (conn.dev.family === "fiio" && conn.state ? ` \xB7 ${slotName(conn.state.slot)}` : "") : "Connect DAC";
   }
-  function renderDac() {
-    devSel.value = targetDev().id;
-    devSel.disabled = !!conn.dev;
-    const d = targetDev();
-    $("#targetInfo").textContent = `${d.bands} band \xB7 ${Object.keys(d.types).map((t) => TYPE_NAMES[t]).join(", ")} \xB7 gain ${d.gain[0]}\u2026+${d.gain[1]} dB \xB7 preamp ${d.preamp.writable ? d.preamp.min + "\u2026" + d.preamp.max + " dB" + (d.preamp.whole ? " (dB bulat)" : "") : "tidak ditulis"}` + (d.note ? " \xB7 " + d.note : "");
-    const st = $("#dacStatus");
-    st.innerHTML = "";
+  $("#dacBtn").onclick = () => openDacSheet();
+  function openDacSheet() {
+    renderDacSheet();
+    const d = $("#dacSheet");
+    if (!d.open) d.showModal();
+  }
+  function devTable() {
+    return el(
+      "table",
+      { class: "devs" },
+      el("thead", {}, el("tr", {}, el("th", {}, "DAC"), el("th", {}, "Bands"), el("th", {}, "Gain range"))),
+      el("tbody", {}, DEVICES.map((d) => el("tr", {}, el("td", {}, d.name, d.experimental ? el("span", { class: "muted" }, " (experimental)") : ""), el("td", { class: "n" }, String(d.bands)), el("td", {}, `${d.gain[0]} to +${d.gain[1]} dB`))))
+    );
+  }
+  function limitsText(d) {
+    return `${d.bands} bands \xB7 ${Object.keys(d.types).map(label).join(", ")} \xB7 gain ${d.gain[0]} to +${d.gain[1]} dB \xB7 preamp ${d.preamp.writable ? `${d.preamp.min} to ${d.preamp.max} dB${d.preamp.whole ? ", whole dB" : ""}` : "fixed"}`;
+  }
+  function renderDacSheet() {
+    const body = $("#dacBody"), sections = [];
     if (!conn.dev) {
-      const env = AndroidTransport.available() ? "Android (USB host)" : WebHidTransport.available() ? "WebHID tersedia" : "WebHID TIDAK tersedia di browser ini";
-      st.append(el("div", { class: "big" }, "Tidak terhubung"), el("div", { class: "muted" }, `Colok DAC lalu tekan HUBUNGKAN DAC. Lingkungan: ${env}.` + (!AndroidTransport.available() && !WebHidTransport.available() ? " Gunakan Chrome/Edge di PC, aplikasi Windows, atau aplikasi Android." : "")));
+      const hasHid = WebHidTransport.available(), android = AndroidTransport.available();
+      sections.push(el(
+        "div",
+        { class: "sec" },
+        el("h3", {}, "Connect"),
+        el("p", {}, hasHid || android ? "Plug in your DAC, then connect. Nothing is written until you hold Send." : "This browser cannot talk to USB devices. Use Chrome or Edge on a computer, or the KurvaEQ Android app."),
+        el("div", {}, el("button", { class: "btn primary", disabled: !(hasHid || android), onclick: connect }, icon("i-usb"), "Connect DAC"))
+      ));
+      const sel = el("select", { "aria-label": "DAC" }, DEVICES.map((d) => el("option", { value: d.id, selected: d.id === targetDev().id }, d.name)));
+      const info = el("p", { class: "fine" }, limitsText(targetDev()));
+      sel.onchange = () => {
+        S.targetDevId = sel.value;
+        save();
+        info.textContent = limitsText(targetDev());
+        renderAll();
+      };
+      sections.push(el(
+        "div",
+        { class: "sec" },
+        el("h3", {}, "Editing for"),
+        el("p", { class: "muted" }, "Pick your DAC so the editor shows its limits before you connect."),
+        sel,
+        info,
+        el("div", {}, el("button", { class: "btn small", onclick: () => {
+          const d = targetDev();
+          attach(new SimTransport(d), d);
+        } }, "Try a demo DAC"))
+      ));
+      sections.push(el("details", { class: "more" }, el("summary", {}, "Supported DACs"), devTable()));
     } else {
-      const s = conn.state || {};
-      const kv = el("div", { class: "kv" });
-      const add = (k, v) => kv.append(el("span", {}, k), el("span", {}, v));
-      add("Jalur", conn.transport.info.kind);
-      add("USB", `${conn.transport.info.vid.toString(16).padStart(4, "0")}:${conn.transport.info.pid.toString(16).padStart(4, "0")} ${conn.transport.info.productName || ""}`);
+      const d = conn.dev, s = conn.state || {};
+      const kv = el("dl", { class: "kv" });
+      const add = (k, v) => kv.append(el("dt", {}, k), el("dd", {}, v));
+      add("Connection", conn.transport.info.kind);
+      add("USB ID", `${conn.transport.info.vid.toString(16).padStart(4, "0")}:${conn.transport.info.pid.toString(16).padStart(4, "0")}`);
       if (s.version) add("Firmware", s.version);
-      if (s.family === "walkplay") add("Preamp DAC", `${s.preamp} dB`);
-      if (s.family === "fiio") {
-        add("Slot aktif", conn.dev.slots.labels[s.slot] || String(s.slot));
-        add("Preamp DAC", `${((s.preamp10 - conn.dev.preamp.offset * 10) / 10).toFixed(1)} dB`);
-      }
-      st.append(el("div", { class: "big on" }, "\u25CF " + conn.dev.name), kv);
+      if (s.family === "fiio") add("Active slot", slotName(s.slot));
+      if (s.family === "walkplay") add("DAC preamp", `${fmtG(s.preamp)} dB`);
+      if (s.family === "fiio" && !s.bypass) add("DAC preamp", `${fmtG((s.preamp10 - d.preamp.offset * 10) / 10)} dB`);
+      sections.push(el("div", { class: "devcard" }, el("div", { class: "name" }, el("span", { class: "dot on" }), d.name), el("div", { class: "fine" }, limitsText(d)), kv));
+      sections.push(importSection());
+      sections.push(el("div", { class: "sheet-actions" }, el("button", { class: "btn", onclick: () => detach() }, "Disconnect")));
     }
-    $("#connectBtn").hidden = !!conn.dev;
-    $("#disconnectBtn").hidden = !conn.dev;
-    $("#readBtn").disabled = !conn.dev;
-    $("#demoBtn").hidden = !!conn.dev;
-    const sc = $("#slotCard"), sl = $("#slotList");
-    sl.innerHTML = "";
-    sc.hidden = !(conn.dev && conn.dev.family === "fiio");
-    if (!sc.hidden) {
-      for (const s of conn.dev.slots.user) {
-        const nm = conn.state?.names?.[s];
-        sl.append(el(
-          "div",
-          { class: "slotline" },
-          el("span", { class: "muted" }, conn.dev.slots.labels[s]),
-          el("b", {}, nm || "\u2014"),
-          s === conn.state?.slot ? el("span", { class: "muted" }, "aktif") : null,
-          conn.dev.slots.names !== "none" ? el("button", { class: "pill ghost", onclick: () => renameSlot(s) }, "Ganti nama") : null,
-          el("button", { class: "pill ghost", onclick: () => {
-            conn.slot = s;
-            show("eq");
-          } }, "Kirim ke sini")
-        ));
-      }
-    }
-    $("#log").textContent = logLines.join("\n");
-    setChip();
+    sections.push(el(
+      "details",
+      { class: "more" },
+      el("summary", {}, "HID log"),
+      el("pre", { class: "log", id: "logPre" }, logLines.join("\n") || "Nothing yet."),
+      el("div", {}, el("button", { class: "btn small", onclick: () => navigator.clipboard?.writeText(logLines.join("\n")).then(() => toast("Log copied")) }, icon("i-copy"), "Copy log"))
+    ));
+    sections.push(el("p", { class: "fine" }, "Unofficial; not affiliated with CrinEar, FiiO, SnowSky, TRN, TANCHJIM, EPZ or Moondrop. Protocols from the open-source Contour (Apache-2.0) and devicePEQ (0BSD) projects."));
+    body.replaceChildren(...sections);
   }
-  async function renameSlot(s) {
-    const inp = el("input", { type: "text", value: conn.state?.names?.[s] || "", maxlength: conn.dev.slots.nameLength });
-    modal("Nama slot (A\u2013Z, 0\u20139)", [inp], [{ label: "Batal" }, { label: "Simpan ke DAC", cls: "accent", fn: async () => {
-      try {
-        const n = await conn.session.rename(s, inp.value);
-        conn.state.names = { ...conn.state.names || {}, [s]: n };
-        renderDac();
-        toast("Nama tersimpan");
-      } catch (e) {
-        toast(e.message);
-      }
-    } }]);
+  function importSection() {
+    const d = conn.dev, s = conn.state || {};
+    const sec = el("div", { class: "sec" }, el("h3", {}, "Profiles on this DAC"));
+    const bar = el("div", { class: "progress", hidden: true }, el("i"));
+    const setProg = (f) => {
+      bar.hidden = false;
+      bar.firstChild.style.width = `${Math.round(f * 100)}%`;
+    };
+    if (d.family === "walkplay") {
+      sec.append(
+        el("p", {}, `${d.name} holds one EQ. Import it to edit or keep it in your library.`),
+        bar,
+        el("div", {}, el("button", { class: "btn primary", onclick: async (e) => {
+          e.target.disabled = true;
+          setProg(0.3);
+          await withBusy(async () => {
+            const st = await conn.session.read();
+            conn.state = st;
+            setProg(1);
+            const conv = toProfile2(d, st);
+            const p = addProfile({ name: `${d.name} EQ`, sub: `Imported from ${d.name}`, bands: conv.bands, preamp: conv.preamp, preampMode: "manual" });
+            S.onDac = { devId: d.id, profileId: p.id, hash: hashOf(p), slot: null };
+            save();
+            toast(`Imported the DAC's EQ (${conv.bands.length} bands)`);
+          });
+          renderAll();
+          renderDacSheet();
+        } }, icon("i-download"), "Import current EQ"))
+      );
+      return sec;
+    }
+    const checks = {};
+    const list = el("div", { class: "slot-list" }, d.slots.user.map((slot) => {
+      const cb = el("input", { type: "checkbox", checked: true, "aria-label": `Import ${slotLabel(slot)}` });
+      checks[slot] = cb;
+      const row = el(
+        "label",
+        { class: "slot-row" },
+        cb,
+        el("span", { class: "lbl" }, slotLabel(slot)),
+        s.names?.[slot] && s.names[slot] !== slotLabel(slot) ? el("span", { class: "nm" }, s.names[slot]) : el("span", { class: "nm muted" }, "No name"),
+        el(
+          "span",
+          {},
+          slot === s.slot ? el("span", { class: "act" }, "Active") : "",
+          d.slots.names !== "none" ? el("button", { class: "btn ghost small", onclick: (e) => {
+            e.preventDefault();
+            renameSlot(slot);
+          } }, "Rename") : ""
+        )
+      );
+      return row;
+    }));
+    const go = el("button", { class: "btn primary", onclick: async () => {
+      const slots = d.slots.user.filter((x) => checks[x].checked);
+      if (!slots.length) return toast("Tick at least one slot to import.");
+      go.disabled = true;
+      await withBusy(async () => {
+        const got = await conn.session.readSlots(slots, (a, b) => setProg(b ? a / b : 1));
+        const added = [];
+        for (const g of [...got].reverse()) {
+          const conv = toProfile(d, g.state);
+          const p = addProfile({ name: g.name || slotLabel(g.slot), sub: `${d.name} \xB7 ${slotLabel(g.slot)}`, bands: conv.bands, preamp: conv.preamp, preampMode: "manual" });
+          added.push(p);
+          if (g.slot === conn.state?.slot) {
+            S.onDac = { devId: d.id, profileId: p.id, hash: hashOf(p), slot: g.slot };
+            conn.slot = g.slot;
+          }
+        }
+        if (added.length) S.currentId = added[added.length - 1].id;
+        save();
+        toast(`Imported ${added.length} profile${added.length === 1 ? "" : "s"} from ${d.name}. The DAC is back on ${slotName(conn.state?.slot)}.`, null, 6e3);
+      });
+      renderAll();
+      renderDacSheet();
+    } }, icon("i-download"), "Import selected");
+    sec.append(el("p", { class: "muted" }, `Reading a slot that is not active switches the DAC to it for a moment, so the sound changes briefly. The active slot is restored afterwards.`), list, bar, el("div", {}, go));
+    return sec;
+  }
+  async function withBusy(fn) {
+    conn.busy = true;
+    setStatus();
+    try {
+      await fn();
+    } catch (e) {
+      note("error: " + e.message);
+      toast(e.message, null, 7e3);
+    } finally {
+      conn.busy = false;
+      setStatus();
+    }
+  }
+  function renameSlot(slot) {
+    const inp = el("input", { type: "text", value: conn.state?.names?.[slot] || "", maxlength: conn.dev.slots.nameLength, "aria-label": "Slot name" });
+    textSheet(
+      `Rename ${slotLabel(slot)}`,
+      [el("p", { class: "muted" }, `Up to ${conn.dev.slots.nameLength} characters, A\u2013Z and 0\u20139. The name is saved on the DAC.`), inp],
+      [{ label: "Save to DAC", primary: true, fn: async () => {
+        try {
+          const n = await conn.session.rename(slot, inp.value);
+          conn.state.names = { ...conn.state.names || {}, [slot]: n };
+          renderDacSheet();
+          renderSendbar();
+          setStatus();
+          toast("Name saved on the DAC");
+        } catch (e) {
+          toast(e.message);
+          return false;
+        }
+      } }]
+    );
   }
   async function attach(transport, dev) {
     if (!dev) {
-      toast("DAC ini belum didukung.");
+      toast("This DAC is not supported yet.");
       return;
     }
     const link = new Link(transport, log);
-    conn.dev = dev;
-    conn.transport = transport;
-    conn.link = link;
-    conn.session = dev.family === "walkplay" ? new WalkPlaySession(dev, link) : new FiioSession(dev, link);
-    transport.onDetach = () => detach("DAC dicabut");
+    Object.assign(conn, { dev, transport, link, session: dev.family === "walkplay" ? new WalkPlaySession(dev, link) : new FiioSession(dev, link) });
+    transport.onDetach = () => detach("DAC unplugged");
     S.targetDevId = dev.id;
     save();
     note(`connected ${dev.name} via ${transport.info.kind}`);
-    await readDac(false);
-    setChip();
-    renderDac();
-    renderEq();
+    await withBusy(async () => {
+      const st = await conn.session.read();
+      conn.state = st;
+      if (dev.family === "fiio") conn.slot = dev.slots.user.includes(st.slot) ? st.slot : dev.slots.user[0];
+    });
+    renderAll();
+    if ($("#dacSheet").open) renderDacSheet();
   }
   async function detach(msg) {
     try {
       await conn.transport?.close();
     } catch {
     }
-    Object.assign(conn, { dev: null, transport: null, link: null, session: null, state: null, busy: false });
-    setChip();
-    renderDac();
-    renderEq();
+    Object.assign(conn, { dev: null, transport: null, link: null, session: null, state: null, busy: false, slot: null });
+    renderAll();
+    if ($("#dacSheet").open) renderDacSheet();
     if (msg) toast(msg);
   }
-  async function readDac(asProfile) {
-    if (!conn.session) return;
-    conn.busy = true;
-    setChip();
-    try {
-      const st = await conn.session.read();
-      conn.state = st;
-      if (conn.dev.family === "fiio") conn.slot = conn.dev.slots.user.includes(st.slot) ? st.slot : conn.slot ?? conn.dev.slots.user[0];
-      if (asProfile) {
-        const conv = conn.dev.family === "walkplay" ? toProfile2(conn.dev, st) : toProfile(conn.dev, st);
-        const label = conn.dev.family === "fiio" ? st.names?.[st.slot] || conn.dev.slots.labels[st.slot] || "DAC" : "DAC";
-        const p = addProfile({ name: ("DARI " + label).toUpperCase(), sub: conn.dev.name, bands: conv.bands, preamp: conv.preamp, preampMode: "manual" });
-        S.onDac = { devId: conn.dev.id, profileId: p.id, hash: hashOf(p), slot: conn.slot };
-        save();
-        toast(`EQ dibaca dari DAC: ${conv.bands.length} band`);
-        show("eq");
-      }
-    } catch (e) {
-      note("read error: " + e.message);
-      toast("Gagal membaca DAC: " + e.message, null, 6e3);
-    } finally {
-      conn.busy = false;
-      setChip();
-      renderDac();
-    }
-  }
-  $("#connectBtn").onclick = async () => {
+  async function connect() {
     try {
       if (AndroidTransport.available()) {
         const list = AndroidTransport.list();
-        if (!list.length) return toast("Tidak ada DAC yang didukung terdeteksi lewat USB OTG.");
-        const pick = async (item) => {
-          try {
-            const r2 = await AndroidTransport.connect(item.id);
-            await attach(r2.transport, r2.dev);
-          } catch (e) {
-            toast(e.message);
-          }
-        };
-        if (list.length === 1) return pick(list[0]);
-        return modal("Pilih DAC", list.map((x) => el("button", { class: "pill", onclick: () => {
-          pick(x);
-          $("#modal").hidden = true;
-        } }, x.productName || findDevice(x.vid, x.pid)?.name)), [{ label: "Batal" }]);
+        if (!list.length) return toast("No supported DAC found on USB. Check the OTG adapter and cable.");
+        const r2 = await AndroidTransport.connect(list[0].id);
+        return attach(r2.transport, r2.dev);
       }
-      if (!WebHidTransport.available()) return toast("Browser ini tidak mendukung WebHID. Pakai Chrome/Edge desktop, aplikasi Windows atau Android.", null, 6e3);
       const r = await WebHidTransport.request();
-      if (!r) return toast("Tidak ada DAC yang dipilih.");
+      if (!r) return toast("No DAC was chosen.");
       await attach(r.transport, r.dev);
     } catch (e) {
-      if (e.name !== "NotFoundError") toast("Gagal terhubung: " + e.message);
+      if (e.name !== "NotFoundError") toast(`Could not connect: ${e.message}`);
     }
-  };
-  $("#disconnectBtn").onclick = () => detach();
-  $("#readBtn").onclick = () => readDac(true);
-  $("#demoBtn").onclick = () => {
-    const d = targetDev();
-    attach(new SimTransport(d), d);
-  };
-  $("#copyLog").onclick = () => navigator.clipboard?.writeText(logLines.join("\n")).then(() => toast("Log disalin"));
+  }
   if (WebHidTransport.available()) {
     navigator.hid.addEventListener("disconnect", (e) => {
-      if (conn.transport && conn.transport.h === e.device) detach("DAC dicabut");
+      if (conn.transport && conn.transport.h === e.device) detach("DAC unplugged");
     });
     navigator.hid.addEventListener("connect", async () => {
       if (!conn.dev) {
@@ -2891,15 +3301,57 @@ table.dev th { color: var(--muted); font-weight: 600; }
     });
   }
   window.__contourAttached = () => {
-    if (!conn.dev && AndroidTransport.available()) $("#connectBtn").click();
+    if (!conn.dev && AndroidTransport.available()) connect();
   };
-  save();
-  renderEq();
-  setChip();
-  window.addEventListener("resize", () => {
-    graph.draw();
-    tuneGraph.draw();
+  function drawGraph() {
+    const p = cur(), d = targetDev();
+    graph.set({ bands: p.bands, selected: p.bands.length ? selected : -1, shelfForm: d.shelfForm, overlays: overlays() });
+  }
+  function renderEditor() {
+    const p = cur();
+    if (!p) return;
+    if (document.activeElement !== $("#profName")) $("#profName").value = p.name || "";
+    if (document.activeElement !== $("#profSub")) $("#profSub").value = p.sub || "";
+    $("#profIcon").replaceChildren(icon("p-" + iconOf(p)));
+    const h = hist[p.id];
+    $("#undo").disabled = !h || !h.undo.length;
+    $("#redo").disabled = !h || !h.redo.length;
+    selected = clamp(selected, 0, Math.max(0, p.bands.length - 1));
+    drawGraph();
+    renderLegend();
+    renderBands();
+    renderPreamp();
+    renderNotice();
+    renderSendbar();
+    if (!$("#measPanel").hidden) renderMeas();
+  }
+  function renderAll() {
+    lastShape = "";
+    renderLibrary();
+    renderEditor();
+    setStatus();
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest("input, textarea, select, [contenteditable]") || document.querySelector("dialog[open]")) return;
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === "z") {
+      e.preventDefault();
+      undo(e.shiftKey ? 1 : -1);
+    }
+    if ((e.ctrlKey || e.metaKey) && k === "y") {
+      e.preventDefault();
+      undo(1);
+    }
+    if ((e.key === "Delete" || e.key === "Backspace") && cur().bands[selected]) {
+      e.preventDefault();
+      removeBand(selected);
+    }
   });
+  $("#addBand").onclick = () => addBand();
+  window.addEventListener("resize", () => graph.draw());
+  applyTheme(currentTheme());
+  save();
+  renderAll();
 })();
 </script>
 </body>
