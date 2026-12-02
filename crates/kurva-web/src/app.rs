@@ -462,6 +462,8 @@ fn graph_events(canvas: &web_sys::HtmlCanvasElement) {
             DRAG.with(|d| {
                 let mut d = d.borrow_mut();
                 d.pointers.insert(e.pointer_id(), p);
+                // Capture every pointer that joins the gesture, so its up/cancel always reaches us.
+                let _ = c2.set_pointer_capture(e.pointer_id());
                 if d.pointers.len() == 2 {
                     if let Some(i) = d.i {
                         let v: Vec<_> = d.pointers.values().copied().collect();
@@ -491,10 +493,13 @@ fn graph_events(canvas: &web_sys::HtmlCanvasElement) {
             let p = pos(&e);
             let action = DRAG.with(|d| {
                 let mut d = d.borrow_mut();
-                if d.pointers.contains_key(&e.pointer_id()) {
-                    d.pointers.insert(e.pointer_id(), p);
-                }
                 let Some(i) = d.i else { return None };
+                // Only pointers that are part of the gesture may move the band (a hovering mouse or another
+                // finger must not).
+                if !d.pointers.contains_key(&e.pointer_id()) {
+                    return Some((i, None, None));
+                }
+                d.pointers.insert(e.pointer_id(), p);
                 if let (Some((d0, q0)), 2) = (d.pinch, d.pointers.len()) {
                     let v: Vec<_> = d.pointers.values().copied().collect();
                     let dist = (v[0].0 - v[1].0).hypot(v[0].1 - v[1].1).max(10.0);
@@ -530,6 +535,7 @@ fn graph_events(canvas: &web_sys::HtmlCanvasElement) {
     };
     add("pointerup", Box::new(up), true);
     add("pointercancel", Box::new(up), true);
+    add("lostpointercapture", Box::new(up), true);
     add(
         "dblclick",
         Box::new(move |e| {
@@ -988,6 +994,7 @@ fn sendbar() -> impl IntoView {
                     if connected() { hold_start(); } else { s.dac_open.set(true); }
                 }
                 on:keyup=move |e: web_sys::KeyboardEvent| if e.key() == " " || e.key() == "Enter" { hold_cancel(); }
+                on:blur=move |_| hold_cancel()
                 on:click=move |_| if !connected() && !s.busy.get_untracked() { s.dac_open.set(true); }>
                 <span class="fill" style:width=fill></span>
                 <span class="txt">{label}</span>

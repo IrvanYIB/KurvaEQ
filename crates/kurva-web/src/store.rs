@@ -95,6 +95,27 @@ pub struct Lib {
     pub ae: Ae,
 }
 
+/// Where an unreadable stored library is kept instead of being overwritten.
+pub const BACKUP_KEY: &str = "kurvaeq.v1.unreadable";
+
+/// Parse a stored library one profile at a time, so one bad profile (or bad settings) cannot discard the rest.
+fn parse_lib(text: &str) -> Option<Lib> {
+    let mut v: serde_json::Value = serde_json::from_str(text).ok()?;
+    let list = v.get_mut("profiles")?.as_array_mut().map(std::mem::take)?;
+    let profiles: Vec<Profile> = list.into_iter().filter_map(|p| serde_json::from_value(p).ok()).collect();
+    fn field<T: serde::de::DeserializeOwned>(v: &serde_json::Value, k: &str) -> Option<T> {
+        v.get(k).cloned().and_then(|x| serde_json::from_value(x).ok())
+    }
+    Some(Lib {
+        profiles,
+        current_id: field::<Option<String>>(&v, "currentId").flatten(),
+        target_dev_id: field::<Option<String>>(&v, "targetDevId").flatten(),
+        on_dac: field::<Option<OnDac>>(&v, "onDac").flatten(),
+        tune: field(&v, "tune").unwrap_or_default(),
+        ae: field(&v, "ae").unwrap_or_default(),
+    })
+}
+
 pub fn uid() -> String {
     let mut s = String::new();
     for _ in 0..8 {
@@ -147,13 +168,20 @@ pub fn write(key: &str, value: &str) {
 
 impl Lib {
     pub fn load() -> Lib {
-        let mut l = read(KEY).and_then(|s| serde_json::from_str::<Lib>(&s).ok()).unwrap_or_else(|| Lib {
-            profiles: starters(),
-            current_id: None,
-            target_dev_id: Some(devices::devices()[0].id.into()),
-            on_dac: None,
-            tune: Tune::default(),
-            ae: Ae::default(),
+        let raw = read(KEY);
+        let mut l = raw.as_deref().and_then(parse_lib).unwrap_or_else(|| {
+            // Keep whatever was stored but could not be read, so the next save does not destroy it.
+            if let Some(r) = &raw {
+                write(BACKUP_KEY, r);
+            }
+            Lib {
+                profiles: starters(),
+                current_id: None,
+                target_dev_id: Some(devices::devices()[0].id.into()),
+                on_dac: None,
+                tune: Tune::default(),
+                ae: Ae::default(),
+            }
         });
         for p in &mut l.profiles {
             if p.id.is_empty() {
@@ -228,5 +256,23 @@ pub fn icon_of(p: &Profile) -> &'static str {
         "⭐" => "star",
         "🎵" | "🎸" | "🎻" | "🥁" => "music",
         _ => "headphones",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn one_bad_profile_does_not_discard_the_library() {
+        // The second profile has a null gain, which is what serde_json writes for NaN.
+        let text = r#"{"profiles":[
+            {"id":"a","name":"Good","bands":[{"type":"PK","freq":1000,"gain":-3,"q":1,"enabled":true}],"preamp":0,"preampMode":"auto"},
+            {"id":"b","name":"Bad","bands":[{"type":"PK","freq":1000,"gain":null,"q":1,"enabled":true}],"preamp":0,"preampMode":"auto"}
+        ],"currentId":"a","tune":"not a tune"}"#;
+        let l = parse_lib(text).unwrap();
+        assert_eq!(l.profiles.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["a"]);
+        assert_eq!(l.current_id.as_deref(), Some("a"));
+        assert_eq!(l.tune, Tune::default());
     }
 }

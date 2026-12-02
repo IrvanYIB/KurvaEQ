@@ -461,13 +461,22 @@ impl<L: Link> Session<L> {
         let save = self.codec.set(SAVE, &[slot]);
         let rid = self.rid();
         if dev.disconnect_on_save {
-            let _ = self.link.send(rid, &save).await; // the DAC leaves the bus
+            // The DAC leaves the bus on SAVE, so a send that errors may still have landed; say so instead of
+            // claiming success.
+            if let Err(e) = self.link.send(rid, &save).await {
+                return Err(format!("The save command may not have reached the DAC ({e}). Plug it back in, read it, and send again if it does not match.").into());
+            }
             let mut warnings = p.warnings;
             warnings.push("The DAC disconnects after saving. Plug it back in and read it to verify.".into());
             return Ok(WriteResult { ok: true, pending: true, problems: vec![], warnings, state: None });
         }
         if dev.consume_echoes {
-            let _ = self.link.request(rid, &save, Box::new(move |id, d| id == rid && d.len() > 1 && d[0] == 0x00 && d[1] == 0xEE), 2500).await; // silence is accepted
+            // Silence (a timeout) is accepted; a send that failed is not.
+            if let Err(e) = self.link.request(rid, &save, Box::new(move |id, d| id == rid && d.len() > 1 && d[0] == 0x00 && d[1] == 0xEE), 2500).await {
+                if !e.is_timeout() {
+                    return Err(e);
+                }
+            }
         } else {
             self.link.send(rid, &save).await?;
         }

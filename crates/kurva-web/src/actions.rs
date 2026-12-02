@@ -124,6 +124,10 @@ pub fn quick_start(name: &str, bands: &[Band]) {
 
 pub fn pick_profile(id: &str) {
     let s = st();
+    // An "Undo" toast belongs to the profile it came from; it must not undo an edit on the next one.
+    if s.toast.with_untracked(|t| t.as_ref().is_some_and(|t| matches!(t.action, Some((_, ToastAction::Undo))))) {
+        s.toast.set(None);
+    }
     s.lib.update(|l| l.current_id = Some(id.to_string()));
     s.selected.set(0);
     s.lib_open.set(false);
@@ -226,7 +230,18 @@ pub fn apo_text() -> String {
 
 pub fn import_text(name: &str, text: &str) -> bool {
     match parse_eq_text(text) {
-        Ok(r) => {
+        Ok(mut r) => {
+            // Values that are not numbers cannot be saved (JSON has no NaN) and would break the library on reload.
+            let before = r.bands.len();
+            r.bands.retain(|b| b.freq.is_finite() && b.gain.is_finite() && b.q.is_finite());
+            let dropped = before - r.bands.len();
+            if !r.preamp.is_finite() {
+                r.preamp = 0.0;
+            }
+            if r.bands.is_empty() && dropped > 0 {
+                toast("No usable bands: their values are not numbers.");
+                return false;
+            }
             let n = r.bands.len();
             let p = Profile {
                 name: if name.trim().is_empty() { "Imported".into() } else { name.trim().chars().take(40).collect() },
@@ -239,7 +254,8 @@ pub fn import_text(name: &str, text: &str) -> bool {
             let issues = profile_issues(target_dev_untracked(), &p);
             add_profile(p);
             st().lib_open.set(false);
-            toast(format!("Imported {n} bands{}", if issues.is_empty() { "" } else { " — check the notes under the bands" }));
+            let skipped = if dropped > 0 { format!(", skipped {dropped} with values that are not numbers") } else { String::new() };
+            toast(format!("Imported {n} bands{skipped}{}", if issues.is_empty() { "" } else { " — check the notes under the bands" }));
             true
         }
         Err(e) => {
@@ -382,19 +398,56 @@ pub async fn attach(link: Rc<transport::WebLink>, dev: &'static Device) {
     save_soon();
     s.conn.set(ConnView { dev: Some(dev), kind: link.label, vid: link.vid, pid: link.pid, state: None, slot: None });
     note(&format!("connected {} via {}", dev.name, link.label));
-    with_busy(async {
-        let state = read_state(&c).await?;
-        let slot = match &state {
-            DacState::Fi(f) => Some(if dev.slots.user.contains(&f.slot) { f.slot } else { dev.slots.user[0] }),
-            _ => None,
-        };
-        s.conn.update(|v| {
-            v.state = Some(state);
-            v.slot = slot;
-        });
-        Ok(())
-    })
-    .await;
+    s.busy.set(true);
+    let r = read_state(&c).await;
+    // A read that outlived its connection (unplugged, or replaced by another DAC) must not touch the new one.
+    if !owns(&c) {
+        return;
+    }
+    match r {
+        Ok(state) => {
+            let slot = match &state {
+                DacState::Fi(f) => Some(if dev.slots.user.contains(&f.slot) { f.slot } else { dev.slots.user[0] }),
+                _ => None,
+            };
+            reconcile_on_dac(dev, &state);
+            s.conn.update(|v| {
+                v.state = Some(state);
+                v.slot = slot;
+            });
+        }
+        Err(e) => {
+            note(&format!("error: {e}"));
+            toast_with(e.to_string(), None, 7000);
+        }
+    }
+    s.busy.set(false);
+}
+
+/// Whether `c` is still the live connection.
+fn owns(c: &Rc<Conn>) -> bool {
+    conn().is_some_and(|x| Rc::ptr_eq(&x, c))
+}
+
+/// The "On DAC" record names a model, not a unit, so check it against what this DAC actually holds and drop it
+/// when they differ (e.g. a profile sent to the demo, then a real DAC of the same model plugged in).
+fn reconcile_on_dac(dev: &'static Device, state: &DacState) {
+    let s = st();
+    let Some(on) = s.lib.with_untracked(|l| l.on_dac.clone()) else { return };
+    if on.dev_id != dev.id {
+        return;
+    }
+    let holds = s.lib.with_untracked(|l| l.profiles.iter().find(|p| p.id == on.profile_id).cloned()).is_some_and(|p| match state {
+        DacState::Wp(w) => wp::plan(dev, &p).is_ok_and(|pl| wp::mismatches(dev, &pl, w).is_empty()),
+        DacState::Fi(f) => on.slot.is_some_and(|sl| {
+            // Only the active slot was read; a record for another slot cannot be checked, so keep it.
+            sl != f.slot || fiio::plan(dev, &p, sl).is_ok_and(|pl| fiio::matches(&pl, f))
+        }),
+    });
+    if !holds {
+        s.lib.update(|l| l.on_dac = None);
+        save_soon();
+    }
 }
 
 pub fn detach(msg: Option<&str>) {
@@ -501,6 +554,9 @@ pub fn send_now() {
             })
         }
         .await;
+        if !owns(&c) {
+            return; // unplugged mid-send; the disconnect already reset the UI
+        }
         match result {
             Ok((ok, pending, problems, warnings, state)) => {
                 if let Some(st8) = state {
@@ -533,7 +589,13 @@ pub fn send_now() {
             }
             Err(e) => {
                 note(&format!("send error: {e}"));
-                toast_with(format!("Not sent: {e}"), None, 7000);
+                // Some writes may have landed before the error, so the DAC no longer reliably holds the profile
+                // the badge names.
+                if s.lib.with_untracked(|l| l.on_dac.as_ref().is_some_and(|o| o.dev_id == dev.id)) {
+                    s.lib.update(|l| l.on_dac = None);
+                    save_soon();
+                }
+                toast_with(format!("Send failed: {e}. The DAC may be partly updated; hold to send again."), None, 7000);
             }
         }
         s.busy.set(false);

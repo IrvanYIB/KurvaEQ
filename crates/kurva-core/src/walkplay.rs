@@ -242,6 +242,22 @@ pub fn write_steps(dev: &Device, plan: &Plan, slot: u8, current: Option<&[Reg]>)
 }
 
 /// Profile -> what goes to the DAC: every slot of the bank, the preamp register (whole dB, rounded down).
+/// Which planned registers the DAC does not hold (empty when it holds exactly this plan).
+pub fn mismatches(dev: &Device, p: &Plan, a: &State) -> Vec<String> {
+    let mut problems = Vec::new();
+    for b in &p.bands {
+        let e = registers(b);
+        match a.bands.get(b.index as usize) {
+            Some(x) if x.freq == e.freq && x.q256 == e.q256 && x.gain256 == e.gain256 && x.kind == e.kind => {}
+            _ => problems.push(format!("band {}", b.index + 1)),
+        }
+    }
+    if dev.preamp.writable && a.preamp as f64 != p.preamp {
+        problems.push("preamp".into());
+    }
+    problems
+}
+
 pub fn plan(dev: &Device, profile: &Profile) -> Result<Plan> {
     let active: Vec<&Band> = profile.active_bands().collect();
     if active.len() > dev.bands {
@@ -382,17 +398,7 @@ impl<L: Link> Session<L> {
         }
         let after = self.read().await?;
         progress(steps.len() + 1, steps.len() + 1, "verify");
-        let mut problems = Vec::new();
-        for b in &p.bands {
-            let e = registers(b);
-            match after.bands.get(b.index as usize) {
-                Some(a) if a.freq == e.freq && a.q256 == e.q256 && a.gain256 == e.gain256 && a.kind == e.kind => {}
-                _ => problems.push(format!("band {}", b.index + 1)),
-            }
-        }
-        if dev.preamp.writable && after.preamp as f64 != p.preamp {
-            problems.push("preamp".into());
-        }
+        let mut problems = mismatches(dev, &p, &after);
         if after.slot != before.slot {
             problems.push("slot".into());
         }
