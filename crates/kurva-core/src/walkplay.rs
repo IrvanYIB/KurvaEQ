@@ -353,8 +353,8 @@ impl<L: Link> Session<L> {
     }
 
     pub async fn read(&self) -> Result<State> {
-        let version = parse_version(&self.ask(version_request(), |d| is_reply(d, CMD_VERSION), 2000).await?);
-        let slot = self.ask(slot_request(), |d| is_reply(d, CMD_PEQ), 600).await?[35];
+        let version = parse_version(&self.ask(version_request(), |d| is_reply(d, CMD_VERSION) && d.len() >= 6, 2000).await?);
+        let slot = self.ask(slot_request(), |d| is_reply(d, CMD_PEQ) && d.len() >= 36, 600).await?[35];
         let mut bands = Vec::new();
         for i in 0..self.dev.bands as u8 {
             let d = match self.ask(band_request(i), move |x| is_band_reply(x, i), 600).await {
@@ -366,7 +366,7 @@ impl<L: Link> Session<L> {
             };
             bands.push(parse_band(&d));
         }
-        let preamp = self.ask(preamp_request(), |d| is_reply(d, CMD_GAIN), 600).await?[4] as i8;
+        let preamp = self.ask(preamp_request(), |d| is_reply(d, CMD_GAIN) && d.len() >= 5, 600).await?[4] as i8;
         Ok(State { version, slot, bands, preamp })
     }
 

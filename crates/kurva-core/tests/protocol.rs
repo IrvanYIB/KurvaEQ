@@ -249,3 +249,28 @@ fn json_import_reads_disabled_with_js_truthiness() {
     let on: Vec<bool> = p.bands.iter().map(|b| b.enabled).collect();
     assert_eq!(on, [true, true, true, false, false, false, false, true]);
 }
+
+#[test]
+fn apo_import_accepts_runs_of_whitespace() {
+    let p = parse_apo("Preamp: -3 dB\nFilter 1: ON  PK   Fc 1000 Hz Gain -3 dB Q 1\nFilter 2:\tON\tLSC\tFc 105 Hz Gain 6 dB Q 0.7\n").unwrap();
+    assert_eq!(p.bands.len(), 2);
+    assert_eq!((p.bands[0].kind, p.bands[0].freq, p.bands[0].gain), (PK, 1000.0, -3.0));
+    assert_eq!((p.bands[1].kind, p.bands[1].freq, p.bands[1].gain), (LS, 105.0, 6.0));
+}
+
+#[test]
+fn short_replies_give_an_error_not_a_panic() {
+    for d in devices() {
+        // FiiO reports end well before 30 bytes, so only the shorter cuts apply to it.
+        let cuts: &[usize] = if d.family == Family::Fiio { &[3, 5, 7, 13] } else { &[3, 5, 7, 13, 30, 35] };
+        for &n in cuts {
+            let link = SimLink::new(d);
+            link.max_reply.set(Some(n));
+            let failed = match d.family {
+                Family::WalkPlay => block_on(wp::Session::new(d, &link).read()).is_err(),
+                Family::Fiio => block_on(fiio::Session::new(d, &link).read()).is_err(),
+            };
+            assert!(failed, "{} with {n}-byte replies", d.id);
+        }
+    }
+}

@@ -207,11 +207,13 @@ pub struct SimLink {
     /// Called before each report reaches the simulator (lets a test press "DAC buttons" mid-sequence).
     #[allow(clippy::type_complexity)]
     pub hook: RefCell<Option<Box<dyn FnMut(&mut Sim, &[u8])>>>,
+    /// Cut every reply to at most this many bytes (tests a DAC that sends short reports).
+    pub max_reply: std::cell::Cell<Option<usize>>,
 }
 
 impl SimLink {
     pub fn new(dev: &'static Device) -> Self {
-        SimLink { sim: RefCell::new(Sim::new(dev)), inbox: RefCell::new(VecDeque::new()), hook: RefCell::new(None) }
+        SimLink { sim: RefCell::new(Sim::new(dev)), inbox: RefCell::new(VecDeque::new()), hook: RefCell::new(None), max_reply: std::cell::Cell::new(None) }
     }
     fn deliver(&self, rid: u8, data: &[u8]) {
         self.inbox.borrow_mut().clear(); // earlier replies had nobody waiting
@@ -219,7 +221,10 @@ impl SimLink {
         if let Some(h) = self.hook.borrow_mut().as_mut() {
             h(&mut sim, data);
         }
-        let r = sim.handle(rid, data);
+        let mut r = sim.handle(rid, data);
+        if let Some(n) = self.max_reply.get() {
+            r.iter_mut().for_each(|(_, d)| d.truncate(n));
+        }
         self.inbox.borrow_mut().extend(r);
     }
 }

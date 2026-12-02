@@ -118,8 +118,11 @@ pub fn parse_apo(text: &str) -> Result<Parsed, String> {
         let Some(rest) = strip_prefix_ci(line, "filter") else { continue };
         let rest = rest.trim_start().trim_start_matches(|c: char| c.is_ascii_digit()).trim_start();
         let Some(rest) = rest.strip_prefix(':') else { continue };
-        let mut words = rest.trim_start().splitn(3, char::is_whitespace);
-        let (Some(onoff), Some(kind), Some(params)) = (words.next(), words.next(), words.next()) else { continue };
+        // Words may be separated by runs of spaces or tabs (aligned files).
+        let rest = rest.trim_start();
+        let Some((onoff, rest)) = rest.split_once(char::is_whitespace) else { continue };
+        let rest = rest.trim_start();
+        let Some((kind, params)) = rest.split_once(char::is_whitespace) else { continue };
         let on = if onoff.eq_ignore_ascii_case("on") {
             true
         } else if onoff.eq_ignore_ascii_case("off") {

@@ -1036,6 +1036,7 @@ fn dac_sheet() -> impl IntoView {
     };
     let log = move || {
         s.log_ver.track();
+        s.dac_open.track(); // log_push skips bumps while the sheet is closed; catch up when it opens
         let t = log_text();
         if t.is_empty() {
             "Nothing yet.".to_string()

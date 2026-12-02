@@ -337,7 +337,7 @@ impl<L: Link> Session<L> {
             let f = self.codec.query(PREAMP, &[]);
             let pd = self
                 .link
-                .request(rid, &f, Box::new(move |id, d| id == rid && d.len() > 6 && d[0] == 0xBB && (d[4] == PREAMP || (d[4] == COUNT && d[6] == 0))), 700)
+                .request(rid, &f, Box::new(move |id, d| id == rid && d.len() >= 8 && d[0] == 0xBB && (d[4] == PREAMP || (d[4] == COUNT && d[6] == 0))), 700)
                 .await?;
             if pd[4] == COUNT {
                 return Ok(State { slot, count, bypass: true, ..Default::default() });
