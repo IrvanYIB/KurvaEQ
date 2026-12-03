@@ -75,10 +75,10 @@ impl Sim {
         if d.len() < 63 {
             d.resize(63, 0);
         }
-        match self.dev.family {
-            Family::WalkPlay => self.wp_frame(&d),
-            Family::Fiio => self.fiio_frame(rid, &d),
-            Family::MoondropGen1 => vec![], // answers on the control pipe only, which the browser cannot read
+        if self.dev.family == Family::WalkPlay {
+            self.wp_frame(&d)
+        } else {
+            self.fiio_frame(rid, &d)
         }
     }
 

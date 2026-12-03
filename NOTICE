@@ -10,10 +10,6 @@ and an Android USB-host bridge; simplified device catalog; new UI, AutoEQ and si
 Contour in turn includes the WalkPlay protocol and biquad coefficient maths from devicePEQ
 (https://github.com/jeromeof/devicePEQ), Copyright 2024 Jerome O'Flaherty, licensed under 0BSD.
 
-The Moondrop gen-1 (ECHO-B) protocol in crates/kurva-core/src/gen1.rs is ported from Contour's
-MoondropGen1Codec.kt (Apache-2.0), itself from FreeDSP-Studio (https://github.com/EffectiveEquivalent/FreeDSP-Studio),
-Copyright 2026 EffectiveEquivalent, licensed under the MIT License.
-
 CrinEar, Protocol Micro, Protocol Max, WalkPlay, FiiO, JadeAudio, SnowSky, TRN, TANCHJIM, EPZ, Moondrop
 and all other product names are trademarks of their owners. KurvaEQ is unofficial and not affiliated with
 or endorsed by any of them.
