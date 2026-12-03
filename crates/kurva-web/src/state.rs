@@ -5,7 +5,7 @@ use crate::store::{hash_of, Lib, OnDac};
 use crate::transport::{self, WebLink};
 use kurva_core::devices::{Device, Family};
 use kurva_core::model::{PreampMode, Profile};
-use kurva_core::{fiio, gen1, walkplay as wp};
+use kurva_core::{fiio, walkplay as wp};
 use leptos::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
@@ -15,8 +15,6 @@ use std::rc::Rc;
 pub enum DacState {
     Wp(wp::State),
     Fi(fiio::State),
-    /// Moondrop gen 1: nothing can be read; the cable was switched to its Custom EQ.
-    Gen1,
 }
 
 impl DacState {
@@ -24,7 +22,6 @@ impl DacState {
         match self {
             DacState::Wp(s) => s.slot,
             DacState::Fi(s) => s.slot,
-            DacState::Gen1 => 0,
         }
     }
     pub fn names(&self) -> Option<&std::collections::BTreeMap<u8, String>> {
@@ -153,7 +150,6 @@ pub fn init() -> St {
 pub enum Session {
     Wp(wp::Session<Rc<WebLink>>),
     Fi(fiio::Session<Rc<WebLink>>),
-    Gen1(gen1::Session<Rc<WebLink>>),
 }
 
 pub struct Conn {
@@ -173,7 +169,6 @@ pub fn new_session(dev: &'static Device, link: Rc<WebLink>) -> Session {
     match dev.family {
         Family::WalkPlay => Session::Wp(wp::Session::new(dev, link)),
         Family::Fiio => Session::Fi(fiio::Session::new(dev, link)),
-        Family::MoondropGen1 => Session::Gen1(gen1::Session::new(dev, link)),
     }
 }
 
