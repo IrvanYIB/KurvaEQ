@@ -235,6 +235,24 @@ pub fn hid_available() -> bool {
     hid().is_some()
 }
 
+/// Why this browser cannot reach a DAC, worded for the platform it runs on (shown when WebHID is missing).
+pub fn no_usb_reason() -> &'static str {
+    let ua = web_sys::window().and_then(|w| w.navigator().user_agent().ok()).unwrap_or_default();
+    let secure = web_sys::window().map(|w| w.is_secure_context()).unwrap_or(true);
+    if !secure {
+        "USB access needs a secure page. Open https://kurvaeq.vercel.app instead of this address."
+    } else if ua.contains("iPhone") || ua.contains("iPad") || (ua.contains("Macintosh") && ua.contains("Mobile/")) {
+        "iPhone and iPad browsers cannot talk to USB DACs. Use Chrome or Edge on a computer."
+    } else if ua.contains("Android") {
+        "This phone's browser cannot talk to USB DACs. WebHID on Android requires Chrome 158 or later and Android 17 \
+         (API 37) or later. Otherwise use Chrome or Edge on a computer. You can still edit profiles here and send them later."
+    } else if ua.contains("Firefox/") || (ua.contains("Safari/") && !ua.contains("Chrome/") && !ua.contains("Chromium/")) {
+        "This browser cannot talk to USB DACs. Use Chrome or Edge on a computer."
+    } else {
+        "This browser cannot talk to USB DACs. Use an up-to-date Chrome or Edge on a computer."
+    }
+}
+
 fn hid_ids(h: &JsValue) -> (u16, u16, String) {
     (get(h, "vendorId").as_f64().unwrap_or(0.0) as u16, get(h, "productId").as_f64().unwrap_or(0.0) as u16, get(h, "productName").as_string().unwrap_or_default())
 }
@@ -309,7 +327,7 @@ async fn open_hid(list: Vec<JsValue>, log: Logger) -> Result<Option<(Rc<WebLink>
 
 /// Show the browser's device chooser.
 pub async fn hid_request(log: Logger) -> Result<Option<(Rc<WebLink>, &'static Device)>> {
-    let h = hid().ok_or(Error::Msg("WebHID is not available.".into()))?;
+    let h = hid().ok_or(Error::Msg(no_usb_reason().into()))?;
     let filters = Array::new();
     for (v, p) in devices::hid_filters() {
         let o = js_sys::Object::new();

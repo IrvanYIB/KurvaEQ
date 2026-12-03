@@ -1087,7 +1087,7 @@ fn dac_disconnected() -> impl IntoView {
     view! {
         <div class="sec">
             <h3>"Connect"</h3>
-            <p>{if can { "Plug in your DAC, then connect. Nothing is written until you hold Send." } else { "This browser cannot talk to USB devices. Use Chrome or Edge on a computer, or the KurvaEQ Android app." }}</p>
+            <p>{if can { "Plug in your DAC, then connect. Nothing is written until you hold Send." } else { transport::no_usb_reason() }}</p>
             <div><button class="btn primary" disabled=!can on:click=move |_| act::connect()>{icon("i-usb")}"Connect DAC"</button></div>
         </div>
         <div class="sec">
