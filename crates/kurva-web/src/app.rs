@@ -170,7 +170,8 @@ fn theme_menu() -> impl IntoView {
         .map(|t| {
             let head = (t.group != last_group).then(|| {
                 last_group = t.group;
-                view! { <div class="menu-group" role="presentation">{t.group}</div> }
+                // A plain divider between theme families (no heading text).
+                view! { <div class="menu-sep" role="separator"></div> }
             });
             let id = t.id;
             let lead = match theme_icon(id) {

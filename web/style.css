@@ -170,8 +170,7 @@ select { padding-right: 26px; appearance: none; background-image: linear-gradien
 .menu svg { color: var(--muted); }
 .menu button[aria-checked=true] svg, .menu button.danger svg { color: currentColor; }
 .theme-menu { min-width: 224px; max-height: calc(100dvh - 72px); overflow-y: auto; }
-.menu-group { padding: 10px 10px 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
-.menu-group + button { margin-top: 0; }
+.menu-sep { height: 1px; margin: 6px 8px; background: var(--line); }
 .swatch { width: 18px; height: 18px; flex: none; display: flex; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px rgb(128 128 128 / .45); }
 .swatch i { flex: 1; }
 .swatch i:nth-child(1) { background: var(--bg); }
