@@ -1,6 +1,6 @@
 # KurvaEQ (web)
 
-This is just an experiment combining ContourEQ and Graphworks EQ.
+This is a side project of combining ContourEQ and Graphworks EQ.
 
 ContourEQ      : https://github.com/Chronosauros/contour
 Graphworks EQ  : https://graph.headphones.com/eq
