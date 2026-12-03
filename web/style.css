@@ -138,11 +138,11 @@ h2, h3 { margin: 0; }
 
 input[type=number], input[type=text], select, textarea {
   height: 34px; border: 1px solid var(--line-strong); background: var(--surface); border-radius: var(--r-sm); padding: 0 9px;
-  font-size: 14px; transition: border-color .15s, box-shadow .15s; caret-color: var(--accent);
+  font-size: 14px; transition: border-color .15s, box-shadow .15s; caret-color: var(--accent-text);
 }
 textarea { height: auto; padding: 9px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; width: 100%; min-height: 190px; resize: vertical; }
 input:hover, select:hover { border-color: var(--muted); }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-text); box-shadow: 0 0 0 3px var(--accent-soft); }
 input:disabled, select:disabled { background: var(--surface-2); color: var(--muted); border-color: var(--line); }
 input[type=number] { -moz-appearance: textfield; text-align: right; font-variant-numeric: normal; }
 input[type=number]::-webkit-inner-spin-button { display: none; }
@@ -222,7 +222,7 @@ select { padding-right: 26px; appearance: none; background-image: linear-gradien
 .prof-name { font-size: 20px; font-weight: 700; letter-spacing: -.015em; }
 .prof-sub { font-size: 13px; color: var(--muted); }
 .prof-name:hover, .prof-sub:hover { border-color: var(--line) !important; }
-.prof-name:focus, .prof-sub:focus { border-color: var(--accent) !important; background: var(--surface) !important; }
+.prof-name:focus, .prof-sub:focus { border-color: var(--accent-text) !important; background: var(--surface) !important; }
 
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
 .graph-wrap { height: clamp(220px, 38vh, 380px); padding: 6px 6px 0; }
