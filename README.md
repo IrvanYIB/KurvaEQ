@@ -14,9 +14,9 @@ plug it into. The app does not process audio and needs no internet connection.
 ## Quick start
 
 Open https://kurvaeq.vercel.app, or download `dist/index.html` and open it in **desktop Chrome or Edge**
-(Windows, macOS, Linux, ChromeOS). Plug in the DAC → **Connect DAC** (top right). Phone browsers do not
-support WebHID yet: Chrome for Android plans it for Chrome 157, and KurvaEQ will connect there once it ships
-(untested until then). iPhone and iPad browsers have no plans for it. On a phone you can still edit profiles.
+(Windows, macOS, Linux, ChromeOS). Plug in the DAC → **Connect DAC** (top right). On Android, WebHID requires
+Chrome 158 or later and Android 17 (API 37) or later; KurvaEQ's Android WebHID connection is untested. iPhone and
+iPad browsers have no plans for it. On a phone you can still edit profiles.
 
 On Linux, give your user access to the DAC's hidraw device, e.g. `/etc/udev/rules.d/70-kurvaeq.rules`:
 ```
