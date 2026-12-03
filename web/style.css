@@ -22,6 +22,8 @@
   --bad-soft: light-dark(rgb(179 38 30 / .08), rgb(255 138 122 / .12));
   --grid: light-dark(#e7e9ed, #24292e);
   --curve: var(--accent);
+  /* Accent used as text or a thin line; themes whose accent is a light fill set a deeper shade. */
+  --accent-text: var(--accent);
   --node: light-dark(#ffffff, #2a3036);
   --node-text: light-dark(#15181c, #e8ebee);
   --meas: light-dark(#8b939d, #7c8590);
@@ -45,7 +47,9 @@
   color-scheme: light;
   --bg: #eeebe2; --surface: #f7f5ef; --surface-2: #e7e3d8; --hover: #e4e0d4;
   --line: #d3cfc1; --line-strong: #b9b4a3; --text: #080909; --muted: #625e4f;
-  --accent: #080909; --accent-hover: #2b2d2d; --accent-ink: #eeebe2; --accent-soft: rgb(127 164 128 / .22);
+  /* GMK 9009's pink accent keys replace the ink accent: a light pink fill with ink legends, and a deeper pink where it is text. The green tint stays. */
+  --accent: #e3a19c; --accent-hover: #d78f8a; --accent-ink: #080909; --accent-soft: rgb(127 164 128 / .22);
+  --accent-text: #985250; --curve: #b8655f;
   --ok: #46703f; --ok-soft: rgb(127 164 128 / .2); --warn: #855400; --warn-soft: rgb(176 120 30 / .12);
   --bad: #94473d; --bad-soft: rgb(200 126 116 / .16);
   --grid: #dfdbcf; --node: #f7f5ef; --node-text: #080909;
@@ -107,7 +111,7 @@ html, body { margin: 0; height: 100%; }
 html { scrollbar-color: var(--line-strong) transparent; }
 body { background: var(--bg); color: var(--text); -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-nums; }
 ::selection { background: var(--accent-soft); color: var(--text); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 4px; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -129,7 +133,7 @@ h2, h3 { margin: 0; }
 .icon-btn { width: 36px; height: 36px; border-radius: var(--r-sm); display: inline-grid; place-items: center; color: var(--muted); transition: background-color .15s, color .15s; }
 .icon-btn:hover { background: var(--hover); color: var(--text); }
 .icon-btn:disabled { opacity: .35; cursor: default; background: none; }
-.link { color: var(--accent); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.link { color: var(--accent-text); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--accent-text) 40%, transparent); }
 .link:hover { text-decoration-color: currentColor; }
 
 input[type=number], input[type=text], select, textarea {
@@ -161,7 +165,7 @@ select { padding-right: 26px; appearance: none; background-image: linear-gradien
 .menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; min-width: 200px; padding: 5px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow-pop); display: grid; }
 .menu button { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 6px; font-size: 14px; text-align: left; }
 .menu button:hover, .menu button:focus-visible { background: var(--hover); outline: none; }
-.menu button[aria-checked=true] { color: var(--accent); font-weight: 600; }
+.menu button[aria-checked=true] { color: var(--accent-text); font-weight: 600; }
 .menu button.danger { color: var(--bad); }
 .menu svg { color: var(--muted); }
 .menu button[aria-checked=true] svg, .menu button.danger svg { color: currentColor; }
@@ -198,11 +202,11 @@ select { padding-right: 26px; appearance: none; background-image: linear-gradien
 .lib-item:hover { background: var(--hover); }
 .lib-item[aria-current=true] { background: var(--accent-soft); }
 .lib-item .pic { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); }
-.lib-item[aria-current=true] .pic { color: var(--accent); background: var(--surface); }
+.lib-item[aria-current=true] .pic { color: var(--accent-text); background: var(--surface); }
 .lib-item .nm { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lib-item .sub { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lib-item svg.mini { width: 54px; height: 22px; stroke-width: 1.5; color: var(--muted); }
-.lib-item[aria-current=true] svg.mini { color: var(--accent); }
+.lib-item[aria-current=true] svg.mini { color: var(--accent-text); }
 .badge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 650; color: var(--ok); background: var(--ok-soft); border-radius: 999px; padding: 1px 7px 1px 5px; vertical-align: 1px; }
 .badge svg { width: 11px; height: 11px; stroke-width: 2.6; }
 .lib-archive summary { font-size: 13px; color: var(--muted); padding: 4px 8px; cursor: pointer; }
@@ -211,7 +215,7 @@ select { padding-right: 26px; appearance: none; background-image: linear-gradien
 /* ---- editor ---- */
 .editor { padding: 16px 20px 0; display: flex; flex-direction: column; gap: 14px; max-width: 1180px; width: 100%; min-height: calc(100dvh - 56px); }
 .profile-row { display: flex; align-items: center; gap: 6px; }
-.prof-icon { width: 42px; height: 42px; color: var(--accent); background: var(--accent-soft); border-radius: var(--r); }
+.prof-icon { width: 42px; height: 42px; color: var(--accent-text); background: var(--accent-soft); border-radius: var(--r); }
 .prof-icon svg { width: 22px; height: 22px; }
 .prof-names { flex: 1; display: grid; margin-left: 6px; }
 .prof-name, .prof-sub { border: 1px solid transparent !important; background: transparent !important; height: auto !important; padding: 1px 6px !important; margin-left: -6px; border-radius: 6px; box-shadow: none; }
@@ -230,7 +234,7 @@ select { padding-right: 26px; appearance: none; background-image: linear-gradien
 .hint { font-size: 12.5px; color: var(--muted); margin-left: auto; }
 #measToggle { margin-left: auto; }
 .hint + #measToggle { margin-left: 0; }
-#measToggle[aria-expanded=true] { color: var(--accent); background: var(--accent-soft); }
+#measToggle[aria-expanded=true] { color: var(--accent-text); background: var(--accent-soft); }
 .meas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
 .meas-col { padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
 .meas-col + .meas-col { border-left: 1px solid var(--line); }
@@ -314,7 +318,7 @@ select { padding-right: 26px; appearance: none; background-image: linear-gradien
 .icons { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .icons button { height: 42px; border-radius: var(--r-sm); display: grid; place-items: center; border: 1px solid var(--line); color: var(--muted); }
 .icons button:hover { background: var(--hover); color: var(--text); }
-.icons button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.icons button[aria-pressed=true] { border-color: var(--accent-text); color: var(--accent-text); background: var(--accent-soft); }
 table.devs { width: 100%; border-collapse: collapse; font-size: 13px; }
 table.devs th, table.devs td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
 table.devs th { color: var(--muted); font-weight: 600; font-size: 12px; }
@@ -371,5 +375,6 @@ details.more[open] summary { margin-bottom: 10px; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .send-btn.holding .fill { width: 100%; }
 }
-/* 9009's accent is ink, so the toast action (light text on ink) takes the caret green instead. */
+/* The toast is ink, so its action takes 9009's caret green; the logo wave is drawn in ink on the pink key. */
 :root[data-theme="9009"] .toast button { color: #a9c9aa; }
+:root[data-theme="9009"] .logo { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10 38c8 0 10-14 18-14s8 18 16 18 8-10 10-10' stroke='%23080909' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); }
