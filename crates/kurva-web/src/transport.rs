@@ -244,8 +244,8 @@ pub fn no_usb_reason() -> &'static str {
     } else if ua.contains("iPhone") || ua.contains("iPad") || (ua.contains("Macintosh") && ua.contains("Mobile/")) {
         "iPhone and iPad browsers cannot talk to USB DACs. Use Chrome or Edge on a computer."
     } else if ua.contains("Android") {
-        "WebHID on Android requires Chrome 158 or later and Android 17 (API 37) or later. Use Chrome or Edge on a \
-         computer if you cannot connect here. You can still edit profiles here and send them later."
+        "This phone's browser cannot talk to USB DACs. WebHID on Android requires Chrome 158 or later and Android 17 \
+         (API 37) or later. Otherwise use Chrome or Edge on a computer. You can still edit profiles here and send them later."
     } else if ua.contains("Firefox/") || (ua.contains("Safari/") && !ua.contains("Chrome/") && !ua.contains("Chromium/")) {
         "This browser cannot talk to USB DACs. Use Chrome or Edge on a computer."
     } else {
