@@ -35,7 +35,7 @@ KERNEL=="hidraw*", ATTRS{idVendor}=="0a12", MODE="0666"
 - FiiO/SnowSky USER slots: pick the slot to send to, rename slots on the DAC
 - Import/export Equalizer APO / AutoEQ / squig.link text and JSON
 - **Graph & AutoEQ**: load a frequency-response measurement and a target, and fit bands within the DAC's limits
-- Light, dark, or match-the-system theme
+- Themes: light, dark, match the system, Monkeytype 9009 and olivia, and Catppuccin Latte, Frappé, Macchiato and Mocha
 - Demo mode (simulated DAC) and an HID log
 
 ## Supported DACs
@@ -61,27 +61,37 @@ KERNEL=="hidraw*", ATTRS{idVendor}=="0a12", MODE="0666"
 
 ## Development
 
+KurvaEQ is written in Rust. The UI is a [Leptos](https://leptos.dev) app compiled to WebAssembly; the EQ maths,
+AutoEQ, text formats and both DAC protocols live in a plain Rust library with no browser code.
+
 ```bash
-npm install
-npm test            # protocol, simulated-DAC, import and AutoEQ tests
-node build.mjs      # -> dist/index.html (one self-contained file)
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130   # must match the wasm-bindgen crate in Cargo.lock
+cargo test -p kurva-core   # protocol, simulated-DAC, import and AutoEQ tests
+cargo dist                 # -> dist/index.html (one self-contained file, wasm inlined)
 ```
 
-| File | Contents |
+If `wasm-opt` (Binaryen) is on your `PATH`, `cargo dist` also shrinks the WebAssembly with it.
+
+| Path | Contents |
 |---|---|
-| `src/devices.js` | DAC catalog and limits |
-| `src/walkplay.js` | WalkPlay protocol (CrinEar, TRN, TANCHJIM, EPZ, Echo-A) |
-| `src/fiio.js` | FiiO / JadeAudio / SnowSky protocol |
-| `src/transport.js` | WebHID, Android bridge, reply matching |
-| `src/dsp.js`, `src/graph.js` | Biquad curves and the interactive graph |
-| `src/autoeq.js`, `src/codecs.js` | AutoEQ, text import/export |
-| `src/sim.js` | Simulated DAC (demo mode and tests) |
-| `src/app.js`, `src/index.html`, `src/style.css` | User interface |
+| `crates/kurva-core/src/devices.rs` | DAC catalog and limits |
+| `crates/kurva-core/src/walkplay.rs` | WalkPlay protocol (CrinEar, TRN, TANCHJIM, EPZ, Echo-A) |
+| `crates/kurva-core/src/fiio.rs` | FiiO / JadeAudio / SnowSky protocol |
+| `crates/kurva-core/src/dsp.rs`, `autoeq.rs`, `codecs.rs` | Biquad curves, AutoEQ, text import/export |
+| `crates/kurva-core/src/sim.rs` | Simulated DAC (demo mode and tests) |
+| `crates/kurva-web/src/transport.rs` | WebHID, Android bridge, reply matching |
+| `crates/kurva-web/src/app.rs`, `graph.rs`, `theme.rs` | User interface, the canvas graph, themes |
+| `web/index.html`, `web/style.css` | Page shell, icons and all design tokens and themes |
+| `xtask/` | The `cargo dist` build |
+
+`dist/index.html` is committed, because Vercel has no Rust toolchain. Run `cargo dist` and commit the result
+whenever the app changes.
 
 ## Deployment
 
 The site is deployed on Vercel from the `main` branch; every push redeploys it. Build settings
-(also in `vercel.json`): install `npm ci`, build `npm test && node build.mjs`, output directory `dist`.
+(in `vercel.json`) skip the install and build and serve the committed `dist` directory.
 The `Permissions-Policy: hid=(self)` header allows WebHID on the page.
 
 ## License

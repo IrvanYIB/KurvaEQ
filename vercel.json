@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npm ci",
-  "buildCommand": "npm test && node build.mjs",
+  "installCommand": "echo \"no install: dist is prebuilt by cargo dist\"",
+  "buildCommand": "test -f dist/index.html",
   "outputDirectory": "dist",
   "headers": [
     {

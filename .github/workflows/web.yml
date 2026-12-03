@@ -1,4 +1,4 @@
-# Tests the protocol code and builds dist/index.html on every push.
+# Tests the Rust core and builds dist/index.html on every push.
 name: web
 on: [push, workflow_dispatch]
 jobs:
@@ -6,10 +6,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm ci
-      - run: npm test
-      - run: node build.mjs
+      - uses: dtolnay/rust-toolchain@1.97.0
+        with: { targets: wasm32-unknown-unknown }
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with: { tool: wasm-bindgen-cli@0.2.130 }
+      - run: cargo test -p kurva-core -p kurva-web --lib --tests
+      - run: cargo dist
+      # Vercel serves the committed dist/index.html as is, so it must be exactly what this source builds.
+      - name: Committed dist matches the source
+        run: git diff --exit-code --stat dist/index.html || { echo '::error::dist/index.html is stale. Run cargo dist and commit it.'; exit 1; }
       - uses: actions/upload-artifact@v4
         with: { name: kurvaeq-web, path: dist/index.html }

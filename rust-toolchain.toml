@@ -1,0 +1,4 @@
+# Pinned so CI can rebuild dist/index.html byte for byte and check it matches the committed file.
+[toolchain]
+channel = "1.97.0"
+targets = ["wasm32-unknown-unknown"]

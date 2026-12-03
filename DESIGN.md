@@ -222,7 +222,7 @@ KurvaEQ looks like the tools its users already trust: squig.link and Graphworks 
 
 The system is a category standard by deliberate choice. Neutral greys carry the structure, a single blue marks what is selected, what has focus and the one primary action, and green, amber and red appear only when the DAC, a send or a value has something to say. Density is that of a desktop tool (36 px controls, 13 to 15 px text) and holds on a phone by stacking, not by shrinking.
 
-Light, dark and system-matched themes are one set of paired tokens, not two designs. Every colour is a `light-dark()` pair on `:root`, switched by `color-scheme` and a `data-theme` override, and the canvas graph reads the same tokens at draw time.
+Light, dark and system-matched themes are one set of paired tokens, not two designs. Every colour is a `light-dark()` pair on `:root`, switched by `color-scheme` and a `data-theme` override, and the canvas graph reads the same tokens at draw time. Six named themes (Monkeytype 9009 and olivia, Catppuccin Latte, Frappé, Macchiato and Mocha) re-map the same tokens; they never add new roles.
 
 **Key Characteristics:**
 - Graph-led single screen: library, graph, band table, preamp, pinned send bar.
@@ -264,7 +264,9 @@ A cool neutral grey family with one saturated blue, plus three state hues and th
 
 **The State-Only Rule.** Green, amber and red appear in UI chrome only to report DAC, send or validation state. The orange and teal graph series are data colours and stay inside the graph and its legend.
 
-**The Paired Token Rule.** Every colour is a `light-dark()` pair on `:root`. Canvas code resolves tokens through the probe element (`cssColor('--token')`); no hex literals in JS or in component CSS.
+**The Paired Token Rule.** Every colour is a `light-dark()` pair on `:root`. Canvas code resolves tokens through the probe element (`theme::color("--token")` in Rust); no hex literals in Rust or in component CSS.
+
+**The Named Theme Rule.** A named theme is one block, `:root[data-theme="<id>"], [data-swatch="<id>"]`, that sets `color-scheme` and every colour token with plain hex values; it is the only place outside `:root` where colour literals live. The block maps the source palette onto existing roles (Catppuccin: crust ground, base surface, mantle sunken, surface0 hover and hairline, surface1 strong hairline, blue accent, lavender hover, green/yellow/red state, peach target, teal result). In a named theme the accent is the theme's own main colour, so the One Blue Rule reads "one accent" there (9009's accent is ink, with the caret green as its wash). Light named themes darken state and muted colours until text holds 4.5:1 on the surface. The theme menu shows each named theme as a swatch styled by its own block.
 
 ## Typography
 

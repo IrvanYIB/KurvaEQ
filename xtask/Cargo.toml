@@ -1,0 +1,10 @@
+[package]
+name = "xtask"
+description = "Builds dist/index.html: one self-contained file with the WebAssembly app inlined"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+publish = false
+
+[dependencies]
+sha2 = "0.10"
