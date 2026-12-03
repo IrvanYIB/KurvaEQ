@@ -1121,6 +1121,7 @@ fn dac_connected(d: &'static Device) -> impl IntoView {
                     rows.push(("DAC preamp", format!("{} dB", fmt_g((f.preamp10 as f64 - d.preamp.offset * 10.0) / 10.0))));
                 }
             }
+            Some(DacState::Gen1) => rows.push(("Read-back", "Not possible in the browser".into())),
             None => {}
         }
         rows.into_iter().map(|(k, v)| view! { <dt>{k}</dt><dd>{v}</dd> }).collect_view()
@@ -1142,6 +1143,15 @@ fn import_section(d: &'static Device) -> impl IntoView {
     let bar = move || {
         progress.get().map(|p| view! { <div class="progress"><i style:width=format!("{}%", (p * 100.0).round())></i></div> })
     };
+    if d.family == Family::MoondropGen1 {
+        return view! {
+            <div class="sec">
+                <h3>"Profiles on this DAC"</h3>
+                <p>{format!("{} cannot be read in the browser, so its EQ cannot be imported.", d.name)}</p>
+            </div>
+        }
+        .into_any();
+    }
     if d.family == Family::WalkPlay {
         return view! {
             <div class="sec">

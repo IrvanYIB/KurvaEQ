@@ -48,6 +48,7 @@ KERNEL=="hidraw*", ATTRS{idVendor}=="0a12", MODE="0666"
 | TANCHJIM SPACE II | 3302:4381 | 10 |
 | EPZ TP65 (experimental) | 3302:4325 | 10 |
 | Moondrop Echo-A (experimental) | 3302:12C5 | 8 |
+| Moondrop ECHO-B (experimental, write only) | 35D8:149B | 9 |
 | FiiO KA15 | 2972:0104 / 0103 | 10 |
 | FiiO K13 R2R | 2972:0120 | 10 |
 | SnowSky Melody | 2972:0126 | 10 |
@@ -58,6 +59,10 @@ KERNEL=="hidraw*", ATTRS{idVendor}=="0a12", MODE="0666"
 
 > Not yet tested on real hardware. The protocol bytes are tested against Contour's real device captures
 > (`test/`), and every send is read back and verified. Start with a simple profile at low volume.
+>
+> The ECHO-B is the exception: it answers only on the USB control pipe, which WebHID cannot read, so its
+> sends are not verified. Its protocol (Moondrop "gen 1") was proven on a DUSK-SP by Contour and FreeDSP-Studio;
+> the ECHO-B's USB ID comes from devicePEQ.
 
 ## Development
 

@@ -124,6 +124,12 @@ fn simulated_send_and_verify_on_every_dac() {
         let mut bands = vec![Band::new(LS, 105.0, 5.0, 0.7), Band::new(PK, 3000.0, -3.5, 2.0), Band::new(PK, 6500.0, 2.0, 4.0)];
         bands.truncate(d.bands);
         let prof = Profile { bands: bands.clone(), ..Profile::new("t") };
+        if d.family == Family::MoondropGen1 {
+            // Write only: the send must go through, but there is nothing to read back.
+            let w = block_on(kurva_core::gen1::Session::new(d, &link).write(&prof, &no_progress)).unwrap();
+            assert_eq!(w.len(), 1, "{}", d.name);
+            continue;
+        }
         let back = if d.family == Family::WalkPlay {
             let s = wp::Session::new(d, &link);
             let r = block_on(s.write(&prof, &no_progress)).unwrap();
@@ -269,6 +275,7 @@ fn short_replies_give_an_error_not_a_panic() {
             let failed = match d.family {
                 Family::WalkPlay => block_on(wp::Session::new(d, &link).read()).is_err(),
                 Family::Fiio => block_on(fiio::Session::new(d, &link).read()).is_err(),
+                Family::MoondropGen1 => true, // never reads
             };
             assert!(failed, "{} with {n}-byte replies", d.id);
         }

@@ -402,6 +402,11 @@ pub async fn read_state(c: &Conn) -> Result<DacState, Error> {
     Ok(match &c.session {
         Session::Wp(s) => DacState::Wp(s.read().await?),
         Session::Fi(s) => DacState::Fi(s.read().await?),
+        // No read is possible; after a plug-in or a save's restart the cable may be on a firmware preset.
+        Session::Gen1(s) => {
+            s.select_custom().await?;
+            DacState::Gen1
+        }
     })
 }
 
@@ -464,6 +469,7 @@ fn reconcile_on_dac(dev: &'static Device, state: &DacState) {
             Some(sl) if sl != f.slot => None,
             Some(sl) => Some(fiio::plan(dev, &p, sl).is_ok_and(|pl| fiio::matches(&pl, f))),
         },
+        (Some(_), DacState::Gen1) => None,
     };
     match checked {
         Some(false) => s.lib.update(|l| l.on_dac = None),
@@ -593,6 +599,10 @@ pub fn send_now() {
                     let r = f.write(&p, slot, &progress).await?;
                     (r.ok, r.pending, r.problems, r.warnings, r.state.map(DacState::Fi))
                 }
+                Session::Gen1(g) => {
+                    let warnings = g.write(&p, &progress).await?;
+                    (true, true, vec![], warnings, Some(DacState::Gen1))
+                }
             })
         }
         .await;
@@ -657,6 +667,7 @@ impl Conn {
         match &self.session {
             Session::Wp(s) => s.dev,
             Session::Fi(s) => s.dev,
+            Session::Gen1(s) => s.dev,
         }
     }
 }
@@ -723,6 +734,7 @@ pub fn import_from_dac(slots: Vec<u8>, progress: RwSignal<Option<f64>>) {
                     let back = s.conn.with_untracked(|v| v.state.as_ref().map(|x| v.slot_name(x.slot())).unwrap_or_default());
                     toast_with(format!("Imported {count} profile{} from {}. The DAC is back on {back}.", if count == 1 { "" } else { "s" }, dev.name), None, 6000);
                 }
+                Session::Gen1(_) => toast(format!("{} cannot be read in the browser.", dev.name)),
             }
             Ok(())
         })

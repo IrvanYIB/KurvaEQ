@@ -10,6 +10,7 @@ pub mod codecs;
 pub mod devices;
 pub mod dsp;
 pub mod fiio;
+pub mod gen1;
 pub mod hid;
 pub mod link;
 pub mod model;

@@ -10,6 +10,8 @@ use FilterType::*;
 pub enum Family {
     WalkPlay,
     Fiio,
+    /// Moondrop gen 1 (`gen1`): write only in the browser.
+    MoondropGen1,
 }
 
 /// How a shelf's Q is turned into a filter (see `dsp::biquad`).
@@ -295,6 +297,21 @@ fn build() -> Vec<Device> {
     d.experimental = true;
     out.push(d);
 
+    // Moondrop gen 1. USB ID from devicePEQ (tests/handlers/conexant_moondrop_echob_capture.test.js); protocol and
+    // limits from Contour's DUSK-SP record and FreeDSP-Studio. Not yet confirmed on an ECHO-B.
+    let mut d = walkplay("moondrop-echo-b", "Moondrop ECHO-B", 0x149B, 9, 12.0, &[(PK, 0), (LS, 1), (HS, 2)]);
+    d.family = Family::MoondropGen1;
+    d.vid = 0x35D8;
+    d.report_id = 0x01;
+    d.q_reg = (0.2, 10.0);
+    d.shelf_form = ShelfForm::Slope;
+    d.preamp = Preamp { min: -12.0, max: 0.0, whole: false, offset: 0.0, writable: true };
+    d.flat = [31.0, 62.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0].iter().map(|f| (*f, 1.0)).collect();
+    d.disconnect_on_save = true;
+    d.note = Some("Write only: the browser cannot read this cable, so sends are not verified. It restarts after each save.");
+    d.experimental = true;
+    out.push(d);
+
     let mut d = fiio(
         "fiio-ka15",
         "FiiO KA15",
@@ -473,7 +490,8 @@ mod tests {
     use super::*;
     #[test]
     fn catalog() {
-        assert_eq!(devices().len(), 13);
+        assert_eq!(devices().len(), 14);
+        assert_eq!(find(0x35D8, 0x149B, None).unwrap().id, "moondrop-echo-b");
         assert_eq!(find(0x2972, 0x0103, Some("FIIO KA15")).unwrap().id, "fiio-ka15");
         assert!(find(0x2972, 0x0103, Some("Other")).is_none());
         assert_eq!(find(0x3302, 0x43E8, None).unwrap().id, "trn-black-pearl");
